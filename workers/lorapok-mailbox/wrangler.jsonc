@@ -4,12 +4,6 @@
   "main": "src/index.js",
   "compatibility_date": "2026-11-17",
   "workers_dev": true,
-  "routes": [
-    {
-      "pattern": "mailbox.lorapok.tech",
-      "custom_domain": true
-    }
-  ],
   "vars": {
     "FIREBASE_PROJECT_ID": "lorapok-labs",
     "SUPER_ADMIN_EMAIL": "mdshuvo40@gmail.com",
