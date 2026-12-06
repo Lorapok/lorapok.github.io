@@ -17,6 +17,7 @@ import CommitsPanel from "./panels/CommitsPanel";
 import LoLaBoPanel from "./panels/LoLaBoPanel";
 import CommerceCatalogPanel from "./panels/CommerceCatalogPanel";
 import UserProfilePanel from "./panels/UserProfilePanel";
+import { MailboxPanel } from "./panels/MailboxPanel";
 import StudioOperationsPanel, { type StudioTool } from "./panels/StudioOperationsPanel";
 import { OFFICE_ROLES, PANEL_PERMISSIONS } from "./rbac";
 import {
@@ -73,7 +74,7 @@ const WORKSPACE_ITEMS: NavItem[] = [
 ];
 
 const TOOL_ITEMS: NavItem[] = [
-  { id: "mail", icon: <Mail size={18} />, label: "Mail Drafts" },
+  { id: "mail", icon: <Mail size={18} />, label: "Encrypted Mailbox", badge: "E2EE" },
   { id: "chat", icon: <MessageSquareText size={18} />, label: "Team Chat" },
   { id: "meetings", icon: <Video size={18} />, label: "Meeting Links" },
   { id: "tasks", icon: <ListChecks size={18} />, label: "Task Board" },
@@ -225,7 +226,7 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
       case "team-studio":
       case "offers":
       case "feedback":
-      case "mail":
+      case "mail": return <MailboxPanel />;
       case "chat":
       case "meetings":
       case "tasks":
