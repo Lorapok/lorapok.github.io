@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 
 const productLinks = [
   ['Product universe', '/projects'],
+  ['Product guides', '/guides/'],
   ['Engineering Craft', '/engineering-craft'],
   ['Creator Works', '/creator-works'],
   ['Living mascots', '/mascots'],
@@ -90,7 +91,9 @@ function FooterColumn({ title, links }: { title: string; links: string[][] }) {
   return (
     <div className="footer-column">
       <h3>{title}</h3>
-      {links.map(([label, href]) => <Link key={href} to={href}>{label}</Link>)}
+      {links.map(([label, href]) => href === '/guides/'
+        ? <a key={href} href={href}>{label}</a>
+        : <Link key={href} to={href}>{label}</Link>)}
     </div>
   );
 }
