@@ -13,6 +13,8 @@ import {
   Lock,
   Mail,
   MailOpen,
+  Maximize2,
+  Minimize2,
   Paperclip,
   Plus,
   RefreshCw,
@@ -137,6 +139,7 @@ export const MailboxPanel: React.FC = () => {
   const [selectedAddress, setSelectedAddress] = useState<string>("");
   const [folder, setFolder] = useState<MailboxFolder>("inbox");
   const [viewMode, setViewMode] = useState<"mail" | "settings" | "admin">("mail");
+  const [fullscreen, setFullscreen] = useState(false);
 
   // Session-only unlocked private keys (never persisted)
   const unlockedKeysRef = useRef<Map<string, CryptoKey>>(new Map());
@@ -535,15 +538,30 @@ export const MailboxPanel: React.FC = () => {
   };
 
   return (
-    <div className="lpk-mailbox-shell">
+    <div className={`lpk-mailbox-shell${fullscreen ? " is-fullscreen" : ""}`}>
       <div className="lpk-mailbox-header">
         <div className="lpk-mailbox-title">
-          <ShieldCheck size={20} className="text-emerald-400" />
+          <ShieldCheck size={20} style={{ color: "var(--dev-green)" }} />
           <div>
-            <h2>Lorapok E2EE Mailbox</h2>
-            <span>Zero-knowledge ECDH P-256 + AES-256-GCM • @lorapok.tech</span>
+            <h2>Lorapok Mail</h2>
+            <span>E2EE • @lorapok.tech</span>
           </div>
         </div>
+        {viewMode === "mail" && isUnlocked && (
+          <div className="lpk-mb-top-search">
+            <Search size={15} />
+            <input
+              placeholder="Search mail (subject, sender, body)..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            {searchQuery && (
+              <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search">
+                <X size={14} />
+              </button>
+            )}
+          </div>
+        )}
         <div className="lpk-mailbox-header-actions">
           {mailboxes.length > 0 && (
             <select
@@ -556,22 +574,29 @@ export const MailboxPanel: React.FC = () => {
             >
               {mailboxes.map((mb) => (
                 <option key={mb.address} value={mb.address}>
-                  {mb.address} ({mb.ownerEmail})
+                  {mb.address}
                 </option>
               ))}
             </select>
           )}
           <button className="lpk-mb-btn" onClick={() => setViewMode("mail")} data-active={viewMode === "mail"}>
-            <Mail size={15} /> Mailbox
+            <Mail size={15} /> Inbox
           </button>
           <button className="lpk-mb-btn" onClick={() => setViewMode("settings")} data-active={viewMode === "settings"}>
-            <Settings size={15} /> Profile & Push
+            <Settings size={15} /> Profile &amp; Push
           </button>
           {isSuperAdmin && (
             <button className="lpk-mb-btn lpk-mb-btn-admin" onClick={() => setViewMode("admin")} data-active={viewMode === "admin"}>
-              <UserPlus size={15} /> Super Admin
+              <UserPlus size={15} /> Admin
             </button>
           )}
+          <button
+            className="lpk-mb-btn"
+            onClick={() => setFullscreen((f) => !f)}
+            title={fullscreen ? "Exit Fullscreen" : "Expand Fullscreen"}
+          >
+            {fullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+          </button>
         </div>
       </div>
 

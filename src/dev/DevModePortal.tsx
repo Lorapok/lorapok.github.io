@@ -332,7 +332,7 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
 
         {/* Main Content */}
         <main ref={mainRef} className="dev-main">
-          <div className="dev-panel active">
+          <div className={`dev-panel active${permittedPanel === "mail" ? " dev-panel--wide" : ""}`}>
             <div className="dev-panel-stage" key={permittedPanel}>
               {renderPanel()}
             </div>
