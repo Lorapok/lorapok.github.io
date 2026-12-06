@@ -20,7 +20,7 @@ import {
 } from "firebase/auth";
 import QRCode from "qrcode";
 import { auth, googleProvider, isFirebaseConfigured, db } from "../lib/firebase";
-import { collection, addDoc, serverTimestamp, setDoc, doc, getDoc, onSnapshot } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, setDoc, doc, getDoc, onSnapshot, deleteDoc } from "firebase/firestore";
 import { AI_PROVIDERS, type AIProviderId } from "./constants/providers";
 import {
   hasOfficePermission,
@@ -45,11 +45,18 @@ interface DevContextType {
   beginSecondFactorEnrollment: () => Promise<void>;
   confirmSecondFactorEnrollment: (pin: string) => Promise<void>;
   verifySecondFactorPin: (pin: string) => Promise<void>;
-  setupDevicePin: (pin: string, confirmation: string) => Promise<void>;
+  setupDevicePin: (pin: string, confirmation: string, trustDevice?: boolean) => Promise<void>;
   verifyDevicePin: (pin: string) => Promise<void>;
+  changeDevicePin: (currentPin: string, newPin: string, confirmation: string) => Promise<void>;
+  lockSession: () => void;
   resetDevicePin: () => Promise<void>;
   restartSecureSignIn: () => Promise<void>;
   cancelSecondFactor: () => void;
+  trustedDevices: TrustedDeviceRecord[];
+  currentDeviceId: string;
+  isCurrentDeviceTrusted: boolean;
+  trustCurrentDevice: () => Promise<void>;
+  revokeTrustedDevice: (deviceId: string) => Promise<void>;
   isAdmin: boolean;
   hasOfficeRoleAccess: boolean;
   canAccessOffice: boolean;
@@ -92,9 +99,55 @@ export interface OfficeAccessProfile {
 
 const DevContext = createContext<DevContextType | undefined>(undefined);
 
+export interface TrustedDeviceRecord {
+  deviceId: string;
+  label: string;
+  userAgent: string;
+  trustedAt: string;
+  expiresAt: string;
+  lastUsedAt: string;
+}
+
 const DEVICE_PIN_PREFIX = "lpk_device_pin_v1_";
 const DEVICE_PIN_UNLOCKED_KEY = "lpk_device_pin_unlocked_uid";
 const DEVICE_PIN_ATTEMPTS_PREFIX = "lpk_device_pin_attempts_";
+const DEVICE_ID_KEY = "lpk_office_device_id";
+const TRUSTED_DEVICE_PREFIX = "lpk_trusted_device_v1_";
+const TRUSTED_DEVICE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+function getOrCreateLocalDeviceId(): string {
+  try {
+    const existing = localStorage.getItem(DEVICE_ID_KEY);
+    if (existing) return existing;
+    const next = crypto.randomUUID();
+    localStorage.setItem(DEVICE_ID_KEY, next);
+    return next;
+  } catch {
+    return "ephemeral-browser";
+  }
+}
+
+function detectDeviceLabel(): string {
+  const ua = navigator.userAgent || "";
+  const browser = ua.includes("Edg") ? "Edge" : ua.includes("Firefox") ? "Firefox" : ua.includes("Chrome") ? "Chrome" : ua.includes("Safari") ? "Safari" : "Browser";
+  const os = ua.includes("Windows") ? "Windows" : ua.includes("Mac OS") ? "macOS" : ua.includes("Linux") ? "Linux" : ua.includes("Android") ? "Android" : "Device";
+  return `${browser} on ${os}`;
+}
+
+function getLocalTrustedDevice(uid: string): TrustedDeviceRecord | null {
+  try {
+    const raw = localStorage.getItem(`${TRUSTED_DEVICE_PREFIX}${uid}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as TrustedDeviceRecord;
+    if (!parsed?.deviceId || !parsed?.expiresAt || Date.parse(parsed.expiresAt) <= Date.now()) {
+      localStorage.removeItem(`${TRUSTED_DEVICE_PREFIX}${uid}`);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
 
 function currentEpochMs() {
   return Date.now();
@@ -212,6 +265,9 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
   const [secondFactorResolver, setSecondFactorResolver] = useState<MultiFactorResolver | null>(null);
   const [secondFactorSecret, setSecondFactorSecret] = useState<TotpSecret | null>(null);
   const [secondFactorEnrollment, setSecondFactorEnrollment] = useState<SecondFactorEnrollment | null>(null);
+  const [currentDeviceId] = useState<string>(() => getOrCreateLocalDeviceId());
+  const [trustedDevices, setTrustedDevices] = useState<TrustedDeviceRecord[]>([]);
+  const [isCurrentDeviceTrusted, setIsCurrentDeviceTrusted] = useState<boolean>(false);
   const [activeProvider, setActiveProvider] = useState<AIProviderId>(() => {
     return (localStorage.getItem("lpk_active_provider") as AIProviderId) || "claude";
   });
@@ -492,6 +548,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
       } else {
         setSecondFactorState("setup-device-pin");
       }
+      setIsCurrentDeviceTrusted(Boolean(getLocalTrustedDevice(credential.user.uid)));
     } catch (error) {
       setSecondFactorError(authErrorMessage(error));
     } finally {
@@ -499,7 +556,73 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const setupDevicePin = async (pin: string, confirmation: string) => {
+  useEffect(() => {
+    if (!isFirebaseConfigured || !user) {
+      setTrustedDevices([]);
+      setIsCurrentDeviceTrusted(false);
+      return;
+    }
+    const localTrusted = getLocalTrustedDevice(user.uid);
+    setIsCurrentDeviceTrusted(Boolean(localTrusted && localTrusted.deviceId === currentDeviceId));
+    const unsub = onSnapshot(
+      collection(db, `users/${user.uid}/trusted_devices`),
+      (snapshot) => {
+        const list = snapshot.docs
+          .map((d) => ({ ...(d.data() as Omit<TrustedDeviceRecord, "deviceId">), deviceId: d.id }))
+          .filter((d) => !d.expiresAt || Date.parse(d.expiresAt) > Date.now());
+        setTrustedDevices(list);
+        const remoteMatch = list.some((d) => d.deviceId === currentDeviceId);
+        if (localTrusted && !remoteMatch && list.length > 0) {
+          localStorage.removeItem(`${TRUSTED_DEVICE_PREFIX}${user.uid}`);
+          setIsCurrentDeviceTrusted(false);
+        } else if (remoteMatch) {
+          setIsCurrentDeviceTrusted(true);
+        }
+      },
+      () => {
+        setTrustedDevices(localTrusted ? [localTrusted] : []);
+      }
+    );
+    return unsub;
+  }, [user, currentDeviceId]);
+
+  const trustCurrentDevice = async () => {
+    if (!user) return;
+    const now = new Date();
+    const record: TrustedDeviceRecord = {
+      deviceId: currentDeviceId,
+      label: detectDeviceLabel(),
+      userAgent: navigator.userAgent.slice(0, 200),
+      trustedAt: now.toISOString(),
+      expiresAt: new Date(now.getTime() + TRUSTED_DEVICE_TTL_MS).toISOString(),
+      lastUsedAt: now.toISOString(),
+    };
+    localStorage.setItem(`${TRUSTED_DEVICE_PREFIX}${user.uid}`, JSON.stringify(record));
+    setIsCurrentDeviceTrusted(true);
+    try {
+      await setDoc(doc(db, `users/${user.uid}/trusted_devices`, currentDeviceId), record, { merge: true });
+      await logEvent("auth", "trusted_device_added", { deviceId: currentDeviceId, label: record.label });
+    } catch {
+      // Local trust still active
+    }
+  };
+
+  const revokeTrustedDevice = async (deviceId: string) => {
+    if (!user) return;
+    if (deviceId === currentDeviceId) {
+      localStorage.removeItem(`${TRUSTED_DEVICE_PREFIX}${user.uid}`);
+      sessionStorage.removeItem(DEVICE_PIN_UNLOCKED_KEY);
+      setIsCurrentDeviceTrusted(false);
+    }
+    try {
+      await deleteDoc(doc(db, `users/${user.uid}/trusted_devices`, deviceId));
+      await logEvent("auth", "trusted_device_revoked", { deviceId });
+    } catch {
+      // Ignore offline
+    }
+  };
+
+  const setupDevicePin = async (pin: string, confirmation: string, trustDevice = true) => {
     if (!user || !/^\d{6}$/.test(pin)) {
       setSecondFactorError("Choose a six-digit device PIN.");
       return;
@@ -516,8 +639,11 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(`${DEVICE_PIN_ATTEMPTS_PREFIX}${user.uid}`);
       sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, user.uid);
       sessionStorage.setItem("lpk_mfa_verified_uid", user.uid);
+      if (trustDevice) {
+        await trustCurrentDevice();
+      }
       setSecondFactorState("verified");
-      await logEvent("auth", "device_pin_created", { protection: "pbkdf2-aes-gcm", localOnly: true });
+      await logEvent("auth", "device_pin_created", { protection: "pbkdf2-aes-gcm", trustedDevice: trustDevice });
     } catch {
       setSecondFactorError("This browser could not create the encrypted device PIN. Update the browser and try again.");
     } finally {
@@ -554,6 +680,13 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(attemptKey);
       sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, user.uid);
       sessionStorage.setItem("lpk_mfa_verified_uid", user.uid);
+      if (getLocalTrustedDevice(user.uid)) {
+        setDoc(
+          doc(db, `users/${user.uid}/trusted_devices`, currentDeviceId),
+          { lastUsedAt: new Date().toISOString() },
+          { merge: true }
+        ).catch(() => {});
+      }
       setSecondFactorState("verified");
       await logEvent("auth", "device_pin_unlocked", { localOnly: true });
     } catch {
@@ -566,6 +699,31 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setSecondFactorBusy(false);
     }
+  };
+
+  const changeDevicePin = async (currentPin: string, newPin: string, confirmation: string) => {
+    if (!user) throw new Error("Not signed in.");
+    if (!/^\d{6}$/.test(newPin)) throw new Error("New PIN must be exactly 6 digits.");
+    if (newPin !== confirmation) throw new Error("New PIN and confirmation do not match.");
+    const existing = getDevicePinEnvelope(user.uid);
+    if (existing) {
+      const ok = await openDevicePinEnvelope(user.uid, currentPin, existing);
+      if (!ok) throw new Error("Current PIN is incorrect.");
+    }
+    const envelope = await createDevicePinEnvelope(user.uid, newPin);
+    localStorage.setItem(`${DEVICE_PIN_PREFIX}${user.uid}`, JSON.stringify(envelope));
+    localStorage.removeItem(`${DEVICE_PIN_ATTEMPTS_PREFIX}${user.uid}`);
+    sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, user.uid);
+    await logEvent("auth", "device_pin_changed", { localOnly: true });
+  };
+
+  const lockSession = () => {
+    if (!user) return;
+    sessionStorage.removeItem(DEVICE_PIN_UNLOCKED_KEY);
+    setSecondFactorError(null);
+    const hasDevicePin = Boolean(getDevicePinEnvelope(user.uid));
+    setSecondFactorState(hasDevicePin ? "device-pin" : "setup-device-pin");
+    logEvent("auth", "session_locked", { trustedDevice: isCurrentDeviceTrusted });
   };
 
   const resetDevicePin = async () => {
@@ -716,7 +874,8 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
         user, loading: loading || signingIn || accessLoading, signIn: handleSignIn, signOut: handleSignOut, isAdmin,
         secondFactorState, secondFactorBusy, secondFactorError, secondFactorEnrollment,
         beginSecondFactorEnrollment, confirmSecondFactorEnrollment, verifySecondFactorPin,
-        setupDevicePin, verifyDevicePin, resetDevicePin, restartSecureSignIn, cancelSecondFactor,
+        setupDevicePin, verifyDevicePin, changeDevicePin, lockSession, resetDevicePin, restartSecureSignIn, cancelSecondFactor,
+        trustedDevices, currentDeviceId, isCurrentDeviceTrusted, trustCurrentDevice, revokeTrustedDevice,
         hasOfficeRoleAccess, canAccessOffice, role, accessStatus, accessProfile, can,
         apiKeys, setApiKey: updateApiKey,
         activeProvider, setActiveProvider: updateActiveProvider,
@@ -831,26 +990,28 @@ function DevicePinForm({ busy, error, setup = false, onSubmit }: {
   busy: boolean;
   error: string | null;
   setup?: boolean;
-  onSubmit: (pin: string, confirmation: string) => Promise<void>;
+  onSubmit: (pin: string, confirmation: string, trustDevice?: boolean) => Promise<void>;
 }) {
   const [pin, setPin] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [trustDevice, setTrustDevice] = useState(true);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    void onSubmit(pin, setup ? confirmation : pin);
+    void onSubmit(pin, setup ? confirmation : pin, trustDevice);
   };
   return (
     <form className="dev-auth-pin dev-auth-device-pin" onSubmit={submit}>
       <label htmlFor="office-device-pin">{setup ? "Choose a six-digit device PIN" : "Device PIN"}</label>
       <input
         id="office-device-pin"
+        type="password"
         value={pin}
         onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 6))}
         inputMode="numeric"
         autoComplete={setup ? "new-password" : "current-password"}
         pattern="[0-9]{6}"
         maxLength={6}
-        placeholder="••• •••"
+        placeholder="••••••"
         aria-describedby={error ? "office-device-pin-error" : undefined}
         autoFocus
       />
@@ -859,14 +1020,24 @@ function DevicePinForm({ busy, error, setup = false, onSubmit }: {
           <label htmlFor="office-device-pin-confirm">Confirm device PIN</label>
           <input
             id="office-device-pin-confirm"
+            type="password"
             value={confirmation}
             onChange={(event) => setConfirmation(event.target.value.replace(/\D/g, "").slice(0, 6))}
             inputMode="numeric"
             autoComplete="new-password"
             pattern="[0-9]{6}"
             maxLength={6}
-            placeholder="••• •••"
+            placeholder="••••••"
           />
+          <label className="dev-auth-trust-check" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.82rem", marginTop: 4, cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={trustDevice}
+              onChange={(e) => setTrustDevice(e.target.checked)}
+              style={{ width: "auto" }}
+            />
+            <span>Trust this device for 30 days (PIN required, skip TOTP)</span>
+          </label>
         </>
       )}
       {error && <p id="office-device-pin-error" className="dev-auth-error" role="alert">{error}</p>}

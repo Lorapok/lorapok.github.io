@@ -379,6 +379,10 @@ service cloud.firestore {
       match /chats/{chatId} {
         allow read, write: if signedIn() && (request.auth.uid == userId || isAccessAdmin());
       }
+
+      match /trusted_devices/{deviceId} {
+        allow read, write: if signedIn() && (request.auth.uid == userId || isAccessAdmin());
+      }
     }
 
     match /rbac_audit/{eventId} {
