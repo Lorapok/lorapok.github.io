@@ -16,7 +16,7 @@ const modules: StudioModule[] = [
   { title: "Team portfolios", description: "Contributor profiles, roles, work and public links.", state: "connected", icon: Users, panel: "team-studio" },
   { title: "Offers", description: "Shared campaigns, discounts and commercial announcements.", state: "connected", icon: BadgePercent, panel: "offers" },
   { title: "Feedback inbox", description: "Capture and triage ideas, reports and community signals.", state: "connected", icon: MessageSquareText, panel: "feedback" },
-  { title: "Mail drafts", description: "Prepare shared customer and partner replies before sending.", state: "connected", icon: Mail, panel: "mail" },
+  { title: "Encrypted mailbox", description: "End-to-end encrypted @lorapok.tech webmail, forwarding, and team inboxes.", state: "connected", icon: Mail, panel: "mail" },
   { title: "Team chat", description: "Coordinate product, research and editorial work in real time.", state: "connected", icon: Radio, panel: "chat" },
   { title: "Meeting links", description: "Create shared Jitsi rooms and copy invitations.", state: "connected", icon: Video, panel: "meetings" },
   { title: "Task board", description: "Track launch, editorial and product work across the Office.", state: "connected", icon: ListChecks, panel: "tasks" },
