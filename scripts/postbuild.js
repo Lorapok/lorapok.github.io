@@ -367,7 +367,7 @@ const homeSeo = injectSeo(baseContent, {
     { heading: "Open Source Universe", body: "Explore public products, repositories, releases, engineering stories, research, contributors, and opportunities to collaborate." },
     { heading: "Business Universe", body: "Discover commercial products, cloud services, partnership paths, customer inquiries, and the operational work that remains distinct from community projects." },
     { heading: "Living Universe", body: "Both experiences share Lorapok's biological interface system, evidence-first storytelling, and commitment to accurately labeling live, connected, and prototype capabilities." },
-  ])
+  ]) + '<section><h2>Three ways to put our software to work</h2><p>Each walkthrough uses sample data and explains how to check the result before relying on it.</p><ul><li><a href="/guides/#cursor">Trace a Cursor session</a> with a throwaway project and one known request. Check the editor profile and time range if it doesn’t appear.</li><li><a href="/guides/#keyboard">Try Bangla phonetic typing</a> in an editor and a browser field. Compare input, suggestions and the final copied text to diagnose a mismatch.</li><li><a href="/guides/#reports">Reconcile a ReportKit export</a> with three fictional invoices and one duplicate across databases. Check that both the table and CSV return ৳400, not ৳650.</li></ul></section>'
 });
 fs.writeFileSync(indexHtml, homeSeo);
 console.log("✓ Postbuild: refreshed root index.html SEO meta.");
