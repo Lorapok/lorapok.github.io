@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lorapok-mailbox",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-17",
+  "workers_dev": true,
+  "vars": {
+    "FIREBASE_PROJECT_ID": "lorapok-labs",
+    "SUPER_ADMIN_EMAIL": "mdshuvo40@gmail.com",
+    "MAIL_DOMAIN": "lorapok.tech",
+    "ALLOWED_ORIGINS": "https://lorapok.tech,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4175,http://127.0.0.1:4175"
+  },
+  "d1_databases": [
+    {
+      "binding": "MAILBOX_DB",
+      "database_name": "lorapok-mailbox-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ]
+}

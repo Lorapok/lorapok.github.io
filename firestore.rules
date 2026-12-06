@@ -438,6 +438,37 @@ service cloud.firestore {
       allow read, write: if canUseDeveloperTools();
     }
 
+    match /mailboxes/{address} {
+      allow read: if hasVerifiedEmail()
+        && hasUserRecord()
+        && currentUser().status == "active"
+        && (
+          isSuperAdmin()
+          || resource.data.ownerEmail == request.auth.token.email
+          || resource.data.ownerUid == request.auth.uid
+        );
+      allow create, delete: if hasVerifiedEmail()
+        && isSuperAdmin()
+        && request.auth.token.email == "mdshuvo40@gmail.com";
+      allow update: if hasVerifiedEmail()
+        && hasUserRecord()
+        && currentUser().status == "active"
+        && (
+          (isSuperAdmin() && request.auth.token.email == "mdshuvo40@gmail.com")
+          || (
+            (resource.data.ownerEmail == request.auth.token.email || resource.data.ownerUid == request.auth.uid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              "publicKeyJwk", "encryptedPrivateKey", "keyVersion", "avatarUrl", "displayName", "signature", "updatedAt"
+            ])
+          )
+        );
+    }
+
+    match /mailbox_audit/{entryId} {
+      allow read: if hasVerifiedEmail() && isSuperAdmin() && request.auth.token.email == "mdshuvo40@gmail.com";
+      allow create, update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
