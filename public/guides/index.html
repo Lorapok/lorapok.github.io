@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Practical Product Guides | Lorapok Labs</title>
+  <meta name="description" content="Try Cursor Curse Monitor with a known session, test Bangla phonetic input in Lorapok Keyboard, and reconcile sample reports with ReportKit.">
+  <link rel="canonical" href="https://lorapok.tech/guides/">
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    :root{color-scheme:dark;background:#061c17;color:#effff8;font:17px/1.65 system-ui,sans-serif}
+    body{max-width:72ch;margin:0 auto;padding:2rem clamp(1rem,5vw,3rem)}
+    a{color:#8dffd0;text-underline-offset:.2em}a:focus-visible{outline:2px solid #8dffd0;outline-offset:4px}
+    h1{font-size:clamp(2.2rem,7vw,4rem);line-height:1.08;margin:1.8rem 0 1rem;letter-spacing:-.045em}
+    h2{font-size:clamp(1.5rem,4vw,2rem);line-height:1.2}h3{font-size:1.1rem}
+    p,li{color:#d1e9de}li+li{margin-top:.55rem}nav ul{display:flex;flex-wrap:wrap;gap:.65rem 1.5rem;list-style:none;padding:0}nav li+li{margin:0}
+    section{border-top:1px solid #3c6255;margin-top:2.5rem;padding-top:1.15rem} code{background:#15372d;padding:.06em .3em;border-radius:.2em;overflow-wrap:anywhere}
+    footer{border-top:1px solid #3c6255;margin-top:3rem;padding-top:1.1rem}
+  </style>
+</head>
+<body>
+  <header><a href="/">Lorapok Labs</a></header>
+  <main>
+    <h1>Practical product guides</h1>
+    <p>Start with a small test whose result you can predict. These walkthroughs use sample data so you can evaluate each tool before using it for real work.</p>
+    <nav aria-label="On this page"><ul>
+      <li><a href="#cursor">Cursor Curse Monitor</a></li>
+      <li><a href="#keyboard">Lorapok Keyboard</a></li>
+      <li><a href="#reports">ReportKit</a></li>
+    </ul></nav>
+    <section id="cursor">
+      <h2>Check a known session in Cursor Curse Monitor</h2>
+      <p>The IDE extension helps you inspect Cursor usage. Before using a longer history to compare patterns, check that you can recognize a fresh test session in the same editor profile.</p>
+      <ol>
+        <li>Use the installation instructions on the <a href="https://cursor.lorapok.tech/">Cursor Curse Monitor project site</a>. Start with the IDE extension in the Cursor profile you actually use. Treat the browser companion as a separate installation.</li>
+        <li>Open a throwaway project. Note the time, then make one short Cursor request using a harmless prompt, such as asking it to explain a sample function. Avoid including client code, private logs, or keys.</li>
+        <li>Open the monitor and look for usage in the time window that includes the test. If you see nothing new, check the selected profile and time range before assuming no request was recorded. Compare the test time and editor version when reporting a discrepancy.</li>
+      </ol>
+      <h3>What this verifies</h3>
+      <p>A recognizable entry is a basic check that you’re looking at the right data. It doesn’t establish your bill or explain every historical entry. Use Cursor’s billing records for charges, and don’t mistake marketplace download counts for the number of active users.</p>
+      <p><a href="https://github.com/Maijied/Cursor-Curse-Monitor-by-Lorapok">Source, releases, and issue tracker</a></p>
+    </section>
+    <section id="keyboard">
+      <h2>Test Bangla phonetic typing in your daily apps</h2>
+      <p><a href="https://keyboard.lorapok.tech/">Lorapok Keyboard</a> turns Latin-key input into Bangla text. Test whether it fits your habits in the two apps you actually write in, not just in a demo.</p>
+      <ol>
+        <li>Use the installation instructions for your platform and select the Bangla input method. Open a plain-text editor and a browser text field.</li>
+        <li>Try typing <code>ami banglay likhi</code>, aiming for <span lang="bn">আমি বাংলায় লিখি</span>. Check the actual candidate words and try alternative spellings if your first choice doesn’t produce the intended suggestion.</li>
+        <li>In the text editor, try a name such as <span lang="bn">মাইজিদ</span>, a conjunct such as <span lang="bn">প্রশ্ন</span>, and the punctuation you usually use. Correct a word before confirming it, then test switching back to English within the same line.</li>
+        <li>Repeat in the browser field. Copy the committed text back into the plain-text editor. If a word looks odd but copies correctly, compare fonts before treating it as an input problem.</li>
+      </ol>
+      <h3>If something is off</h3>
+      <p>Write down the keys you pressed, the Bangla you expected, the suggestion you got, and the app and operating system. Those details distinguish a spelling or suggestion issue from a problem that only happens in a particular app.</p>
+    </section>
+    <section id="reports">
+      <h2>Reconcile a ReportKit export before trusting totals</h2>
+      <p><a href="https://reportkit.lorapok.tech/docs">ReportKit</a> can plan reads from live and archive databases, merge results, and serve more than one output format. A useful first test is an overlap between sources, where double counting would be easy to miss.</p>
+      <ol>
+        <li>In a test environment, use three fictional rows: invoice <code>A-101</code> for ৳100, <code>A-102</code> for ৳250, and <code>A-103</code> for ৳50. Put A-102 in both sources with the same business key. Keep the invoice dates inside the same filter window.</li>
+        <li>Configure your report to identify duplicate invoices by the field you intend to use in production. If that key is unique across the sample, the expected output is three distinct invoices and ৳400, not four rows and ৳650.</li>
+        <li>Apply the same filters in the table and in the CSV export. Check invoice IDs and amounts, not just the displayed total. Then move the date boundary to exclude one invoice and check both outputs again.</li>
+        <li>Test a conflicting duplicate separately. If one source gives A-102 a different amount, decide whether the live or archive record should win. Don’t use a production financial report until that policy is explicit and tested.</li>
+      </ol>
+      <p><a href="https://reportkit.lorapok.tech/demo">Open the ReportKit demo</a> and <a href="/engineering-craft/">read about the reporting architecture</a>.</p>
+    </section>
+  </main>
+  <footer><a href="/projects/">Product catalog</a> · <a href="/contact/">Contact Lorapok Labs</a> · <a href="/privacy/">Privacy</a></footer>
+</body>
+</html>

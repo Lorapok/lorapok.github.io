@@ -166,7 +166,7 @@ function injectSeo(html, { title, description, keywords, canonical, image, image
       <h1>${escapeHtml(title)}</h1>
       <p>${escapeHtml(description)}</p>
       ${prerenderBody}
-      <nav aria-label="Related pages"><a href="https://lorapok.tech/">Lorapok Labs home</a></nav>
+      <nav aria-label="Related pages"><a href="https://lorapok.tech/">Lorapok Labs home</a> · <a href="/guides/">Practical product guides</a></nav>
     </main>`;
     const prerenderStyles = `<style id="seo-prerender-styles">
       .seo-prerender{min-height:100vh;box-sizing:border-box;padding:clamp(3rem,8vw,8rem);background:#061c17;color:#effff8;font-family:system-ui,sans-serif;display:grid;align-content:start;gap:1.25rem}.seo-prerender>*{max-width:980px;width:100%;margin-inline:auto}
@@ -485,3 +485,22 @@ for (const { src, dest } of copyFiles) {
   }
 }
 console.log(`✓ Postbuild: verified discovery files, including both security.txt routes, in dist/.`);
+
+// Fail the Pages build if publisher discovery or the public guides regress.
+const adsPublisher = baseContent.match(/<meta\s+name="google-adsense-account"\s+content="ca-(pub-\d+)"\s*\/?\s*>/i)?.[1];
+const adsTxt = fs.readFileSync(path.join(distDir, 'ads.txt'), 'utf8');
+if (!adsPublisher || !adsTxt.split(/\r?\n/).some(line => {
+  const fields = line.split(',').map(field => field.trim());
+  return fields[0] === 'google.com' && fields[1] === adsPublisher
+    && fields[2] === 'DIRECT' && fields[3] === 'f08c47fec0942fa0';
+})) {
+  throw new Error('dist/ads.txt is missing the Google entry for the homepage publisher.');
+}
+const guide = fs.readFileSync(path.join(distDir, 'guides', 'index.html'), 'utf8');
+const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
+if (!guide.includes('href="https://lorapok.tech/guides/"')
+  || !sitemap.includes('<loc>https://lorapok.tech/guides/</loc>')
+  || !fs.readFileSync(indexHtml, 'utf8').includes('href="/guides/"')) {
+  throw new Error('Product guides must be published and linked in the homepage and sitemap.');
+}
+console.log('✓ Postbuild: verified AdSense publisher declaration and product guide discovery.');
