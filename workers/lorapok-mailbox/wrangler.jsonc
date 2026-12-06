@@ -14,6 +14,7 @@
     "FIREBASE_PROJECT_ID": "lorapok-labs",
     "SUPER_ADMIN_EMAIL": "mdshuvo40@gmail.com",
     "MAIL_DOMAIN": "lorapok.tech",
+    "CLOUDFLARE_ZONE_ID": "0c39bc637ec21e2aaace918b0c9ba5c1",
     "ALLOWED_ORIGINS": "https://lorapok.tech,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4175,http://127.0.0.1:4175"
   },
   "d1_databases": [
