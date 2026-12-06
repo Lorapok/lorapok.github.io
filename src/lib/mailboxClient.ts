@@ -9,7 +9,7 @@ import type {
   MailAttachmentInput,
 } from "../types/mailbox";
 
-const DEFAULT_MAILBOX_API = "https://mailbox.lorapok.tech";
+const DEFAULT_MAILBOX_API = "https://lorapok-mailbox.mdshuvo40.workers.dev";
 
 export function getMailboxApiBase(): string {
   const configured = import.meta.env.VITE_MAILBOX_API_URL as string | undefined;
