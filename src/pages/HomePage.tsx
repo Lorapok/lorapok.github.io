@@ -105,6 +105,17 @@ export default function HomePage() {
         <div style={{ marginTop: 44 }}><Link className="button" to="/projects/">See every product ({projects.length})</Link></div>
       </div></section>
 
+      <section className="section light" aria-labelledby="home-product-guides"><div className="wrap4">
+        <p className="eyebrow">Try the tools</p>
+        <h2 id="home-product-guides">Three ways to put our software to work</h2>
+        <p>Each walkthrough uses sample data and explains how to check the result before relying on it.</p>
+        <ul>
+          <li><a href="/guides/#cursor">Trace a Cursor session</a> with a throwaway project and one known request. Check the editor profile and time range if it doesn’t appear.</li>
+          <li><a href="/guides/#keyboard">Try Bangla phonetic typing</a> in an editor and a browser field. Compare input, suggestions and the final copied text to diagnose a mismatch.</li>
+          <li><a href="/guides/#reports">Reconcile a ReportKit export</a> with three fictional invoices and one duplicate across databases. Check that both the table and CSV return ৳400, not ৳650.</li>
+        </ul>
+      </div></section>
+
       <section className="section loud"><div className="wrap4">
         <div className="eyebrow" style={{ color: '#46359e' }}>WHY IT FEELS DIFFERENT</div>
         <h2 className="reveal">The interface<br />is part of<br />the experience.</h2>
