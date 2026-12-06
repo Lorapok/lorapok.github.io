@@ -141,6 +141,43 @@ export async function updateMessageFlags(
   });
 }
 
+export interface UnreadSummaryItem {
+  id: string;
+  mailbox: string;
+  threadId: string;
+  senderAddress: string;
+  senderAvatarUrl: string;
+  receivedAt: string;
+}
+
+export interface UnreadSummaryResponse {
+  totalUnread: number;
+  byMailbox: Record<string, number>;
+  recentUnread: UnreadSummaryItem[];
+}
+
+export async function getUnreadSummary(): Promise<UnreadSummaryResponse> {
+  return apiFetch("/api/unread-summary");
+}
+
+export async function saveDraftMessage(input: {
+  mailbox: string;
+  draftId?: string;
+  threadId?: string;
+  inReplyTo?: string | null;
+  hasAttachments?: boolean;
+  draftEnvelope: EncryptedEnvelope;
+}): Promise<{ draftId: string; threadId: string }> {
+  return apiFetch("/api/messages/draft", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function deleteMessagePermanently(messageId: string): Promise<void> {
+  await apiFetch(`/api/messages/${encodeURIComponent(messageId)}`, { method: "DELETE" });
+}
+
 export async function listMailboxAudit(): Promise<MailboxAuditEntry[]> {
   const res = await apiFetch<{ audit: MailboxAuditEntry[] }>("/api/audit");
   return res.audit;

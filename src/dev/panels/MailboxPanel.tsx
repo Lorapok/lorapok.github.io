@@ -44,10 +44,12 @@ import {
 import {
   createMailbox,
   deleteMailboxAdmin,
+  deleteMessagePermanently,
   enableMailboxPushNotifications,
   listMailboxAudit,
   listMailboxes,
   listMessages,
+  saveDraftMessage,
   sendMailboxMessage,
   updateMailboxAdmin,
   updateMailboxProfile,
@@ -131,7 +133,12 @@ function AvatarBadge({ name, address, avatarUrl, size = 34 }: { name: string; ad
   );
 }
 
-export const MailboxPanel: React.FC = () => {
+interface MailboxPanelProps {
+  initialFocus?: { mailbox?: string; threadId?: string } | null;
+  onUnreadChange?: () => void;
+}
+
+export const MailboxPanel: React.FC<MailboxPanelProps> = ({ initialFocus, onUnreadChange }) => {
   const currentEmail = (auth.currentUser?.email || "").toLowerCase();
   const [mailboxes, setMailboxes] = useState<MailboxRecord[]>([]);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
@@ -140,6 +147,11 @@ export const MailboxPanel: React.FC = () => {
   const [folder, setFolder] = useState<MailboxFolder>("inbox");
   const [viewMode, setViewMode] = useState<"mail" | "settings" | "admin">("mail");
   const [fullscreen, setFullscreen] = useState(false);
+  const [readerMode, setReaderMode] = useState<"html" | "text">("html");
+  const [quickReplyText, setQuickReplyText] = useState("");
+  const [quickReplyBusy, setQuickReplyBusy] = useState(false);
+  const [draftId, setDraftId] = useState<string | undefined>(undefined);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Session-only unlocked private keys (never persisted)
   const unlockedKeysRef = useRef<Map<string, CryptoKey>>(new Map());
@@ -265,6 +277,82 @@ export const MailboxPanel: React.FC = () => {
       loadAndDecryptMessages();
     }
   }, [isUnlocked, viewMode, folder, selectedAddress, loadAndDecryptMessages]);
+
+  useEffect(() => {
+    if (!initialFocus) return;
+    if (initialFocus.mailbox && mailboxes.some((m) => m.address === initialFocus.mailbox)) {
+      setSelectedAddress(initialFocus.mailbox);
+    }
+    if (initialFocus.threadId) {
+      setSelectedThreadId(initialFocus.threadId);
+    }
+    setViewMode("mail");
+  }, [initialFocus, mailboxes]);
+
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      const target = ev.target as HTMLElement | null;
+      const inInput = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT");
+      if (ev.key === "Escape" && composeOpen) {
+        setComposeOpen(false);
+        return;
+      }
+      if (inInput || !isUnlocked || viewMode !== "mail") return;
+      if (ev.key === "c") {
+        ev.preventDefault();
+        setComposeOpen(true);
+      } else if (ev.key === "/") {
+        ev.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [composeOpen, isUnlocked, viewMode]);
+
+  const handleSaveDraft = useCallback(async (silent = false) => {
+    if (!selectedMailbox?.publicKeyJwk) return;
+    if (!composeTo && !composeSubject && !composeBody) return;
+    try {
+      const draftEnvelope = await encryptMailPayload(
+        {
+          subject: composeSubject || "(draft)",
+          from: {
+            name: selectedMailbox.displayName || selectedMailbox.localPart,
+            address: selectedMailbox.address,
+            avatarUrl: selectedMailbox.avatarUrl,
+          },
+          to: composeTo.split(",").map((s) => s.trim()).filter(Boolean).map((address) => ({ address })),
+          text: composeBody,
+          html: composeBody.replace(/\n/g, "<br/>"),
+          attachments: composeAttachments,
+          sentAt: new Date().toISOString(),
+        },
+        selectedMailbox.publicKeyJwk
+      );
+      const res = await saveDraftMessage({
+        mailbox: selectedMailbox.address,
+        draftId,
+        threadId: composeThreadId,
+        inReplyTo: composeInReplyTo,
+        hasAttachments: composeAttachments.length > 0,
+        draftEnvelope,
+      });
+      setDraftId(res.draftId);
+      if (!silent) setStatusMsg({ type: "ok", text: "Encrypted draft saved." });
+    } catch {
+      if (!silent) setStatusMsg({ type: "err", text: "Failed to save draft." });
+    }
+  }, [selectedMailbox, composeTo, composeSubject, composeBody, composeAttachments, draftId, composeThreadId, composeInReplyTo]);
+
+  useEffect(() => {
+    if (!composeOpen || !selectedMailbox?.publicKeyJwk) return;
+    if (!composeTo && !composeSubject && !composeBody) return;
+    const timer = setTimeout(() => {
+      void handleSaveDraft(true);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [composeOpen, composeTo, composeSubject, composeBody, selectedMailbox, handleSaveDraft]);
 
   const handleSetupKeys = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -439,8 +527,10 @@ export const MailboxPanel: React.FC = () => {
       setComposeAttachments([]);
       setComposeThreadId(undefined);
       setComposeInReplyTo(null);
+      setDraftId(undefined);
       setStatusMsg({ type: "ok", text: "Message sent and encrypted copy saved to Sent." });
       if (folder === "sent") loadAndDecryptMessages();
+      onUnreadChange?.();
     } catch (err) {
       setStatusMsg({ type: "err", text: err instanceof Error ? err.message : "Failed to send email." });
     } finally {
@@ -469,11 +559,65 @@ export const MailboxPanel: React.FC = () => {
     }
   };
 
+  const handleQuickReply = async (thread: MailThread) => {
+    if (!selectedMailbox || !quickReplyText.trim()) return;
+    const latest = thread.messages[thread.messages.length - 1];
+    const replyToAddr =
+      latest.payload.from.address.toLowerCase() === selectedMailbox.address.toLowerCase()
+        ? (latest.payload.to[0]?.address || "")
+        : latest.payload.from.address;
+    if (!replyToAddr) return;
+    setQuickReplyBusy(true);
+    try {
+      const subject = thread.subject.startsWith("Re:") ? thread.subject : `Re: ${thread.subject}`;
+      const textBody = selectedMailbox.signature
+        ? `${quickReplyText}\n\n--\n${selectedMailbox.signature}`
+        : quickReplyText;
+      const htmlBody = `<div style="font-family:sans-serif;line-height:1.5;">${textBody.replace(/\n/g, "<br/>")}</div>`;
+      const sentEnvelope = selectedMailbox.publicKeyJwk
+        ? await encryptMailPayload(
+            {
+              subject,
+              from: {
+                name: selectedMailbox.displayName || selectedMailbox.localPart,
+                address: selectedMailbox.address,
+                avatarUrl: selectedMailbox.avatarUrl,
+              },
+              to: [{ address: replyToAddr }],
+              text: textBody,
+              html: htmlBody,
+              sentAt: new Date().toISOString(),
+            },
+            selectedMailbox.publicKeyJwk
+          )
+        : undefined;
+      await sendMailboxMessage({
+        mailbox: selectedMailbox.address,
+        to: [replyToAddr],
+        subject,
+        text: textBody,
+        html: htmlBody,
+        threadId: thread.threadId,
+        inReplyTo: latest.messageIdHeader,
+        sentEnvelope,
+      });
+      setQuickReplyText("");
+      setStatusMsg({ type: "ok", text: `Reply sent to ${replyToAddr}.` });
+      loadAndDecryptMessages();
+      onUnreadChange?.();
+    } catch (err) {
+      setStatusMsg({ type: "err", text: err instanceof Error ? err.message : "Failed to send reply." });
+    } finally {
+      setQuickReplyBusy(false);
+    }
+  };
+
   const handleBulkAction = async (patch: { folder?: Exclude<MailboxFolder, "starred">; isRead?: boolean }) => {
     if (selectedMessageIds.size === 0) return;
     await Promise.all(Array.from(selectedMessageIds).map((id) => updateMessageFlags(id, patch)));
     setSelectedMessageIds(new Set());
     loadAndDecryptMessages();
+    onUnreadChange?.();
   };
 
   const handleAvatarUpload = (file: File | undefined) => {
@@ -539,19 +683,13 @@ export const MailboxPanel: React.FC = () => {
 
   return (
     <div className={`lpk-mailbox-shell${fullscreen ? " is-fullscreen" : ""}`}>
-      <div className="lpk-mailbox-header">
-        <div className="lpk-mailbox-title">
-          <ShieldCheck size={20} style={{ color: "var(--dev-green)" }} />
-          <div>
-            <h2>Lorapok Mail</h2>
-            <span>E2EE • @lorapok.tech</span>
-          </div>
-        </div>
-        {viewMode === "mail" && isUnlocked && (
+      <div className="lpk-mailbox-header lpk-mailbox-header--compact">
+        {viewMode === "mail" && isUnlocked ? (
           <div className="lpk-mb-top-search">
             <Search size={15} />
             <input
-              placeholder="Search mail (subject, sender, body)..."
+              ref={searchInputRef}
+              placeholder="Search mail (press / to focus)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -560,6 +698,11 @@ export const MailboxPanel: React.FC = () => {
                 <X size={14} />
               </button>
             )}
+          </div>
+        ) : (
+          <div className="lpk-mailbox-title">
+            <ShieldCheck size={18} style={{ color: "var(--dev-green)" }} />
+            <span>{selectedMailbox?.address || "E2EE Webmail"}</span>
           </div>
         )}
         <div className="lpk-mailbox-header-actions">
@@ -1006,12 +1149,19 @@ export const MailboxPanel: React.FC = () => {
                   <div className="lpk-mb-reader-actions">
                     <button
                       className="lpk-mb-btn-sm"
+                      onClick={() => setReaderMode((m) => (m === "html" ? "text" : "html"))}
+                    >
+                      {readerMode === "html" ? "Plain Text" : "Rich HTML"}
+                    </button>
+                    <button
+                      className="lpk-mb-btn-sm"
                       onClick={async () => {
                         await Promise.all(
                           activeThread.messages.map((m) => updateMessageFlags(m.id, { folder: "archive" }))
                         );
                         setSelectedThreadId(null);
                         loadAndDecryptMessages();
+                        onUnreadChange?.();
                       }}
                     >
                       <Archive size={14} /> Archive
@@ -1024,6 +1174,7 @@ export const MailboxPanel: React.FC = () => {
                         );
                         setSelectedThreadId(null);
                         loadAndDecryptMessages();
+                        onUnreadChange?.();
                       }}
                     >
                       <Tag size={14} /> Spam
@@ -1031,14 +1182,19 @@ export const MailboxPanel: React.FC = () => {
                     <button
                       className="lpk-mb-btn-sm is-danger"
                       onClick={async () => {
-                        await Promise.all(
-                          activeThread.messages.map((m) => updateMessageFlags(m.id, { folder: "trash" }))
-                        );
+                        if (folder === "trash" || folder === "drafts") {
+                          await Promise.all(activeThread.messages.map((m) => deleteMessagePermanently(m.id)));
+                        } else {
+                          await Promise.all(
+                            activeThread.messages.map((m) => updateMessageFlags(m.id, { folder: "trash" }))
+                          );
+                        }
                         setSelectedThreadId(null);
                         loadAndDecryptMessages();
+                        onUnreadChange?.();
                       }}
                     >
-                      <Trash2 size={14} /> Trash
+                      <Trash2 size={14} /> {folder === "trash" || folder === "drafts" ? "Delete Forever" : "Trash"}
                     </button>
                   </div>
                 </div>
@@ -1074,7 +1230,7 @@ export const MailboxPanel: React.FC = () => {
                       </div>
                     </div>
 
-                    {msg.payload.html ? (
+                    {readerMode === "html" && msg.payload.html ? (
                       <iframe
                         title={`Email ${msg.id}`}
                         className="lpk-mb-html-frame"
@@ -1082,7 +1238,7 @@ export const MailboxPanel: React.FC = () => {
                         srcDoc={sanitizeEmailHtml(msg.payload.html)}
                       />
                     ) : (
-                      <pre className="lpk-mb-plain-body">{msg.payload.text}</pre>
+                      <pre className="lpk-mb-plain-body">{msg.payload.text || msg.payload.html.replace(/<[^>]+>/g, " ")}</pre>
                     )}
 
                     {(msg.payload.attachments?.length ?? 0) > 0 && (
@@ -1101,6 +1257,25 @@ export const MailboxPanel: React.FC = () => {
                     )}
                   </article>
                 ))}
+
+                <div className="lpk-mb-quick-reply">
+                  <textarea
+                    rows={3}
+                    placeholder="Write a quick reply..."
+                    value={quickReplyText}
+                    onChange={(e) => setQuickReplyText(e.target.value)}
+                  />
+                  <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                    <button
+                      type="button"
+                      className="lpk-mb-primary"
+                      disabled={quickReplyBusy || !quickReplyText.trim()}
+                      onClick={() => void handleQuickReply(activeThread)}
+                    >
+                      <Send size={14} /> {quickReplyBusy ? "Sending..." : "Quick Reply"}
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </section>
@@ -1168,10 +1343,15 @@ export const MailboxPanel: React.FC = () => {
               )}
             </div>
             <div className="lpk-mb-compose-foot">
-              <label className="lpk-mb-btn-sm">
-                <Paperclip size={14} /> Attach
-                <input type="file" multiple hidden onChange={(e) => handleAttachmentFiles(e.target.files)} />
-              </label>
+              <div style={{ display: "flex", gap: 8 }}>
+                <label className="lpk-mb-btn-sm">
+                  <Paperclip size={14} /> Attach
+                  <input type="file" multiple hidden onChange={(e) => handleAttachmentFiles(e.target.files)} />
+                </label>
+                <button type="button" className="lpk-mb-btn-sm" onClick={() => void handleSaveDraft(false)}>
+                  <FileText size={14} /> Save Draft
+                </button>
+              </div>
               <button type="submit" className="lpk-mb-primary" disabled={sending}>
                 <Send size={15} /> {sending ? "Sending..." : "Send"}
               </button>

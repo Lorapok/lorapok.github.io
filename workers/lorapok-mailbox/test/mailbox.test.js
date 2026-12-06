@@ -30,6 +30,18 @@ function createMockDb(initialMailboxes = []) {
           return null;
         },
         async all() {
+          if (sql.includes("SELECT address FROM mailboxes WHERE status = 'active'")) {
+            return {
+              results: Array.from(mailboxes.values())
+                .filter((m) => m.status === "active" && (m.owner_email.toLowerCase() === args[0] || m.owner_uid === args[1]))
+                .map((m) => ({ address: m.address })),
+            };
+          }
+          if (sql.includes("FROM messages") && sql.includes("is_read = 0")) {
+            return {
+              results: messages.filter((m) => args.includes(m.mailbox) && m.folder === "inbox" && m.is_read === 0),
+            };
+          }
           if (sql.includes("FROM mailboxes ORDER BY")) {
             return { results: Array.from(mailboxes.values()) };
           }
@@ -87,7 +99,12 @@ function createMockDb(initialMailboxes = []) {
               mailbox: args[1],
               thread_id: args[2],
               message_id_header: args[3],
-              envelope_json: args[9],
+              folder: sql.includes("'drafts'") ? "drafts" : sql.includes("'sent'") ? "sent" : "inbox",
+              is_read: sql.includes("'drafts'") || sql.includes("'sent'") ? 1 : 0,
+              sender_address: args[args.length - 3],
+              sender_avatar_url: args[args.length - 2],
+              received_at: args[args.length - 1],
+              envelope_json: args[args.length - 2],
             });
           }
           return { success: true };
@@ -186,4 +203,89 @@ test("parseRawMimeEmail extracts headers, text, and html", () => {
   assert.equal(parsed.subject, "Hello Lorapok");
   assert.equal(parsed.text.trim(), "Plain text body");
   assert.equal(parsed.html.trim(), "<p>HTML body</p>");
+});
+
+test("unread-summary returns counts scoped to owned mailboxes", async () => {
+  const db = createMockDb([
+    {
+      address: "alice@lorapok.tech",
+      local_part: "alice",
+      domain: "lorapok.tech",
+      display_name: "Alice",
+      owner_uid: "uid-alice@gmail.com",
+      owner_email: "alice@gmail.com",
+      status: "active",
+      key_version: 1,
+    },
+    {
+      address: "office@lorapok.tech",
+      local_part: "office",
+      domain: "lorapok.tech",
+      display_name: "Office",
+      owner_uid: "uid-mdshuvo40@gmail.com",
+      owner_email: "mdshuvo40@gmail.com",
+      status: "active",
+      key_version: 1,
+    },
+  ]);
+  db.messages.push(
+    { id: "m1", mailbox: "alice@lorapok.tech", thread_id: "t1", folder: "inbox", is_read: 0, sender_address: "ext@example.com", sender_avatar_url: "", received_at: "2026-12-07T00:00:00Z" },
+    { id: "m2", mailbox: "office@lorapok.tech", thread_id: "t2", folder: "inbox", is_read: 0, sender_address: "ceo@example.com", sender_avatar_url: "", received_at: "2026-12-07T00:01:00Z" }
+  );
+
+  const handler = makeHandlerForUser("alice@gmail.com", "teammate");
+  const res = await handler.fetch(
+    new Request("https://lorapok-mailbox.mdshuvo40.workers.dev/api/unread-summary", {
+      headers: { authorization: "Bearer valid" },
+    }),
+    { MAILBOX_DB: db }
+  );
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.totalUnread, 1);
+  assert.equal(body.recentUnread[0].mailbox, "alice@lorapok.tech");
+});
+
+test("draft endpoint saves encrypted draft for owner and rejects non-owner", async () => {
+  const db = createMockDb([
+    {
+      address: "alice@lorapok.tech",
+      local_part: "alice",
+      domain: "lorapok.tech",
+      display_name: "Alice",
+      owner_uid: "uid-alice@gmail.com",
+      owner_email: "alice@gmail.com",
+      status: "active",
+      key_version: 1,
+    },
+  ]);
+
+  const aliceHandler = makeHandlerForUser("alice@gmail.com", "teammate");
+  const okRes = await aliceHandler.fetch(
+    new Request("https://lorapok-mailbox.mdshuvo40.workers.dev/api/messages/draft", {
+      method: "POST",
+      headers: { authorization: "Bearer valid", "content-type": "application/json" },
+      body: JSON.stringify({
+        mailbox: "alice@lorapok.tech",
+        draftEnvelope: { version: 1, ciphertext: "abc" },
+      }),
+    }),
+    { MAILBOX_DB: db }
+  );
+  assert.equal(okRes.status, 200);
+  assert.equal(db.messages.length, 1);
+
+  const otherHandler = makeHandlerForUser("bob@gmail.com", "teammate");
+  const forbidRes = await otherHandler.fetch(
+    new Request("https://lorapok-mailbox.mdshuvo40.workers.dev/api/messages/draft", {
+      method: "POST",
+      headers: { authorization: "Bearer valid", "content-type": "application/json" },
+      body: JSON.stringify({
+        mailbox: "alice@lorapok.tech",
+        draftEnvelope: { version: 1, ciphertext: "abc" },
+      }),
+    }),
+    { MAILBOX_DB: db }
+  );
+  assert.equal(forbidRes.status, 403);
 });

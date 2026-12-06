@@ -2307,3 +2307,22 @@ html[data-ribo-mood="curious"] .studio-ribo-pose-curious, html[data-ribo-mood="f
 .lpk-mb-compose-fields { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
 .lpk-mb-compose-fields input, .lpk-mb-compose-fields textarea { width: 100%; background: var(--dev-bg); color: #fff; border: 1px solid var(--dev-border); border-radius: 8px; padding: 9px 11px; font-size: 0.86rem; box-sizing: border-box; }
 .lpk-mb-field-row { display: flex; gap: 8px; align-items: center; }
+
+/* === Top-Bar Incoming Mail Bell & Popover === */
+.dev-mail-bell-wrap { position: relative; display: flex; align-items: center; }
+.dev-mail-bell { position: relative; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--dev-border); background: var(--dev-bg3); color: #e2e8f0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.dev-mail-bell:hover { border-color: rgba(74, 222, 128, 0.45); color: var(--dev-green); }
+.dev-mail-bell-badge { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--dev-green); color: #052e16; font-size: 0.62rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.dev-mail-popover { position: absolute; top: 44px; right: 0; width: 320px; background: var(--dev-bg2); border: 1px solid var(--dev-border); border-radius: 12px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65); z-index: 10040; overflow: hidden; }
+.dev-mail-popover-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--dev-bg3); border-bottom: 1px solid var(--dev-border); font-size: 0.82rem; }
+.dev-mail-popover-head button { background: none; border: none; color: var(--dev-green); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+.dev-mail-popover-empty { padding: 20px 12px; text-align: center; font-size: 0.8rem; color: var(--dev-muted2); }
+.dev-mail-popover-list { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; }
+.dev-mail-popover-item { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: none; border-bottom: 1px solid var(--dev-border); background: transparent; color: #fff; text-align: left; cursor: pointer; }
+.dev-mail-popover-item:hover { background: rgba(74, 222, 128, 0.08); }
+.dev-mail-popover-row { display: flex; justify-content: space-between; align-items: center; width: 100%; font-size: 0.8rem; }
+.dev-mail-popover-row span { font-size: 0.7rem; color: var(--dev-muted2); }
+.dev-mail-popover-item small { font-size: 0.72rem; color: var(--dev-muted2); }
+.lpk-mailbox-header--compact { padding: 8px 12px; }
+.lpk-mb-quick-reply { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--dev-bg3); border: 1px solid var(--dev-border); }
+.lpk-mb-quick-reply textarea { width: 100%; background: var(--dev-bg); color: #fff; border: 1px solid var(--dev-border); border-radius: 8px; padding: 9px 11px; font-size: 0.85rem; box-sizing: border-box; resize: vertical; }

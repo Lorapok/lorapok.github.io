@@ -18,6 +18,7 @@ import LoLaBoPanel from "./panels/LoLaBoPanel";
 import CommerceCatalogPanel from "./panels/CommerceCatalogPanel";
 import UserProfilePanel from "./panels/UserProfilePanel";
 import { MailboxPanel } from "./panels/MailboxPanel";
+import { getUnreadSummary, type UnreadSummaryResponse } from "../lib/mailboxClient";
 import StudioOperationsPanel, { type StudioTool } from "./panels/StudioOperationsPanel";
 import { OFFICE_ROLES, PANEL_PERMISSIONS } from "./rbac";
 import {
@@ -44,7 +45,8 @@ import {
   Palette,
   ShieldCheck,
   Handshake,
-  ShoppingBag
+  ShoppingBag,
+  Bell
 } from "lucide-react";
 import "./DevMode.css";
 
@@ -74,7 +76,6 @@ const WORKSPACE_ITEMS: NavItem[] = [
 ];
 
 const TOOL_ITEMS: NavItem[] = [
-  { id: "mail", icon: <Mail size={18} />, label: "Encrypted Mailbox", badge: "E2EE" },
   { id: "chat", icon: <MessageSquareText size={18} />, label: "Team Chat" },
   { id: "meetings", icon: <Video size={18} />, label: "Meeting Links" },
   { id: "tasks", icon: <ListChecks size={18} />, label: "Task Board" },
@@ -153,6 +154,9 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
   const [toastVisible, setToastVisible] = useState(false);
   const [time, setTime] = useState(new Date());
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [unreadSummary, setUnreadSummary] = useState<UnreadSummaryResponse>({ totalUnread: 0, byMailbox: {}, recentUnread: [] });
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [mailFocusTarget, setMailFocusTarget] = useState<{ mailbox?: string; threadId?: string } | null>(null);
   const mainRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -226,7 +230,7 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
       case "team-studio":
       case "offers":
       case "feedback":
-      case "mail": return <MailboxPanel />;
+      case "mail": return <MailboxPanel initialFocus={mailFocusTarget} onUnreadChange={refreshUnread} />;
       case "chat":
       case "meetings":
       case "tasks":
@@ -236,6 +240,47 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
     }
   };
 
+  const allItemsForBreadcrumb: NavItem[] = [
+    { id: "mail", icon: <Mail size={18} />, label: "Mailbox" },
+    ...WORKSPACE_ITEMS, ...TOOL_ITEMS, ...SYSTEM_ITEMS, ...ADVANCED_ITEMS,
+  ];
+
+  const refreshUnread = React.useCallback(() => {
+    if (!user) return;
+    getUnreadSummary().then(setUnreadSummary).catch(() => {});
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    refreshUnread();
+    const timer = setInterval(refreshUnread, 30_000);
+    const onSwMessage = (ev: MessageEvent) => {
+      if (ev.data?.type === "LORAPOK_MAILBOX_FOCUS") {
+        refreshUnread();
+        switchPanel("mail");
+      }
+    };
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", onSwMessage);
+    }
+    return () => {
+      clearInterval(timer);
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.removeEventListener("message", onSwMessage);
+      }
+    };
+  }, [user, refreshUnread]);
+
+  const mailNavItems: NavItem[] = [
+    {
+      id: "mail",
+      icon: <Mail size={18} />,
+      label: "Mailbox",
+      badge: "E2EE",
+      count: unreadSummary.totalUnread > 0 ? unreadSummary.totalUnread : undefined,
+    },
+  ];
+  const visibleMailItems = mailNavItems.filter((item) => can(PANEL_PERMISSIONS[item.id]));
   const allProviders = ["claude", "openai", "gemini", "mistral", "groq", "cohere"];
   const configuredProviders = allProviders.filter(p => sessionStorage.getItem(`lpk_key_${p}`));
   const visibleWorkspaceItems = WORKSPACE_ITEMS.filter((item) => can(PANEL_PERMISSIONS[item.id]));
@@ -263,13 +308,72 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
             <span className="bc-sep">/</span>
             <span className="bc-active">
               {(() => {
-                const item = [...WORKSPACE_ITEMS, ...TOOL_ITEMS, ...SYSTEM_ITEMS, ...ADVANCED_ITEMS].find(i => i.id === permittedPanel);
+                const item = allItemsForBreadcrumb.find(i => i.id === permittedPanel);
                 return item ? item.label.toUpperCase() : "DASHBOARD";
               })()}
             </span>
           </div>
 
           <div className="dev-nav-right">
+            {user && can("collaborate") && (
+              <div className="dev-mail-bell-wrap">
+                <button
+                  type="button"
+                  className="dev-mail-bell"
+                  onClick={() => {
+                    setNotifOpen((o) => !o);
+                    refreshUnread();
+                  }}
+                  title="Incoming encrypted mail notifications"
+                  aria-label="Incoming mail notifications"
+                >
+                  <Bell size={16} />
+                  {unreadSummary.totalUnread > 0 && (
+                    <span className="dev-mail-bell-badge">{unreadSummary.totalUnread > 99 ? "99+" : unreadSummary.totalUnread}</span>
+                  )}
+                </button>
+                {notifOpen && (
+                  <div className="dev-mail-popover">
+                    <div className="dev-mail-popover-head">
+                      <strong>Incoming Mail ({unreadSummary.totalUnread})</strong>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotifOpen(false);
+                          switchPanel("mail");
+                        }}
+                      >
+                        Open Mailbox
+                      </button>
+                    </div>
+                    {unreadSummary.recentUnread.length === 0 ? (
+                      <div className="dev-mail-popover-empty">All caught up — no unread messages.</div>
+                    ) : (
+                      <div className="dev-mail-popover-list">
+                        {unreadSummary.recentUnread.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            className="dev-mail-popover-item"
+                            onClick={() => {
+                              setMailFocusTarget({ mailbox: item.mailbox, threadId: item.threadId });
+                              setNotifOpen(false);
+                              switchPanel("mail");
+                            }}
+                          >
+                            <div className="dev-mail-popover-row">
+                              <strong>{item.senderAddress}</strong>
+                              <span>{new Date(item.receivedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                            </div>
+                            <small>To: {item.mailbox} • Encrypted</small>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
             {configuredProviders.length > 0 && (
               <button className="dev-nav-provider" onClick={() => switchPanel("ai-labs")} style={{ padding: '0 10px', minWidth: 'auto' }}>
                 <span className="dev-provider-dot" />
@@ -314,7 +418,8 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
         <button className={`dev-sidebar-backdrop ${sidebarOpen ? "visible" : ""}`} onClick={() => setSidebarOpen(false)} aria-label="Close navigation" />
         <aside className={`dev-sidebar ${sidebarOpen ? "open" : ""}`}>
           <div className="dev-sidebar-intro"><span>Studio navigation</span><p>Open source and business operations in one workspace.</p></div>
-          {visibleWorkspaceItems.length > 0 && <NavGroup label="Publish" items={visibleWorkspaceItems} activePanel={permittedPanel} onSelect={switchPanel} primary />}
+          {visibleMailItems.length > 0 && <NavGroup label="Mail" items={visibleMailItems} activePanel={permittedPanel} onSelect={switchPanel} primary />}
+          {visibleWorkspaceItems.length > 0 && <NavGroup label="Publish" items={visibleWorkspaceItems} activePanel={permittedPanel} onSelect={switchPanel} />}
           {visibleToolItems.length > 0 && <NavGroup label="Collaborate & Create" items={visibleToolItems} activePanel={permittedPanel} onSelect={switchPanel} />}
           {visibleSystemItems.length > 0 && <NavGroup label="Signals & System" items={visibleSystemItems} activePanel={permittedPanel} onSelect={switchPanel} />}
           {visibleAdvancedItems.length > 0 && <NavGroup label="Advanced tools" items={visibleAdvancedItems} activePanel={permittedPanel} onSelect={switchPanel} />}

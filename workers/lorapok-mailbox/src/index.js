@@ -485,14 +485,114 @@ export function createMailboxHandler(deps = {}) {
         return json({ ok: true, messageIdHeader, threadId }, 200, origin, env);
       }
 
-      // PATCH /api/messages/:id — Mark read/unread, star, move folder, labels, snooze
+      // GET /api/unread-summary — Unread counts & recent incoming envelope metadata for top-bar notifications
+      if (url.pathname === "/api/unread-summary" && request.method === "GET") {
+        const owned = await db
+          .prepare("SELECT address FROM mailboxes WHERE status = 'active' AND (lower(owner_email) = ? OR owner_uid = ?)")
+          .bind(actorEmail, auth.tokenPayload.sub)
+          .all();
+        const addresses = (owned.results || []).map((r) => r.address);
+        if (addresses.length === 0) {
+          return json({ ok: true, totalUnread: 0, byMailbox: {}, recentUnread: [] }, 200, origin, env);
+        }
+        const placeholders = addresses.map(() => "?").join(", ");
+        const rows = await db
+          .prepare(
+            `SELECT id, mailbox, thread_id, sender_address, sender_avatar_url, received_at
+             FROM messages
+             WHERE mailbox IN (${placeholders}) AND folder = 'inbox' AND is_read = 0
+             ORDER BY received_at DESC
+             LIMIT 25`
+          )
+          .bind(...addresses)
+          .all();
+        const items = rows.results || [];
+        const byMailbox = {};
+        for (const item of items) {
+          byMailbox[item.mailbox] = (byMailbox[item.mailbox] || 0) + 1;
+        }
+        return json(
+          {
+            ok: true,
+            totalUnread: items.length,
+            byMailbox,
+            recentUnread: items.slice(0, 10).map((item) => ({
+              id: item.id,
+              mailbox: item.mailbox,
+              threadId: item.thread_id,
+              senderAddress: item.sender_address,
+              senderAvatarUrl: item.sender_avatar_url || "",
+              receivedAt: item.received_at,
+            })),
+          },
+          200,
+          origin,
+          env
+        );
+      }
+
+      // POST /api/messages/draft — Save or update E2EE encrypted draft
+      if (url.pathname === "/api/messages/draft" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const fromAddress = normalizeEmail(body.mailbox);
+        const mb = await db.prepare("SELECT * FROM mailboxes WHERE address = ?").bind(fromAddress).first();
+        if (!canAccessMailbox(mb, auth)) return json({ ok: false, error: "Forbidden" }, 403, origin, env);
+        if (!body.draftEnvelope) return json({ ok: false, error: "draftEnvelope is required." }, 400, origin, env);
+
+        const now = new Date().toISOString();
+        const draftId = String(body.draftId || crypto.randomUUID());
+        const threadId = String(body.threadId || crypto.randomUUID());
+        const existing = await db.prepare("SELECT id, mailbox FROM messages WHERE id = ?").bind(draftId).first();
+        if (existing) {
+          if (existing.mailbox !== fromAddress) return json({ ok: false, error: "Forbidden" }, 403, origin, env);
+          await db
+            .prepare("UPDATE messages SET envelope_json = ?, received_at = ?, has_attachments = ? WHERE id = ?")
+            .bind(
+              JSON.stringify(body.draftEnvelope),
+              now,
+              body.hasAttachments ? 1 : 0,
+              draftId
+            )
+            .run();
+        } else {
+          await db
+            .prepare(
+              `INSERT INTO messages (
+                id, mailbox, thread_id, message_id_header, in_reply_to, folder, is_read,
+                is_starred, labels, has_attachments, sender_address, sender_avatar_url,
+                e2ee_mode, envelope_json, received_at
+              ) VALUES (?, ?, ?, ?, ?, 'drafts', 1, 0, '[]', ?, ?, ?, 'client-e2ee', ?, ?)`
+            )
+            .bind(
+              draftId,
+              fromAddress,
+              threadId,
+              `<draft-${draftId}@${mailDomain}>`,
+              body.inReplyTo || null,
+              body.hasAttachments ? 1 : 0,
+              fromAddress,
+              mb.avatar_url || "",
+              JSON.stringify(body.draftEnvelope),
+              now
+            )
+            .run();
+        }
+        return json({ ok: true, draftId, threadId }, 200, origin, env);
+      }
+
+      // PATCH/DELETE /api/messages/:id — Mark read/unread, star, move folder, labels, snooze, or delete
       const msgMatch = url.pathname.match(/^\/api\/messages\/([^/]+)$/);
-      if (msgMatch && request.method === "PATCH") {
+      if (msgMatch && (request.method === "PATCH" || request.method === "DELETE")) {
         const msgId = msgMatch[1];
         const msg = await db.prepare("SELECT * FROM messages WHERE id = ?").bind(msgId).first();
         if (!msg) return json({ ok: false, error: "Message not found." }, 404, origin, env);
         const mb = await db.prepare("SELECT * FROM mailboxes WHERE address = ?").bind(msg.mailbox).first();
         if (!canAccessMailbox(mb, auth)) return json({ ok: false, error: "Forbidden" }, 403, origin, env);
+
+        if (request.method === "DELETE") {
+          await db.prepare("DELETE FROM messages WHERE id = ?").bind(msgId).run();
+          return json({ ok: true }, 200, origin, env);
+        }
 
         const body = await request.json().catch(() => ({}));
         const isRead = body.isRead !== undefined ? (body.isRead ? 1 : 0) : msg.is_read;
