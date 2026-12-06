@@ -50,6 +50,8 @@ export default function UserProfilePanel() {
     trustedDevices,
     currentDeviceId,
     isCurrentDeviceTrusted,
+    rememberBrowserDays,
+    setRememberBrowserDays,
     trustCurrentDevice,
     revokeTrustedDevice,
     changeDevicePin,
@@ -327,11 +329,26 @@ export default function UserProfilePanel() {
         <div className="dev-card" style={{ gridColumn: "1 / -1" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: "0.75rem" }}>
             <div className="dev-stitle" style={{ marginBottom: 0 }}><Laptop size={15} /> Trusted Admin Devices (30-Day TOTP Skip)</div>
-            {!isCurrentDeviceTrusted && (
-              <button type="button" className="dev-btn dev-btn-primary dev-btn-sm" onClick={() => void trustCurrentDevice()}>
-                <CheckCircle2 size={14} /> Trust This Device
-              </button>
-            )}
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.78rem", color: "var(--dev-muted2)" }}>
+                <span>Remember unlock:</span>
+                <select
+                  className="dev-form-input"
+                  style={{ width: "auto", padding: "4px 8px", fontSize: "0.78rem" }}
+                  value={rememberBrowserDays}
+                  onChange={(e) => setRememberBrowserDays(Number(e.target.value))}
+                >
+                  <option value={7}>7 days (all tabs)</option>
+                  <option value={1}>24 hours (all tabs)</option>
+                  <option value={0}>This session only (cross-tab)</option>
+                </select>
+              </label>
+              {!isCurrentDeviceTrusted && (
+                <button type="button" className="dev-btn dev-btn-primary dev-btn-sm" onClick={() => void trustCurrentDevice()}>
+                  <CheckCircle2 size={14} /> Trust This Device
+                </button>
+              )}
+            </div>
           </div>
           <p className="dev-auth-sub" style={{ marginBottom: "1rem" }}>
             Trusted devices retain your Google + MFA identity across sessions so you don&apos;t need TOTP every time—only your masked 6-digit PIN is required. Revoking a device forces full TOTP re-verification.

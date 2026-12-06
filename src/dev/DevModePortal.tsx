@@ -18,6 +18,7 @@ import LoLaBoPanel from "./panels/LoLaBoPanel";
 import CommerceCatalogPanel from "./panels/CommerceCatalogPanel";
 import UserProfilePanel from "./panels/UserProfilePanel";
 import { MailboxPanel } from "./panels/MailboxPanel";
+import { TeamChatPanel } from "./panels/TeamChatPanel";
 import { getUnreadSummary, type UnreadSummaryResponse } from "../lib/mailboxClient";
 import StudioOperationsPanel, { type StudioTool } from "./panels/StudioOperationsPanel";
 import { OFFICE_ROLES, PANEL_PERMISSIONS } from "./rbac";
@@ -46,7 +47,10 @@ import {
   ShieldCheck,
   Handshake,
   ShoppingBag,
-  Bell
+  Bell,
+  Download,
+  Lock,
+  Search
 } from "lucide-react";
 import "./DevMode.css";
 
@@ -147,15 +151,32 @@ function NavGroup({ label, items, activePanel, onSelect, primary = false }: {
   );
 }
 
+const PANEL_STORAGE_PREFIX = "lpk_active_panel_";
+
+function readInitialPanel(uid?: string): PanelId {
+  try {
+    const param = new URLSearchParams(window.location.search).get("panel");
+    if (param && PANEL_IDS.includes(param as PanelId)) return param as PanelId;
+    const saved = (uid && localStorage.getItem(`${PANEL_STORAGE_PREFIX}${uid}`)) || localStorage.getItem(`${PANEL_STORAGE_PREFIX}last`);
+    if (saved && PANEL_IDS.includes(saved as PanelId)) return saved as PanelId;
+  } catch {
+    // ignore
+  }
+  return "dashboard";
+}
+
 function DevPortalInner({ onClose }: { onClose: () => void }) {
-  const [activePanel, setActivePanel] = useState<PanelId>("dashboard");
-  const { user, signIn, signOut, role, can } = useDevAuth();
+  const { user, signIn, signOut, lockSession, role, can } = useDevAuth();
+  const [activePanel, setActivePanel] = useState<PanelId>(() => readInitialPanel(user?.uid));
   const [toastMsg, setToastMsg] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
-  const [time, setTime] = useState(new Date());
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [unreadSummary, setUnreadSummary] = useState<UnreadSummaryResponse>({ totalUnread: 0, byMailbox: {}, recentUnread: [] });
+  const [chatUnread, setChatUnread] = useState(0);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState("");
+  const [installPrompt, setInstallPrompt] = useState<Event & { prompt: () => Promise<void> } | null>(null);
   const [mailFocusTarget, setMailFocusTarget] = useState<{ mailbox?: string; threadId?: string } | null>(null);
   const mainRef = useRef<HTMLElement>(null);
 
@@ -166,16 +187,39 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
   }, []);
 
   useEffect(() => {
-    const timer = setInterval(() => setTime(new Date()), 1000);
-    return () => clearInterval(timer);
+    const onInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as Event & { prompt: () => Promise<void> });
+    };
+    window.addEventListener("beforeinstallprompt", onInstallPrompt);
+    const manifestLink = document.querySelector('link[rel="manifest"]') as HTMLLinkElement | null;
+    const prevHref = manifestLink?.getAttribute("href") || "/manifest.json";
+    if (manifestLink) manifestLink.setAttribute("href", "/office.webmanifest");
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onInstallPrompt);
+      if (manifestLink) manifestLink.setAttribute("href", prevHref);
+    };
   }, []);
 
   useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSidebarOpen(false);
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCmdOpen((o) => !o);
+        setCmdQuery("");
+        return;
+      }
+      if (event.key === "Escape") {
+        setSidebarOpen(false);
+        setCmdOpen(false);
+        setNotifOpen(false);
+      }
     };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const showToast = (msg: string) => {
@@ -190,6 +234,15 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
     if (PANEL_IDS.includes(id as PanelId) && (!permission || can(permission))) {
       setActivePanel(id as PanelId);
       setSidebarOpen(false);
+      try {
+        localStorage.setItem(`${PANEL_STORAGE_PREFIX}last`, id);
+        if (user?.uid) localStorage.setItem(`${PANEL_STORAGE_PREFIX}${user.uid}`, id);
+        const u = new URL(window.location.href);
+        u.searchParams.set("panel", id);
+        window.history.replaceState({}, "", u.toString());
+      } catch {
+        // ignore
+      }
     } else if (permission) {
       showToast("That workspace is not included in your current role.");
     }
@@ -231,7 +284,7 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
       case "offers":
       case "feedback":
       case "mail": return <MailboxPanel initialFocus={mailFocusTarget} onUnreadChange={refreshUnread} />;
-      case "chat":
+      case "chat": return <TeamChatPanel onUnreadChange={setChatUnread} />;
       case "meetings":
       case "tasks":
       case "social":
@@ -271,7 +324,8 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
     };
   }, [user, refreshUnread]);
 
-  const mailNavItems: NavItem[] = [
+  const dailyOfficeItems: NavItem[] = [
+    { id: "dashboard", icon: <Orbit size={18} />, label: "Office Home" },
     {
       id: "mail",
       icon: <Mail size={18} />,
@@ -279,12 +333,23 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
       badge: "E2EE",
       count: unreadSummary.totalUnread > 0 ? unreadSummary.totalUnread : undefined,
     },
+    {
+      id: "chat",
+      icon: <MessageSquareText size={18} />,
+      label: "Team Chat",
+      count: chatUnread > 0 ? chatUnread : undefined,
+    },
+    { id: "tasks", icon: <ListChecks size={18} />, label: "Task Board" },
+    { id: "meetings", icon: <Video size={18} />, label: "Meetings" },
   ];
-  const visibleMailItems = mailNavItems.filter((item) => can(PANEL_PERMISSIONS[item.id]));
+  const opsItems: NavItem[] = [
+    ...WORKSPACE_ITEMS.filter((i) => i.id !== "dashboard"),
+    ...TOOL_ITEMS.filter((i) => !["chat", "tasks", "meetings"].includes(i.id)),
+  ];
+  const visibleDailyItems = dailyOfficeItems.filter((item) => can(PANEL_PERMISSIONS[item.id]));
+  const visibleOpsItems = opsItems.filter((item) => can(PANEL_PERMISSIONS[item.id]));
   const allProviders = ["claude", "openai", "gemini", "mistral", "groq", "cohere"];
   const configuredProviders = allProviders.filter(p => sessionStorage.getItem(`lpk_key_${p}`));
-  const visibleWorkspaceItems = WORKSPACE_ITEMS.filter((item) => can(PANEL_PERMISSIONS[item.id]));
-  const visibleToolItems = TOOL_ITEMS.filter((item) => can(PANEL_PERMISSIONS[item.id]));
   const visibleSystemItems = SYSTEM_ITEMS.filter((item) => can(PANEL_PERMISSIONS[item.id]));
   const visibleAdvancedItems = ADVANCED_ITEMS.filter((item) => can(PANEL_PERMISSIONS[item.id]));
 
@@ -298,8 +363,7 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
           </button>
           <div className="dev-nav-logo">
             <img src={devBadgeImage} alt="Lorapok" className="dev-nav-larva" />
-            <span className="dev-logo-wordmark">Lorapok <small>Studio</small></span>
-            <span className="dev-badge-pill">LU 5.0</span>
+            <span className="dev-logo-wordmark">Lorapok <small>Office</small></span>
             <span className="dev-role-pill">{OFFICE_ROLES[role].label}</span>
           </div>
 
@@ -315,6 +379,25 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className="dev-nav-right">
+            <button
+              type="button"
+              className="dev-btn dev-btn-ghost dev-btn-sm"
+              onClick={() => { setCmdOpen(true); setCmdQuery(""); }}
+              title="Quick Jump (Ctrl+K)"
+              style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.75rem" }}
+            >
+              <Search size={13} /> <span>Search</span> <kbd style={{ opacity: 0.65, fontSize: "0.68rem" }}>⌘K</kbd>
+            </button>
+            {installPrompt && (
+              <button
+                type="button"
+                className="dev-btn dev-btn-primary dev-btn-sm"
+                onClick={() => void installPrompt.prompt()}
+                style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.74rem" }}
+              >
+                <Download size={13} /> Install App
+              </button>
+            )}
             {user && can("collaborate") && (
               <div className="dev-mail-bell-wrap">
                 <button
@@ -397,6 +480,16 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
               </button>
             )}
             {user && (
+              <button
+                className="dev-btn dev-btn-ghost dev-btn-sm"
+                onClick={lockSession}
+                title="Lock Office (require PIN)"
+                style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.72rem" }}
+              >
+                <Lock size={13} /> Lock
+              </button>
+            )}
+            {user && (
               <button 
                 className="dev-btn dev-btn-ghost dev-btn-sm" 
                 onClick={signOut} 
@@ -417,12 +510,11 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
         {/* Sidebar */}
         <button className={`dev-sidebar-backdrop ${sidebarOpen ? "visible" : ""}`} onClick={() => setSidebarOpen(false)} aria-label="Close navigation" />
         <aside className={`dev-sidebar ${sidebarOpen ? "open" : ""}`}>
-          <div className="dev-sidebar-intro"><span>Studio navigation</span><p>Open source and business operations in one workspace.</p></div>
-          {visibleMailItems.length > 0 && <NavGroup label="Mail" items={visibleMailItems} activePanel={permittedPanel} onSelect={switchPanel} primary />}
-          {visibleWorkspaceItems.length > 0 && <NavGroup label="Publish" items={visibleWorkspaceItems} activePanel={permittedPanel} onSelect={switchPanel} />}
-          {visibleToolItems.length > 0 && <NavGroup label="Collaborate & Create" items={visibleToolItems} activePanel={permittedPanel} onSelect={switchPanel} />}
-          {visibleSystemItems.length > 0 && <NavGroup label="Signals & System" items={visibleSystemItems} activePanel={permittedPanel} onSelect={switchPanel} />}
-          {visibleAdvancedItems.length > 0 && <NavGroup label="Advanced tools" items={visibleAdvancedItems} activePanel={permittedPanel} onSelect={switchPanel} />}
+          <div className="dev-sidebar-intro"><span>Lorapok Labs Office</span><p>Mail, chat, tasks, and operations in one native workspace.</p></div>
+          {visibleDailyItems.length > 0 && <NavGroup label="Daily Office" items={visibleDailyItems} activePanel={permittedPanel} onSelect={switchPanel} primary />}
+          {visibleOpsItems.length > 0 && <NavGroup label="Operations & Publishing" items={visibleOpsItems} activePanel={permittedPanel} onSelect={switchPanel} />}
+          {visibleSystemItems.length > 0 && <NavGroup label="Admin & AI" items={visibleSystemItems} activePanel={permittedPanel} onSelect={switchPanel} />}
+          {visibleAdvancedItems.length > 0 && <NavGroup label="Developer Tools" items={visibleAdvancedItems} activePanel={permittedPanel} onSelect={switchPanel} />}
 
           {/* System Status */}
           <div style={{ marginTop: "auto", paddingTop: "2rem" }}>
@@ -437,7 +529,7 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
 
         {/* Main Content */}
         <main ref={mainRef} className="dev-main">
-          <div className={`dev-panel active${permittedPanel === "mail" ? " dev-panel--wide" : ""}`}>
+          <div className={`dev-panel active${permittedPanel === "mail" || permittedPanel === "chat" ? " dev-panel--wide" : ""}`}>
             <div className="dev-panel-stage" key={permittedPanel}>
               {renderPanel()}
             </div>
@@ -445,30 +537,40 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
         </main>
       </div>
 
-      <footer className="dev-fixed-footer">
-        <div className="dev-footer-left">
-          <div className="dev-footer-status">
-            <span className="dev-status-pulse"></span>
-            STUDIO ONLINE
-          </div>
-          <div className="dev-footer-meta">
-            <span>LIVING UNIVERSE 5.0</span>
-            <span>OS: {navigator.platform}</span>
-            <span>SESSION: {new Date().toLocaleDateString()}</span>
+      {cmdOpen && (
+        <div className="lpk-mb-modal-backdrop" onClick={() => setCmdOpen(false)}>
+          <div className="lpk-cmd-palette" onClick={(e) => e.stopPropagation()}>
+            <div className="lpk-cmd-head">
+              <Search size={16} />
+              <input
+                autoFocus
+                placeholder="Jump to Mailbox, Team Chat, Tasks, Profile, or Admin..."
+                value={cmdQuery}
+                onChange={(e) => setCmdQuery(e.target.value)}
+              />
+              <button type="button" onClick={() => setCmdOpen(false)}><X size={15} /></button>
+            </div>
+            <div className="lpk-cmd-list">
+              {[...visibleDailyItems, ...visibleOpsItems, ...visibleSystemItems, ...visibleAdvancedItems, { id: "profile" as PanelId, icon: <Lock size={16} />, label: "User Profile & Trusted Devices" }]
+                .filter((item) => item.label.toLowerCase().includes(cmdQuery.trim().toLowerCase()))
+                .map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="lpk-cmd-item"
+                    onClick={() => {
+                      switchPanel(item.id);
+                      setCmdOpen(false);
+                    }}
+                  >
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+            </div>
           </div>
         </div>
-
-        <div className="dev-footer-right">
-          <div className="dev-footer-links">
-            <a href="https://github.com/lorapok" target="_blank" rel="noreferrer">GitHub</a>
-            <a href="mailto:lorapokdev@gmail.com">Contact</a>
-            <a href="#license">License</a>
-          </div>
-          <div className="dev-footer-clock">
-            {time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}
-          </div>
-        </div>
-      </footer>
+      )}
 
       {/* Toast */}
       <div className={`dev-toast ${toastVisible ? "show" : ""}`}>{toastMsg}</div>

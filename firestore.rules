@@ -473,6 +473,35 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    match /chat_presence/{uid} {
+      allow read: if canUseOfficeModule("chat");
+      allow create, update: if canUseOfficeModule("chat") && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    match /chat_rooms/{roomId} {
+      allow read: if canUseOfficeModule("chat")
+        && (resource.data.type == "channel" || request.auth.uid in resource.data.memberUids);
+      allow create: if canUseOfficeModule("chat")
+        && request.auth.uid in request.resource.data.memberUids;
+      allow update: if canUseOfficeModule("chat")
+        && (resource.data.type == "channel" || request.auth.uid in resource.data.memberUids);
+      allow delete: if isAccessAdmin();
+
+      match /messages/{messageId} {
+        allow read: if canUseOfficeModule("chat");
+        allow create: if canUseOfficeModule("chat")
+          && request.resource.data.senderUid == request.auth.uid;
+        allow update: if canUseOfficeModule("chat")
+          && (
+            resource.data.senderUid == request.auth.uid
+            || request.resource.data.diff(resource.data).affectedKeys().hasOnly(["reactions", "readBy"])
+          );
+        allow delete: if canUseOfficeModule("chat")
+          && (resource.data.senderUid == request.auth.uid || isAccessAdmin());
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

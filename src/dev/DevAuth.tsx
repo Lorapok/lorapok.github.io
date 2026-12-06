@@ -55,6 +55,8 @@ interface DevContextType {
   trustedDevices: TrustedDeviceRecord[];
   currentDeviceId: string;
   isCurrentDeviceTrusted: boolean;
+  rememberBrowserDays: number;
+  setRememberBrowserDays: (days: number) => void;
   trustCurrentDevice: () => Promise<void>;
   revokeTrustedDevice: (deviceId: string) => Promise<void>;
   isAdmin: boolean;
@@ -113,7 +115,76 @@ const DEVICE_PIN_UNLOCKED_KEY = "lpk_device_pin_unlocked_uid";
 const DEVICE_PIN_ATTEMPTS_PREFIX = "lpk_device_pin_attempts_";
 const DEVICE_ID_KEY = "lpk_office_device_id";
 const TRUSTED_DEVICE_PREFIX = "lpk_trusted_device_v1_";
+const TRUSTED_UNLOCK_LEASE_PREFIX = "lpk_trusted_unlock_v1_";
+const REMEMBER_DAYS_KEY = "lpk_remember_browser_days";
+const AUTH_BROADCAST_CHANNEL = "lorapok-office-auth";
 const TRUSTED_DEVICE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+function getStoredRememberDays(): number {
+  try {
+    const raw = localStorage.getItem(REMEMBER_DAYS_KEY);
+    if (raw === "0" || raw === "1" || raw === "7") return Number(raw);
+  } catch {
+    // ignore
+  }
+  return 7;
+}
+
+function hasValidUnlockLease(uid: string): boolean {
+  try {
+    const raw = localStorage.getItem(`${TRUSTED_UNLOCK_LEASE_PREFIX}${uid}`);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { uid?: string; expiresAt?: number };
+    if (parsed.uid !== uid || !parsed.expiresAt || parsed.expiresAt <= Date.now()) {
+      localStorage.removeItem(`${TRUSTED_UNLOCK_LEASE_PREFIX}${uid}`);
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function writeUnlockLease(uid: string, days: number) {
+  try {
+    // Even if rememberDays=0 (current browser session), grant a 15-minute cross-tab lease
+    // so opening a second tab on the same site works seamlessly without re-entering PIN.
+    const ttlMs = days > 0 ? days * 24 * 60 * 60 * 1000 : 15 * 60 * 1000;
+    localStorage.setItem(
+      `${TRUSTED_UNLOCK_LEASE_PREFIX}${uid}`,
+      JSON.stringify({ uid, expiresAt: Date.now() + ttlMs })
+    );
+  } catch {
+    // ignore
+  }
+}
+
+function clearUnlockLease(uid?: string) {
+  try {
+    if (uid) {
+      localStorage.removeItem(`${TRUSTED_UNLOCK_LEASE_PREFIX}${uid}`);
+      return;
+    }
+    for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(TRUSTED_UNLOCK_LEASE_PREFIX)) localStorage.removeItem(k);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function broadcastAuthSync(type: "unlock" | "lock" | "signout", uid?: string) {
+  try {
+    if (typeof BroadcastChannel !== "undefined") {
+      const ch = new BroadcastChannel(AUTH_BROADCAST_CHANNEL);
+      ch.postMessage({ type, uid });
+      ch.close();
+    }
+  } catch {
+    // ignore
+  }
+}
 
 function getOrCreateLocalDeviceId(): string {
   try {
@@ -268,6 +339,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
   const [currentDeviceId] = useState<string>(() => getOrCreateLocalDeviceId());
   const [trustedDevices, setTrustedDevices] = useState<TrustedDeviceRecord[]>([]);
   const [isCurrentDeviceTrusted, setIsCurrentDeviceTrusted] = useState<boolean>(false);
+  const [rememberBrowserDays, setRememberBrowserDaysState] = useState<number>(() => getStoredRememberDays());
   const [activeProvider, setActiveProvider] = useState<AIProviderId>(() => {
     return (localStorage.getItem("lpk_active_provider") as AIProviderId) || "claude";
   });
@@ -409,10 +481,15 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
       }
 
       const verifiedByFirebase = await hasSecondFactorClaim(u);
-      const verifiedInTab = sessionStorage.getItem("lpk_mfa_verified_uid") === u.uid;
-      const deviceUnlocked = sessionStorage.getItem(DEVICE_PIN_UNLOCKED_KEY) === u.uid;
+      const leaseValid = hasValidUnlockLease(u.uid);
+      const verifiedInTab = sessionStorage.getItem("lpk_mfa_verified_uid") === u.uid || leaseValid;
+      const deviceUnlocked = sessionStorage.getItem(DEVICE_PIN_UNLOCKED_KEY) === u.uid || leaseValid;
       const hasDevicePin = Boolean(getDevicePinEnvelope(u.uid));
       if (verifiedByFirebase || verifiedInTab) {
+        if (deviceUnlocked) {
+          sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, u.uid);
+          sessionStorage.setItem("lpk_mfa_verified_uid", u.uid);
+        }
         setSecondFactorState(hasDevicePin ? (deviceUnlocked ? "verified" : "device-pin") : "setup-device-pin");
       } else {
         setSecondFactorState("reauthenticate");
@@ -420,6 +497,53 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     });
     return unsub;
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const handleSync = (type: string, syncUid?: string) => {
+      if (syncUid && syncUid !== user.uid) return;
+      if (type === "unlock" && hasValidUnlockLease(user.uid)) {
+        sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, user.uid);
+        sessionStorage.setItem("lpk_mfa_verified_uid", user.uid);
+        setSecondFactorState("verified");
+      } else if (type === "lock" || type === "signout") {
+        sessionStorage.removeItem(DEVICE_PIN_UNLOCKED_KEY);
+        const hasDevicePin = Boolean(getDevicePinEnvelope(user.uid));
+        setSecondFactorState(hasDevicePin ? "device-pin" : "setup-device-pin");
+      }
+    };
+    let channel: BroadcastChannel | null = null;
+    try {
+      if (typeof BroadcastChannel !== "undefined") {
+        channel = new BroadcastChannel(AUTH_BROADCAST_CHANNEL);
+        channel.onmessage = (ev) => handleSync(ev.data?.type, ev.data?.uid);
+      }
+    } catch {
+      // ignore
+    }
+    const onStorage = (ev: StorageEvent) => {
+      if (ev.key === `${TRUSTED_UNLOCK_LEASE_PREFIX}${user.uid}`) {
+        handleSync(ev.newValue ? "unlock" : "lock", user.uid);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      channel?.close();
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [user]);
+
+  const setRememberBrowserDays = (days: number) => {
+    setRememberBrowserDaysState(days);
+    try {
+      localStorage.setItem(REMEMBER_DAYS_KEY, String(days));
+    } catch {
+      // ignore
+    }
+    if (user && secondFactorState === "verified") {
+      writeUnlockLease(user.uid, days);
+    }
+  };
 
   const [loginError, setLoginError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
@@ -639,6 +763,8 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(`${DEVICE_PIN_ATTEMPTS_PREFIX}${user.uid}`);
       sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, user.uid);
       sessionStorage.setItem("lpk_mfa_verified_uid", user.uid);
+      writeUnlockLease(user.uid, rememberBrowserDays);
+      broadcastAuthSync("unlock", user.uid);
       if (trustDevice) {
         await trustCurrentDevice();
       }
@@ -680,6 +806,8 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(attemptKey);
       sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, user.uid);
       sessionStorage.setItem("lpk_mfa_verified_uid", user.uid);
+      writeUnlockLease(user.uid, rememberBrowserDays);
+      broadcastAuthSync("unlock", user.uid);
       if (getLocalTrustedDevice(user.uid)) {
         setDoc(
           doc(db, `users/${user.uid}/trusted_devices`, currentDeviceId),
@@ -720,6 +848,8 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
   const lockSession = () => {
     if (!user) return;
     sessionStorage.removeItem(DEVICE_PIN_UNLOCKED_KEY);
+    clearUnlockLease(user.uid);
+    broadcastAuthSync("lock", user.uid);
     setSecondFactorError(null);
     const hasDevicePin = Boolean(getDevicePinEnvelope(user.uid));
     setSecondFactorState(hasDevicePin ? "device-pin" : "setup-device-pin");
@@ -771,6 +901,8 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     AI_PROVIDERS.forEach((provider) => sessionStorage.removeItem(`lpk_key_${provider.id}`));
     sessionStorage.removeItem("lpk_mfa_verified_uid");
     sessionStorage.removeItem(DEVICE_PIN_UNLOCKED_KEY);
+    clearUnlockLease(user?.uid);
+    broadcastAuthSync("signout", user?.uid);
 
     // Reset local state to defaults
     const emptyKeys: Record<string, string> = {};
@@ -875,7 +1007,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
         secondFactorState, secondFactorBusy, secondFactorError, secondFactorEnrollment,
         beginSecondFactorEnrollment, confirmSecondFactorEnrollment, verifySecondFactorPin,
         setupDevicePin, verifyDevicePin, changeDevicePin, lockSession, resetDevicePin, restartSecureSignIn, cancelSecondFactor,
-        trustedDevices, currentDeviceId, isCurrentDeviceTrusted, trustCurrentDevice, revokeTrustedDevice,
+        trustedDevices, currentDeviceId, isCurrentDeviceTrusted, rememberBrowserDays, setRememberBrowserDays, trustCurrentDevice, revokeTrustedDevice,
         hasOfficeRoleAccess, canAccessOffice, role, accessStatus, accessProfile, can,
         apiKeys, setApiKey: updateApiKey,
         activeProvider, setActiveProvider: updateActiveProvider,
