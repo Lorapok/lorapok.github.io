@@ -8,6 +8,9 @@
   background: rgba(10, 10, 15, 0.96);
   border-top: 1px solid rgba(103, 255, 143, 0.2);
   backdrop-filter: blur(12px);
+  max-height: min(60dvh, 32rem);
+  overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .lp-consent-banner-inner {
@@ -20,8 +23,11 @@
   justify-content: space-between;
 }
 
+.lp-consent-intro { flex: 1 1 20rem; }
+
+.lp-consent-intro h2 { color: #effff8; font-size: 1rem; margin: 0 0 .25rem; }
+
 .lp-consent-copy {
-  flex: 1 1 18rem;
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.5;
@@ -47,22 +53,32 @@
   border: 1px solid transparent;
 }
 
-.lp-consent-btn--primary {
-  background: #67ff8f;
-  color: #0a0a0f;
+.lp-consent-btn {
+  min-height: 44px;
+  background: #142c24;
+  color: #effff8;
+  border-color: #70998a;
 }
 
-.lp-consent-btn--ghost {
-  background: transparent;
-  color: rgba(255, 255, 255, 0.8);
-  border-color: rgba(255, 255, 255, 0.18);
+.lp-consent-btn:hover {
+  background: #214639;
 }
 
-.lp-consent-btn--quiet {
+.lp-consent-btn--secondary {
   background: transparent;
-  color: rgba(255, 255, 255, 0.62);
-  border-color: transparent;
 }
+
+.lp-consent-settings {
+  width: 100%;
+  border-top: 1px solid #426558;
+  padding-top: .75rem;
+  color: #dceee8;
+  font-size: .875rem;
+}
+
+.lp-consent-settings p { margin: 0 0 .5rem; }
+.lp-consent-settings label { display: flex; gap: .5rem; align-items: center; min-height: 44px; }
+.lp-consent-settings input { accent-color: #67ff8f; width: 1.15rem; height: 1.15rem; }
 
 .lp-consent-preferences {
   position: fixed;
