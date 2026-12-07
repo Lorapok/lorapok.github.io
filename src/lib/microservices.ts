@@ -32,7 +32,7 @@ export const LORAPOK_MICROSERVICES: LorapokMicroservice[] = [
     category: "core",
     protocol: "OIDC / JWT Worker",
     database: "Cloudflare KV + Firestore",
-    description: "Cross-app identity, role assertions, and Jitsi JWT token issuer.",
+    description: "Cross-app identity, role assertions, and Parasito JWT token issuer.",
     eventsEmitted: ["auth.session.issued", "auth.role.updated"],
     eventsConsumed: ["office.user.approved"],
   },

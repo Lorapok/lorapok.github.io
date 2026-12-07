@@ -68,8 +68,6 @@ export default function LoLaBoPanel() {
     }
   };
 
-  if (loading) return <div className="dev-auth-loading"><div className="dev-auth-spinner" /><span>Loading LoLaBo research engine…</span></div>;
-
   const lastRun = config.lastRunAt?.toDate ? config.lastRunAt.toDate().toLocaleString() : "No recorded run";
   const nextHourlyRun = (() => {
     const now = new Date();
@@ -85,7 +83,7 @@ export default function LoLaBoPanel() {
     <div className="dev-panel-content lolabo-office">
       <div className="dev-panel-header lolabo-office__header">
         <div>
-          <div className="dev-kicker"><Sparkles size={13} /> AUTONOMOUS RESEARCH ENGINE · HOURLY CRON (:17)</div>
+          <div className="dev-kicker"><Sparkles size={13} /> AUTONOMOUS RESEARCH ENGINE · HOURLY CRON (:17){loading ? " · SYNCING" : ""}</div>
           <div className="dev-panel-title">LoLaBo <span>Research Command</span></div>
           <div className="dev-panel-sub">Source discovery, long-form synthesis, peer review, technical visuals, publication gating, and hourly live distribution (next slot ~{nextHourlyRun}).</div>
         </div>

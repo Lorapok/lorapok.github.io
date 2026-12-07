@@ -12,7 +12,7 @@ interface NewsItem {
 const STATIC_NEWS: NewsItem[] = [
   {
     tag: "OFFICE",
-    text: "Lorapok Office now includes in-app Jitsi Meet conferencing, Office Documents, and Microservice Gateway",
+    text: "Lorapok Office now includes Parasito Teams & Discord conferencing, Office Documents, and Microservice Gateway",
     href: "/office/",
   },
   {

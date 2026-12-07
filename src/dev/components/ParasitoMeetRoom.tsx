@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Captions, Check, Copy, ExternalLink, Film, Hand, LayoutGrid, Lock,
-  MessageSquare, Mic, MicOff, MonitorUp, PhoneOff, Radio, Shield,
-  Sparkles, Users, Video, VideoOff, VolumeX, Waves,
+  Captions, Check, Copy, ExternalLink, Film, Hand, LayoutGrid, Lock, Maximize2,
+  MessageSquare, Mic, MicOff, MonitorUp, PenTool, PhoneOff, Radio, Shield,
+  SlidersHorizontal, Sparkles, Split, Tv, Users, Video, VideoOff, Volume2, VolumeX, Waves,
 } from "lucide-react";
 
 declare global {
@@ -76,10 +76,18 @@ export function ParasitoMeetRoom({
   const [handRaised, setHandRaised] = useState(false);
   const [lobbyEnabled, setLobbyEnabled] = useState(false);
   const [noiseSuppressed, setNoiseSuppressed] = useState(true);
+  const [audioOnly, setAudioOnly] = useState(false);
+  const [followMe, setFollowMe] = useState(false);
+  const [videoQuality, setVideoQuality] = useState<number>(720);
   const [recording, setRecording] = useState(false);
+  const [streaming, setStreaming] = useState(false);
   const [participants, setParticipants] = useState(1);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [passInput, setPassInput] = useState("");
+  const [breakoutInput, setBreakoutInput] = useState("");
+  const [sharedVideoUrl, setSharedVideoUrl] = useState("");
+  const [streamKey, setStreamKey] = useState("");
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const cleanDomain = domain.replace(/^https?:\/\//, "").replace(/\/+$/, "") || "meet.jit.si";
@@ -282,6 +290,37 @@ export function ParasitoMeetRoom({
         <button type="button" className="dev-btn dev-btn-ghost dev-btn-sm" onClick={() => cmd("muteEveryone", "audio")}>
           <VolumeX size={14} /> Mute All
         </button>
+        <button type="button" className="dev-btn dev-btn-ghost dev-btn-sm" onClick={() => cmd("muteEveryone", "video")}>
+          <VideoOff size={14} /> Stop All Cam
+        </button>
+        <button
+          type="button"
+          className="dev-btn dev-btn-ghost dev-btn-sm"
+          onClick={() => {
+            const next = !audioOnly;
+            setAudioOnly(next);
+            cmd("setAudioOnly", next);
+          }}
+        >
+          <Volume2 size={14} /> {audioOnly ? "Audio Only: On" : "Audio Only"}
+        </button>
+        <button
+          type="button"
+          className="dev-btn dev-btn-ghost dev-btn-sm"
+          onClick={() => {
+            const next = !followMe;
+            setFollowMe(next);
+            cmd("setFollowMe", next);
+          }}
+        >
+          <Users size={14} /> {followMe ? "Follow-Me: On" : "Follow-Me"}
+        </button>
+        <button type="button" className="dev-btn dev-btn-ghost dev-btn-sm" onClick={() => cmd("toggleWhiteboard")}>
+          <PenTool size={14} /> Whiteboard
+        </button>
+        <button type="button" className="dev-btn dev-btn-ghost dev-btn-sm" onClick={() => containerRef.current?.requestFullscreen?.().catch(() => {})}>
+          <Maximize2 size={14} /> Fullscreen
+        </button>
         <button
           type="button"
           className="dev-btn dev-btn-ghost dev-btn-sm"
@@ -291,6 +330,21 @@ export function ParasitoMeetRoom({
           }}
         >
           <Radio size={14} /> {recording ? "Stop Rec" : "Record"}
+        </button>
+        <button
+          type="button"
+          className={`dev-btn dev-btn-sm ${showAdvanced ? "dev-btn-primary" : "dev-btn-ghost"}`}
+          onClick={() => setShowAdvanced((v) => !v)}
+        >
+          <SlidersHorizontal size={14} /> Pro Controls
+        </button>
+        <button
+          type="button"
+          className="dev-btn dev-btn-sm"
+          style={{ background: "rgba(239,68,68,0.16)", color: "#fca5a5", border: "1px solid rgba(239,68,68,0.3)" }}
+          onClick={() => { cmd("endConference"); onLeave(); }}
+        >
+          <PhoneOff size={14} /> End for All
         </button>
         <form
           style={{ display: "inline-flex", gap: 4, alignItems: "center", marginLeft: "auto" }}
@@ -322,6 +376,103 @@ export function ParasitoMeetRoom({
           </button>
         </form>
       </div>
+
+      {/* Pro Controls: Breakout Rooms, Video Quality, Shared Video, Livestreaming, Reactions */}
+      {showAdvanced && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "0.65rem", padding: "0.75rem", borderRadius: 10, background: "rgba(0,0,0,0.22)", border: "1px solid var(--dev-border)" }}>
+          <div style={{ display: "grid", gap: 6 }}>
+            <span style={{ fontSize: "0.72rem", opacity: 0.75, fontFamily: "var(--dev-font-mono)" }}>BREAKOUT ROOMS</span>
+            <div style={{ display: "flex", gap: 4 }}>
+              <input
+                value={breakoutInput}
+                onChange={(e) => setBreakoutInput(e.target.value)}
+                placeholder="Room name (e.g. Squad A)"
+                style={{ flex: 1, minWidth: 0, padding: "0.32rem 0.55rem", fontSize: "0.75rem", borderRadius: 8, border: "1px solid var(--dev-border)", background: "rgba(0,0,0,0.28)", color: "#effff8" }}
+              />
+              <button type="button" className="dev-btn dev-btn-ghost dev-btn-sm" onClick={() => {
+                if (!breakoutInput.trim()) return;
+                cmd("addBreakoutRoom", breakoutInput.trim());
+                setBreakoutInput("");
+              }}>
+                <Split size={13} /> Add
+              </button>
+            </div>
+            <button type="button" className="dev-btn dev-btn-ghost dev-btn-sm" onClick={() => cmd("autoAssignToBreakoutRooms")}>
+              Auto-Assign Participants
+            </button>
+          </div>
+
+          <div style={{ display: "grid", gap: 6 }}>
+            <span style={{ fontSize: "0.72rem", opacity: 0.75, fontFamily: "var(--dev-font-mono)" }}>VIDEO QUALITY &amp; STREAM</span>
+            <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+              {[180, 360, 720, 1080].map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  className={`dev-btn dev-btn-sm ${videoQuality === q ? "dev-btn-primary" : "dev-btn-ghost"}`}
+                  onClick={() => { setVideoQuality(q); cmd("setVideoQuality", q); }}
+                >
+                  {q}p
+                </button>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: 4 }}>
+              <input
+                value={streamKey}
+                onChange={(e) => setStreamKey(e.target.value)}
+                placeholder="YouTube / RTMP stream key"
+                style={{ flex: 1, minWidth: 0, padding: "0.32rem 0.55rem", fontSize: "0.75rem", borderRadius: 8, border: "1px solid var(--dev-border)", background: "rgba(0,0,0,0.28)", color: "#effff8" }}
+              />
+              <button
+                type="button"
+                className="dev-btn dev-btn-ghost dev-btn-sm"
+                onClick={() => {
+                  if (streaming) {
+                    cmd("stopRecording", "stream");
+                    setStreaming(false);
+                  } else if (streamKey.trim()) {
+                    cmd("startRecording", { mode: "stream", youtubeStreamKey: streamKey.trim() });
+                    setStreaming(true);
+                  }
+                }}
+              >
+                <Tv size={13} /> {streaming ? "Stop" : "Live"}
+              </button>
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gap: 6 }}>
+            <span style={{ fontSize: "0.72rem", opacity: 0.75, fontFamily: "var(--dev-font-mono)" }}>SHARED VIDEO &amp; REACTIONS</span>
+            <div style={{ display: "flex", gap: 4 }}>
+              <input
+                value={sharedVideoUrl}
+                onChange={(e) => setSharedVideoUrl(e.target.value)}
+                placeholder="YouTube / MP4 URL to watch together"
+                style={{ flex: 1, minWidth: 0, padding: "0.32rem 0.55rem", fontSize: "0.75rem", borderRadius: 8, border: "1px solid var(--dev-border)", background: "rgba(0,0,0,0.28)", color: "#effff8" }}
+              />
+              <button type="button" className="dev-btn dev-btn-ghost dev-btn-sm" onClick={() => {
+                if (!sharedVideoUrl.trim()) return;
+                cmd("startShareVideo", sharedVideoUrl.trim());
+                setSharedVideoUrl("");
+              }}>
+                Play
+              </button>
+            </div>
+            <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+              {["👍", "👏", "🎉", "❤️", "🔥", "😂"].map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  className="dev-btn dev-btn-ghost dev-btn-sm"
+                  onClick={() => cmd("sendChatMessage", emoji, "", true)}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Embedded Parasito Conference Stage */}
       {status === "error" ? (
