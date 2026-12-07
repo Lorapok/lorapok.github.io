@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowUpRight, BadgePercent, BarChart3, BookOpenText, Boxes, ChevronRight,
+  ArrowUpRight, BadgePercent, BarChart3, BookOpen, BookOpenText, Bot, Boxes, ChevronRight,
   CircleAlert, Code2, FileText, FlaskConical, GalleryHorizontalEnd, ListChecks,
-  Mail, MessageSquareText, Palette, Radio, ShieldCheck, Sparkles, Users, Video,
+  Mail, MessageSquareText, Network, Palette, Radio, ShieldCheck, Sparkles, Users, Video,
 } from "lucide-react";
 import { projects } from "../../data/lorapok";
 
@@ -18,7 +18,10 @@ const modules: StudioModule[] = [
   { title: "Feedback inbox", description: "Capture and triage ideas, reports and community signals.", state: "connected", icon: MessageSquareText, panel: "feedback" },
   { title: "Encrypted mailbox", description: "End-to-end encrypted @lorapok.tech webmail, forwarding, and team inboxes.", state: "connected", icon: Mail, panel: "mail" },
   { title: "Team chat", description: "Coordinate product, research and editorial work in real time.", state: "connected", icon: Radio, panel: "chat" },
-  { title: "Meeting links", description: "Create shared Jitsi rooms and copy invitations.", state: "connected", icon: Video, panel: "meetings" },
+  { title: "Parasito", description: "Teams & Discord voice/video channels, screen share, lobby, and recording.", state: "connected", icon: Video, panel: "meetings" },
+  { title: "Office documents", description: "SOPs, architecture specs, runbooks, and meeting notes in Markdown.", state: "connected", icon: BookOpen, panel: "documents" },
+  { title: "Microservices & DB", description: "Live service mesh health probes and D1/Firestore/MySQL topology.", state: "live", icon: Network, panel: "microservices" },
+  { title: "LoLaBo Agent", description: "Hourly autonomous research, peer review, and blog distribution.", state: "live", icon: Bot, panel: "lolabo" },
   { title: "Task board", description: "Track launch, editorial and product work across the Office.", state: "connected", icon: ListChecks, panel: "tasks" },
   { title: "Social cards", description: "Compose and export production-size project artwork.", state: "connected", icon: GalleryHorizontalEnd, panel: "social" },
   { title: "Brand gallery", description: "Ribo poses, emblems and approved visual assets.", state: "connected", icon: Palette, panel: "brand" },

@@ -5,11 +5,11 @@
 - [x] Fix `OfficeGate` / `DevModePortal` panel state, error boundaries, and Firestore module sync
 - [x] Verify all existing Office panels render and function without runtime errors
 
-## 2. Jitsi Meet Full Integration & Self-Hosting (`jitsi.github.io/handbook/docs/intro`)
-- [x] Analyze Jitsi architecture (Prosody XMPP, Jicofo, JVB SFU, Jibri, Jigasi, IFrame External API)
-- [x] Build full in-app `JitsiMeetingRoom` component using Jitsi External IFrame API inside Office Meetings
-- [x] Implement all Jitsi features: Lobby, Password/JWT lock, Tile view, Screen share, Raise hand, Chat, Polls, Reactions, Audio/Video device controls, Virtual background, Recording/Streaming (Jibri), Breakout rooms, Participant moderation
-- [x] Add self-hosted Jitsi Meet Docker stack (`infra/jitsi-meet/`) configured for our host (within 5 GB footprint)
+## 2. Parasito Teams & Discord Communications (`infra/jitsi-meet/`)
+- [x] Rebrand all user-facing meeting surfaces to **Parasito** (Teams & Discord style voice/video channels + scheduled rooms)
+- [x] Build full in-app `ParasitoMeetRoom` component with Lobby, Password/JWT lock, Tile view, Screen share, Raise hand, Chat, Polls, Reactions, Audio/Video device controls, Virtual background, Recording, Breakout rooms, Participant moderation
+- [x] Persist Parasito voice/video channels (`parasito_channels`) and meeting rooms (`parasito_meetings`) in Firestore + Office DB
+- [x] Add self-hosted media SFU Docker stack (`infra/jitsi-meet/`) configured for our host (within 5 GB footprint)
 
 ## 3. LoLaBo Autonomous Publishing Fix (Every 1 Hour)
 - [x] Fix `automation/lolabo` branch rebase failure in `.github/workflows/lolabo-agent.yml`
@@ -37,6 +37,9 @@
 - [x] Build `src/dev/panels/DocumentsPanel.tsx` for managing Office SOPs, Architecture docs, Runbooks, Legal & Meeting Notes with Markdown preview, search, tags, and export
 - [x] Wire `documents` panel into `DevModePortal.tsx` and `rbac.ts`
 
-## 9. Verification, PR, Merge & Deploy
-- [x] Run `npm run build`, `npm run test:sso`, `npm run test:social`
-- [x] Update `todo.md` checkboxes, commit, push, open PR, merge to `main`, and verify deployment
+## 10. UI/UX, Auth, Mobile, & Teammate Privacy Fixes
+- [x] Fix top NewsTicker speed (`92s`) and fixed positioning so mobile/desktop header never overlaps ticker
+- [x] Fix mobile footer `padding-bottom: 130px` so floating assistant button never hides footer links
+- [x] Fix `DevAuth.tsx` (`getRedirectResult`, awaited `browserLocalPersistence`, fast-path unlock lease, cached access profile, no infinite `idle` spinner)
+- [x] Fix Team Chat teammate discovery (`users` + `chat_presence` merge) and hide `mdshuvo40@gmail.com` super-admin from non-admin teammates
+- [x] Keep `Install Lorapok` button visible on desktop + mobile top nav & sidebar, remove duplicate mail bell header, and fix `DevMode.css` mobile overflow
