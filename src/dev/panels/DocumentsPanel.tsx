@@ -200,7 +200,7 @@ export default function DocumentsPanel() {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(250px, 320px) minmax(0, 1fr)", gap: "1rem", alignItems: "start" }}>
+      <div className="lpk-docs-grid">
         {/* Left Document List */}
         <aside className="dev-card" style={{ padding: "0.85rem", display: "grid", gap: "0.75rem" }}>
           <label className="studio-search" style={{ width: "100%" }}>
@@ -284,7 +284,7 @@ export default function DocumentsPanel() {
 
             {mode === "edit" ? (
               <div style={{ display: "grid", gap: "0.75rem" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                <div className="lpk-docs-meta-grid">
                   <label style={{ display: "grid", gap: 4, fontSize: "0.8rem" }}>
                     Category
                     <select

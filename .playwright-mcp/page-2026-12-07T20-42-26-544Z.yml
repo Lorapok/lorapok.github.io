@@ -1,0 +1,7 @@
+- generic [active] [ref=e1]:
+  - status [ref=e25]:
+    - generic [ref=e31]:
+      - strong [ref=e32]: Waking the secure Office
+      - generic [ref=e33]: Identity Role Authenticator
+  - button "Privacy choices" [ref=e37] [cursor=pointer]
+  - iframe [aria-hidden] [ref=e38]

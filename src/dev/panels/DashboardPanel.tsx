@@ -109,7 +109,7 @@ export default function DashboardPanel({ onSwitchPanel }: DashboardPanelProps) {
 
       <section className="studio-modules-section">
         <div className="studio-section-heading">
-          <div><span className="studio-overline">Studio modules</span><h2>Fifteen surfaces, one operating rhythm.</h2></div>
+          <div><span className="studio-overline">Studio modules</span><h2>{modules.length} surfaces, one operating rhythm.</h2></div>
           <p>Every module declares its maturity so a prototype can never be mistaken for production infrastructure.</p>
         </div>
         <div className="studio-modules-grid">

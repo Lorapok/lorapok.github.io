@@ -281,7 +281,12 @@
 }
 
 .dev-panel-header {
-  margin-bottom: 2.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
 }
 
 .dev-panel-title {
@@ -353,6 +358,80 @@
 .dev-badge-amber { color: var(--dev-amber); background: rgba(251, 191, 36, 0.1); border-color: var(--dev-amber); }
 .dev-badge-purple { color: var(--dev-purple); background: rgba(167, 139, 250, 0.1); border-color: var(--dev-purple); }
 .dev-badge-muted { color: var(--dev-muted2); background: rgba(255, 255, 255, 0.05); border-color: var(--dev-border); }
+
+.dev-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--dev-border);
+  background: rgba(255, 255, 255, 0.045);
+  color: #dffbf0;
+  font-family: var(--dev-font-mono);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.dev-stat-num {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: #f0fff8;
+}
+
+.dev-stat-label {
+  margin-top: 0.35rem;
+  color: var(--dev-muted2);
+  font-family: var(--dev-font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.lpk-docs-grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.lpk-docs-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.lpk-docs-grid input,
+.lpk-docs-grid select,
+.lpk-docs-grid textarea {
+  background: rgba(0, 0, 0, 0.28);
+  color: #effff8;
+  border: 1px solid var(--dev-border);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.lpk-docs-grid input:focus,
+.lpk-docs-grid select:focus,
+.lpk-docs-grid textarea:focus {
+  border-color: rgba(103, 245, 187, 0.55);
+}
+
+@media (max-width: 980px) {
+  .dev-g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dev-g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dev-g12, .dev-g21 { grid-template-columns: 1fr; }
+  .lpk-docs-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .dev-g4, .dev-g3, .dev-g2, .lpk-docs-meta-grid { grid-template-columns: 1fr; }
+  .dev-panel-title { font-size: 1.55rem; }
+}
 
 .dev-btn {
   font-family: var(--dev-font-mono);
