@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { collection, doc, onSnapshot, orderBy, query, serverTimestamp, setDoc, deleteDoc } from "firebase/firestore";
 import {
-  ArrowRight, BadgePercent, CalendarDays, Check, Circle, Clipboard, Copy,
+  ArrowRight, BadgePercent, CalendarDays, Check, Circle, Clipboard, Copy, Download,
   FileText, GalleryHorizontalEnd, Hash, Headphones, ListChecks, Mail, MessageSquareText,
   Palette, Plus, Radio, Search, Send, Trash2, Users, Video,
 } from "lucide-react";
