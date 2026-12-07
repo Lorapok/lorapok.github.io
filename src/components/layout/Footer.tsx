@@ -1,4 +1,7 @@
-import { ArrowUpRight, Code2, Globe2, MessageSquare, Terminal } from 'lucide-react';
+import {
+  ArrowUpRight, BriefcaseBusiness, Code2, Globe2, Mail, MessageCircle,
+  MessageSquare, Share2, Terminal, Video,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const productLinks = [
@@ -17,6 +20,20 @@ const studioLinks = [
   ['Founder & mission', '/about'],
   ['Packages & releases', '/changelog'],
   ['Start a conversation', '/contact'],
+];
+
+const socialLinks = [
+  { label: 'GitHub Organization', href: 'https://github.com/Lorapok', icon: Code2 },
+  { label: 'Founder GitHub', href: 'https://github.com/Maijied', icon: Terminal },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/showcase/lorapok/', icon: BriefcaseBusiness },
+  { label: 'X (Twitter)', href: 'https://x.com/LorapokLabs', icon: MessageSquare },
+  { label: 'Reddit', href: 'https://www.reddit.com/r/LorapokLabs/', icon: Globe2 },
+  { label: 'YouTube', href: 'https://www.youtube.com/@LorapokLabs', icon: Video },
+  { label: 'Facebook', href: 'https://www.facebook.com/lorapoklabs', icon: Share2 },
+  { label: 'Instagram', href: 'https://www.instagram.com/lorapoklabs', icon: Share2 },
+  { label: 'Threads', href: 'https://www.threads.net/@lorapoklabs', icon: MessageCircle },
+  { label: 'Discord', href: 'https://discord.gg/lorapok', icon: MessageCircle },
+  { label: 'Email', href: 'mailto:lorapokdev@gmail.com', icon: Mail },
 ];
 
 const externalLinks = [
@@ -48,11 +65,19 @@ export default function Footer() {
               <img src="/assets/ribo/ribo-presenting.webp" alt="" aria-hidden="true" /> lorapok <em>labs.</em>
             </Link>
             <p>Open-source products that feel alive — biological interfaces, practical engineering, and curious experiments from Dhaka to the world.</p>
-            <div className="footer-socials" aria-label="Lorapok social links">
-              <a href="https://github.com/Lorapok" target="_blank" rel="noreferrer" aria-label="Lorapok on GitHub"><Code2 /></a>
-              <a href="https://github.com/Maijied" target="_blank" rel="noreferrer" aria-label="Founder on GitHub"><Terminal /></a>
-              <a href="https://www.linkedin.com/showcase/lorapok/" target="_blank" rel="noreferrer" aria-label="Lorapok on LinkedIn"><Globe2 /></a>
-              <a href="https://x.com/LorapokLabs" target="_blank" rel="noreferrer" aria-label="Lorapok on X"><MessageSquare /></a>
+            <div className="footer-socials" aria-label="Lorapok social links" style={{ flexWrap: 'wrap' }}>
+              {socialLinks.map(({ label, href, icon: Icon }) => (
+                <a
+                  key={href}
+                  href={href}
+                  target={href.startsWith('mailto:') ? undefined : '_blank'}
+                  rel={href.startsWith('mailto:') ? undefined : 'noreferrer'}
+                  aria-label={label}
+                  title={label}
+                >
+                  <Icon size={17} />
+                </a>
+              ))}
             </div>
           </div>
 
@@ -78,7 +103,7 @@ export default function Footer() {
             <Link to="/privacy/">Privacy</Link>
             <Link to="/terms/">Terms</Link>
             <Link to="/security/">Security</Link>
-            <Link to="/dev">Developer portal</Link>
+            <Link to="/office/">Office workspace</Link>
           </div>
           <span>Made in Dhaka · Built for everywhere</span>
         </div>

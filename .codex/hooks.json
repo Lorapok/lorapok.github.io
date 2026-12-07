@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|TabWrite",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/mnt/NewVolume/Personal_Projects/lorapok.github.io/.codex/hooks/check-public-claims.mjs'"
+          }
+        ]
+      }
+    ]
+  }
+}

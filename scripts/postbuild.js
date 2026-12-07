@@ -344,6 +344,13 @@ const routeMeta = {
     keywords: "",
     canonical: "https://lorapok.tech/dev/",
     robots: "noindex, nofollow"
+  },
+  office: {
+    title: "Lorapok Labs Office — Native Workspace",
+    description: "Authenticated Lorapok Labs Office for meetings, documents, mailbox, team chat, microservices, and operations.",
+    keywords: "",
+    canonical: "https://lorapok.tech/office/",
+    robots: "noindex, nofollow"
   }
 };
 

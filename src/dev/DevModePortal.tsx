@@ -19,6 +19,8 @@ import CommerceCatalogPanel from "./panels/CommerceCatalogPanel";
 import UserProfilePanel from "./panels/UserProfilePanel";
 import { MailboxPanel } from "./panels/MailboxPanel";
 import { TeamChatPanel } from "./panels/TeamChatPanel";
+import DocumentsPanel from "./panels/DocumentsPanel";
+import MicroservicesPanel from "./panels/MicroservicesPanel";
 import { getUnreadSummary, type UnreadSummaryResponse } from "../lib/mailboxClient";
 import StudioOperationsPanel, { type StudioTool } from "./panels/StudioOperationsPanel";
 import { OFFICE_ROLES, PANEL_PERMISSIONS } from "./rbac";
@@ -50,12 +52,14 @@ import {
   Bell,
   Download,
   Lock,
-  Search
+  Search,
+  BookOpen,
+  Network
 } from "lucide-react";
 import "./DevMode.css";
 
 
-type PanelId = "dashboard" | "profile" | "ai-labs" | "blog" | "playground" | "projects" | "catalog" | "partners" | "readme" | "commits" | "compare" | "prompts" | "admin" | "analytics" | "lolabo" | StudioTool;
+type PanelId = "dashboard" | "profile" | "ai-labs" | "blog" | "playground" | "projects" | "catalog" | "partners" | "readme" | "commits" | "compare" | "prompts" | "admin" | "analytics" | "lolabo" | "documents" | "microservices" | StudioTool;
 
 
 const devBadgeImage = "/assets/ribo/ribo-focused.webp";
@@ -89,10 +93,11 @@ const TOOL_ITEMS: NavItem[] = [
 
 const SYSTEM_ITEMS: NavItem[] = [
   { id: "ai-labs", icon: <Hexagon size={18} />, label: "AI Laboratory" },
+  { id: "microservices", icon: <Network size={18} />, label: "Microservices & DB", badge: "MESH" },
   { id: "prompts", icon: <Terminal size={18} />, label: "Prompt Library" },
   { id: "analytics", icon: <BarChart3 size={18} />, label: "Analytics" },
   { id: "admin", icon: <ShieldCheck size={18} />, label: "Access & Admin" },
-  { id: "lolabo", icon: <Bot size={18} />, label: "LoLaBo Agent", badge: "AI" },
+  { id: "lolabo", icon: <Bot size={18} />, label: "LoLaBo Agent", badge: "1H" },
 ];
 
 const ADVANCED_ITEMS: NavItem[] = [
@@ -105,7 +110,7 @@ const ADVANCED_ITEMS: NavItem[] = [
 
 const PANEL_IDS: PanelId[] = [
   "dashboard", "profile", "ai-labs", "blog", "playground", "projects", "catalog", "readme", "commits",
-  "compare", "prompts", "admin", "analytics", "lolabo", "content", "partners", "team-studio", "offers",
+  "compare", "prompts", "admin", "analytics", "lolabo", "documents", "microservices", "content", "partners", "team-studio", "offers",
   "feedback", "mail", "chat", "meetings", "tasks", "social", "brand",
 ];
 
@@ -278,6 +283,8 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
       case "commits": return <CommitsPanel />;
       case "admin": return <AdminPanel />;
       case "lolabo": return <LoLaBoPanel />;
+      case "documents": return <DocumentsPanel />;
+      case "microservices": return <MicroservicesPanel />;
       case "analytics": return <AnalyticsPanel />;
       case "content":
       case "team-studio":
@@ -340,7 +347,8 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
       count: chatUnread > 0 ? chatUnread : undefined,
     },
     { id: "tasks", icon: <ListChecks size={18} />, label: "Task Board" },
-    { id: "meetings", icon: <Video size={18} />, label: "Meetings" },
+    { id: "meetings", icon: <Video size={18} />, label: "Jitsi Meetings" },
+    { id: "documents", icon: <BookOpen size={18} />, label: "Office Documents" },
   ];
   const opsItems: NavItem[] = [
     ...WORKSPACE_ITEMS.filter((i) => i.id !== "dashboard"),

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
+import NewsTicker from './NewsTicker';
 import Footer from './Footer';
 import ExperienceControls from './ExperienceControls';
 import { useV4Effects } from '../v4/useV4Effects';
@@ -37,6 +38,7 @@ export default function Layout({ children }: LayoutProps) {
       <a href="#main" className="skip">Skip to content</a>
       <div className="scroll-progress" aria-hidden="true" />
       <div className="cursor-glow" aria-hidden="true" />
+      <NewsTicker />
       <Navbar />
       <ExperienceControls />
       <main id="main" tabIndex={-1} className={`flex-grow flex flex-col relative${isHome ? '' : ' page-top'}`}>

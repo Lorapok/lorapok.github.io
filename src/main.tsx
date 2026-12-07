@@ -63,7 +63,7 @@ createRoot(document.getElementById("root")!).render(
           <Route element={<Layout><TermsPage /></Layout>} path="/terms" />
           <Route element={<Layout><SecurityPage /></Layout>} path="/security" />
 
-          {/* Dev Mode (authenticated, no public layout) */}
+          {/* Dev & Office Mode (authenticated, no public layout) */}
           <Route
             element={
               <DevModePortal
@@ -73,6 +73,36 @@ createRoot(document.getElementById("root")!).render(
               />
             }
             path="/dev"
+          />
+          <Route
+            element={
+              <DevModePortal
+                onClose={() => {
+                  window.location.href = "/";
+                }}
+              />
+            }
+            path="/dev/*"
+          />
+          <Route
+            element={
+              <DevModePortal
+                onClose={() => {
+                  window.location.href = "/";
+                }}
+              />
+            }
+            path="/office"
+          />
+          <Route
+            element={
+              <DevModePortal
+                onClose={() => {
+                  window.location.href = "/";
+                }}
+              />
+            }
+            path="/office/*"
           />
 
           {/* Fallback to legacy app for unmatched routes */}

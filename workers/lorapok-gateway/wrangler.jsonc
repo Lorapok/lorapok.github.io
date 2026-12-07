@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lorapok-gateway",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "vars": {
+    "ALLOWED_ORIGINS": "https://lorapok.tech,https://www.lorapok.tech,https://lorahost.lorapok.tech,https://automate.lorapok.tech,https://atlas.lorapok.tech,https://seeyou.lorapok.tech,https://inventory.lorapok.tech"
+  }
+}

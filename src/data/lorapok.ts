@@ -1077,6 +1077,71 @@ export const projects: Project[] = [
       { label: "Channel", url: "https://www.youtube.com/@Joy-rx8lo", icon: "web" },
     ],
   },
+  {
+    name: "Lorapok Office & Jitsi Meet",
+    tagline: "Native cross-platform studio with self-hosted Jitsi SFU",
+    description:
+      "Installable PWA and native workspace for Ubuntu, macOS, Windows, iOS, and Android featuring embedded Jitsi Meet conferencing (Lobby, Screen Share, Tile View, Breakout Rooms, Recording), E2EE Mailbox, Team Chat, Office Documents, and Microservice Gateway.",
+    category: "Developer Tools",
+    language: "TypeScript",
+    isNew: true,
+    badge: "Native Office",
+    featured: true,
+    image: "/assets/ribo/ribo-focused.webp",
+    imageType: "cover",
+    ownerAvatar: "/assets/founder-avatar.jpg",
+    links: [
+      { label: "Open Office", url: "https://lorapok.tech/office/", icon: "web" },
+      { label: "GitHub", url: "https://github.com/Lorapok/lorapok.github.io", icon: "github" },
+    ],
+  },
+  {
+    name: "Lorance",
+    tagline: "Autonomous crypto market & testnet intelligence engine",
+    description:
+      "Automated market telemetry, testnet strategy runner, and real-time portfolio intelligence service under Lorapok Labs.",
+    category: "AI",
+    language: "TypeScript",
+    isNew: true,
+    badge: "Active",
+    image: "/assets/ribo/ribo-exploring.webp",
+    imageType: "cover",
+    ownerAvatar: "/assets/founder-avatar.jpg",
+    links: [
+      { label: "GitHub", url: "https://github.com/Maijied/Lorance", icon: "github" },
+    ],
+  },
+  {
+    name: "Lorapok IELTS",
+    tagline: "Cross-platform IELTS prep & mock-to-real exam system",
+    description:
+      "Full IELTS preparation suite with adaptive study planner, mock-to-real exam simulator, audio listening modules, live admin content updates, and a high-performance Rust API backend.",
+    category: "Mobile Apps",
+    language: "Rust",
+    isNew: true,
+    badge: "New",
+    image: "/assets/ribo/ribo-thinking.webp",
+    imageType: "cover",
+    ownerAvatar: "/assets/founder-avatar.jpg",
+    links: [
+      { label: "Lorapok Labs", url: "https://lorapok.tech/projects/", icon: "web" },
+    ],
+  },
+  {
+    name: "Majhi GPT",
+    tagline: "Conversational AI web assistant on Vite & React",
+    description:
+      "Fast web conversational assistant combining OpenAI ChatGPT APIs with a responsive Vite/React interface and streamlined prompt workflows.",
+    category: "AI",
+    language: "TypeScript",
+    badge: "Web AI",
+    image: "/assets/ribo/ribo-curious.webp",
+    imageType: "cover",
+    ownerAvatar: "/assets/founder-avatar.jpg",
+    links: [
+      { label: "GitHub", url: "https://github.com/Maijied", icon: "github" },
+    ],
+  },
 ];
 
 export const CREATOR_WORKS_CATEGORY: ProjectCategory = "3D Art & Design";
