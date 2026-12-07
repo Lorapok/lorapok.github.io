@@ -314,7 +314,7 @@ function MeetingDesk({
   const [newChannelTopic, setNewChannelTopic] = useState("");
   const [parasitoDomain, setParasitoDomain] = useState<string>(() => {
     try {
-      return localStorage.getItem("lpk_parasito_domain") || localStorage.getItem("lpk_jitsi_domain") || "meet.jit.si";
+      return localStorage.getItem("lpk_parasito_domain") || "meet.jit.si";
     } catch {
       return "meet.jit.si";
     }
