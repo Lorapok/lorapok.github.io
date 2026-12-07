@@ -38,3 +38,4 @@ agent/.credentials/
 .pending-broadcast.json
 agent/.pending-broadcast.json
 *.pending-broadcast.json
+.playwright-mcp/
