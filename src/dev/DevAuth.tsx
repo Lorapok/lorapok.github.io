@@ -501,16 +501,11 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     const initAuth = async () => {
-      try {
-        await setPersistence(auth, browserLocalPersistence);
-      } catch {
-        // Fallback to default persistence if browser blocks indexedDB
-      }
+      void setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-      // Handle OAuth redirect flows (used on mobile / PWA standalone / popup-blocked)
-      try {
-        await getRedirectResult(auth);
-      } catch (error: unknown) {
+      // Handle OAuth redirect flows in parallel so initial auth state is never delayed
+      void getRedirectResult(auth).catch((error: unknown) => {
+        if (cancelled) return;
         const err = authError(error);
         if (err.code === "auth/multi-factor-auth-required") {
           const resolver = getMultiFactorResolver(auth, error as MultiFactorError);
@@ -524,7 +519,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
         } else if (err.code !== "auth/no-current-user") {
           setLoginError(authErrorMessage(error));
         }
-      }
+      });
 
       if (cancelled) return;
 

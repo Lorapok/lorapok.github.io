@@ -306,7 +306,16 @@ export function ParasitoMeetRoom({
             value={passInput}
             onChange={(e) => setPassInput(e.target.value)}
             placeholder="Set room passcode"
-            style={{ width: 140, padding: "0.25rem 0.5rem", fontSize: "0.75rem" }}
+            style={{
+              width: 145,
+              padding: "0.32rem 0.6rem",
+              fontSize: "0.75rem",
+              borderRadius: 8,
+              border: "1px solid var(--dev-border)",
+              background: "rgba(0,0,0,0.28)",
+              color: "#effff8",
+              outline: "none",
+            }}
           />
           <button type="submit" className="dev-btn dev-btn-ghost dev-btn-sm" title="Lock room with passcode">
             <Lock size={13} /> Lock
