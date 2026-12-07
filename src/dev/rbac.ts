@@ -95,6 +95,8 @@ export const PANEL_PERMISSIONS: Record<string, OfficePermission> = {
   mail: "collaborate",
   chat: "collaborate",
   meetings: "collaborate",
+  documents: "collaborate",
+  microservices: "use_developer_tools",
   tasks: "collaborate",
   social: "manage_content",
   brand: "collaborate",

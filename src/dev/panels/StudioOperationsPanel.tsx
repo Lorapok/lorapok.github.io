@@ -10,6 +10,7 @@ import { generatedVisuals } from "../../data/generatedVisuals";
 import { archiveArtwork } from "../../data/mascotGallery";
 import { db } from "../../lib/firebase";
 import { useDevAuth } from "../DevAuth";
+import { JitsiMeetingRoom } from "../components/JitsiMeetingRoom";
 import MetaPublisherPanel from "./MetaPublisherPanel";
 
 export type StudioTool =
@@ -73,7 +74,7 @@ const toolMeta: Record<StudioTool, { label: string; eyebrow: string; description
   feedback: { label: "Feedback inbox", eyebrow: "Community signals", description: "Capture and moderate ideas, questions and public product feedback.", icon: MessageSquareText, mode: "Connected" },
   mail: { label: "Mail drafts", eyebrow: "Communications", description: "Prepare shared drafts, then open them in the operator's mail client for final review and sending.", icon: Mail, mode: "Connected" },
   chat: { label: "Team chat", eyebrow: "Collaboration", description: "A live Office room for product, research and editorial coordination.", icon: MessageSquareText, mode: "Connected" },
-  meetings: { label: "Meeting links", eyebrow: "Collaboration", description: "Create shared Jitsi rooms that teammates can copy or open directly.", icon: Video, mode: "Connected" },
+  meetings: { label: "Jitsi Meetings", eyebrow: "Self-Hosted WebRTC SFU", description: "Launch full in-app Jitsi conferences (Lobby, Screen Share, Tile View, Breakout Rooms, Polls, Reactions, Recording) hosted on meet.lorapok.tech or meet.jit.si.", icon: Video, mode: "Connected" },
   tasks: { label: "Task board", eyebrow: "Operations", description: "Move shared launch tasks through a lightweight team workflow.", icon: ListChecks, mode: "Connected" },
   social: { label: "Social Publisher", eyebrow: "Connected channels", description: "Prepare media, publish to Facebook, Instagram and Threads, and operate the protected WhatsApp Business inbox.", icon: GalleryHorizontalEnd, mode: "Connected" },
   brand: { label: "Brand gallery", eyebrow: "Identity system", description: "Explore Ribo moods, sanctuary species, operational characters, authentic mascot references and the approved color language.", icon: Palette, mode: "Connected" },
@@ -170,7 +171,15 @@ export default function StudioOperationsPanel({ tool }: { tool: StudioTool }) {
       {tool === "feedback" && <FeedbackDesk state={state} update={update} />}
       {tool === "mail" && <MailDesk state={state} update={update} />}
       {tool === "chat" && <ChatDesk state={state} update={update} author={user?.displayName || user?.email?.split("@")[0] || "Teammate"} />}
-      {tool === "meetings" && <MeetingDesk state={state} update={update} />}
+      {tool === "meetings" && (
+        <MeetingDesk
+          state={state}
+          update={update}
+          displayName={user?.displayName || user?.email?.split("@")[0] || "Lorapok Teammate"}
+          email={user?.email || undefined}
+          avatarUrl={user?.photoURL || undefined}
+        />
+      )}
       {tool === "tasks" && <TaskDesk state={state} update={update} />}
       {tool === "social" && <MetaPublisherPanel />}
       {tool === "brand" && <BrandGallery />}
@@ -269,11 +278,143 @@ function ChatDesk({ state, update, author }: { state: StudioState; update: (next
   </section>;
 }
 
-function MeetingDesk({ state, update }: { state: StudioState; update: (next: StudioState) => void }) {
-  const [title, setTitle] = useState(""); const [date, setDate] = useState("");
-  const create = () => { if (!title.trim()) return; const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""); const url = `https://meet.jit.si/lorapok-${slug}-${Date.now().toString(36)}`; update({ ...state, meetings: [{ id: createId("meeting"), title: title.trim(), date: date || "Unscheduled", url }, ...state.meetings] }); setTitle(""); setDate(""); };
-  return <div className="studio-workspace-grid"><section className="studio-workspace-card studio-form-card"><span className="studio-overline">Room generator</span><h2>Plan a meeting</h2><label>Meeting title<input value={title} onChange={(event) => setTitle(event.target.value)} /></label><label>Date and time<input type="datetime-local" value={date} onChange={(event) => setDate(event.target.value)} /></label><button className="studio-primary-button" onClick={create}><Video size={16} /> Generate link</button></section>
-    <section className="studio-workspace-card studio-list-card"><span className="studio-overline">Shared rooms</span><h2>Meeting links</h2>{state.meetings.length === 0 && <EmptyState text="No meeting links generated yet." />}{state.meetings.map((meeting) => <article className="studio-meeting" key={meeting.id}><CalendarDays size={18} /><div><h3>{meeting.title}</h3><p>{meeting.date}</p></div><div className="studio-row-actions"><a href={meeting.url} target="_blank" rel="noreferrer">Open room</a><button onClick={() => navigator.clipboard.writeText(meeting.url)}><Copy size={15} /> Copy</button><button type="button" className="studio-icon-button" onClick={() => update({ ...state, meetings: state.meetings.filter((entry) => entry.id !== meeting.id) })} aria-label={`Delete ${meeting.title}`}><Trash2 size={14} /></button></div></article>)}</section></div>;
+function MeetingDesk({
+  state,
+  update,
+  displayName,
+  email,
+  avatarUrl,
+}: {
+  state: StudioState;
+  update: (next: StudioState) => void;
+  displayName: string;
+  email?: string;
+  avatarUrl?: string;
+}) {
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState("");
+  const [jitsiDomain, setJitsiDomain] = useState<string>(() => {
+    try {
+      return localStorage.getItem("lpk_jitsi_domain") || "meet.jit.si";
+    } catch {
+      return "meet.jit.si";
+    }
+  });
+  const [activeMeeting, setActiveMeeting] = useState<{ roomName: string; title: string } | null>(null);
+
+  const saveDomain = (next: string) => {
+    const clean = next.trim().replace(/^https?:\/\//, "").replace(/\/+$/, "") || "meet.jit.si";
+    setJitsiDomain(clean);
+    try {
+      localStorage.setItem("lpk_jitsi_domain", clean);
+    } catch {
+      // ignore
+    }
+  };
+
+  const extractRoomName = (url: string) => {
+    try {
+      return decodeURIComponent(new URL(url).pathname.replace(/^\/+/, "")) || `lorapok-room-${Date.now().toString(36)}`;
+    } catch {
+      return `lorapok-room-${Date.now().toString(36)}`;
+    }
+  };
+
+  const create = (joinNow = false) => {
+    const cleanTitle = title.trim() || "Lorapok Office Standup";
+    const slug = cleanTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "standup";
+    const roomName = `lorapok-${slug}-${Date.now().toString(36)}`;
+    const url = `https://${jitsiDomain}/${roomName}`;
+    update({
+      ...state,
+      meetings: [{ id: createId("meeting"), title: cleanTitle, date: date || "Instant room", url }, ...state.meetings],
+    });
+    setTitle("");
+    setDate("");
+    if (joinNow) {
+      setActiveMeeting({ roomName, title: cleanTitle });
+    }
+  };
+
+  if (activeMeeting) {
+    return (
+      <JitsiMeetingRoom
+        roomName={activeMeeting.roomName}
+        title={activeMeeting.title}
+        domain={jitsiDomain}
+        displayName={displayName}
+        email={email}
+        avatarUrl={avatarUrl}
+        onLeave={() => setActiveMeeting(null)}
+      />
+    );
+  }
+
+  return (
+    <div className="studio-workspace-grid">
+      <section className="studio-workspace-card studio-form-card">
+        <span className="studio-overline">Jitsi SFU · In-App Conference</span>
+        <h2>Start or schedule a meeting</h2>
+        <label>
+          Jitsi Host Server
+          <select value={jitsiDomain === "meet.lorapok.tech" || jitsiDomain === "meet.jit.si" ? jitsiDomain : "custom"} onChange={(e) => {
+            if (e.target.value !== "custom") saveDomain(e.target.value);
+          }}>
+            <option value="meet.jit.si">meet.jit.si (Managed Cloud Fallback)</option>
+            <option value="meet.lorapok.tech">meet.lorapok.tech (Self-Hosted Jitsi Stack)</option>
+          </select>
+        </label>
+        <label>
+          Meeting title
+          <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Architecture & Release Sync" />
+        </label>
+        <label>
+          Date and time (optional)
+          <input type="datetime-local" value={date} onChange={(event) => setDate(event.target.value)} />
+        </label>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+          <button type="button" className="studio-primary-button" onClick={() => create(true)}>
+            <Video size={16} /> Start In-App Call
+          </button>
+          <button type="button" className="dev-btn dev-btn-ghost" onClick={() => create(false)}>
+            <Plus size={16} /> Save Room Link
+          </button>
+        </div>
+        <small className="studio-safety-copy">
+          Includes Lobby, Room Passcode, Tile View, Screen Share, Virtual Background, Noise Suppression, Polls, Reactions, Breakout Rooms, and Jibri Recording. Self-host stack ready in <code>infra/jitsi-meet/</code>.
+        </small>
+      </section>
+
+      <section className="studio-workspace-card studio-list-card">
+        <span className="studio-overline">Shared rooms ({state.meetings.length})</span>
+        <h2>Meeting rooms</h2>
+        {state.meetings.length === 0 && <EmptyState text="No meeting rooms created yet. Start an in-app call to launch Jitsi right inside Office." />}
+        {state.meetings.map((meeting) => (
+          <article className="studio-meeting" key={meeting.id}>
+            <CalendarDays size={18} />
+            <div>
+              <h3>{meeting.title}</h3>
+              <p>{meeting.date}</p>
+            </div>
+            <div className="studio-row-actions">
+              <button
+                type="button"
+                className="dev-btn dev-btn-primary dev-btn-sm"
+                onClick={() => setActiveMeeting({ roomName: extractRoomName(meeting.url), title: meeting.title })}
+              >
+                Join in Office
+              </button>
+              <a href={meeting.url} target="_blank" rel="noreferrer">Pop out</a>
+              <button type="button" onClick={() => navigator.clipboard.writeText(meeting.url)}><Copy size={15} /> Copy</button>
+              <button type="button" className="studio-icon-button" onClick={() => update({ ...state, meetings: state.meetings.filter((entry) => entry.id !== meeting.id) })} aria-label={`Delete ${meeting.title}`}>
+                <Trash2 size={14} />
+              </button>
+            </div>
+          </article>
+        ))}
+      </section>
+    </div>
+  );
 }
 
 function TaskDesk({ state, update }: { state: StudioState; update: (next: StudioState) => void }) {

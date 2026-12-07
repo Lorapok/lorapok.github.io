@@ -1,11 +1,14 @@
 {
+  "id": "/office/",
   "name": "Lorapok Labs Office",
   "short_name": "Lorapok Office",
-  "description": "Native-grade Encrypted Mailbox, Team Chat, Tasks, and Operations workspace for Lorapok Labs.",
-  "start_url": "/dev",
+  "description": "Cross-platform native Office for Ubuntu, macOS, Windows, iOS, and Android: Jitsi Meet SFU, Office Documents, E2EE Mailbox, Team Chat, Microservices, and LoLaBo.",
+  "start_url": "/office/",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone"],
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "categories": ["business", "productivity", "developer", "communication"],
   "background_color": "#07070a",
   "theme_color": "#07070a",
   "icons": [
@@ -28,19 +31,29 @@
   ],
   "shortcuts": [
     {
+      "name": "Jitsi Meetings",
+      "short_name": "Meetings",
+      "url": "/office/?panel=meetings"
+    },
+    {
+      "name": "Office Documents",
+      "short_name": "Documents",
+      "url": "/office/?panel=documents"
+    },
+    {
       "name": "Encrypted Mailbox",
       "short_name": "Mailbox",
-      "url": "/dev?panel=mail"
+      "url": "/office/?panel=mail"
     },
     {
       "name": "Team Chat",
       "short_name": "Chat",
-      "url": "/dev?panel=chat"
+      "url": "/office/?panel=chat"
     },
     {
       "name": "Task Board",
       "short_name": "Tasks",
-      "url": "/dev?panel=tasks"
+      "url": "/office/?panel=tasks"
     }
   ]
 }

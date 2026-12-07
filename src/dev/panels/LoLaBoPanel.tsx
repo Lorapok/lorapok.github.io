@@ -71,6 +71,13 @@ export default function LoLaBoPanel() {
   if (loading) return <div className="dev-auth-loading"><div className="dev-auth-spinner" /><span>Loading LoLaBo research engine…</span></div>;
 
   const lastRun = config.lastRunAt?.toDate ? config.lastRunAt.toDate().toLocaleString() : "No recorded run";
+  const nextHourlyRun = (() => {
+    const now = new Date();
+    const next = new Date(now);
+    next.setMinutes(17, 0, 0);
+    if (next <= now) next.setHours(next.getHours() + 1);
+    return next.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  })();
   const aiRatio = Math.round((stats?.aiGeneratedRatio || 0) * 100);
   const enabledSocials = Array.isArray(config.enabledSocials) ? config.enabledSocials : [];
 
@@ -78,13 +85,18 @@ export default function LoLaBoPanel() {
     <div className="dev-panel-content lolabo-office">
       <div className="dev-panel-header lolabo-office__header">
         <div>
-          <div className="dev-kicker"><Sparkles size={13} /> AUTONOMOUS RESEARCH ENGINE</div>
+          <div className="dev-kicker"><Sparkles size={13} /> AUTONOMOUS RESEARCH ENGINE · HOURLY CRON (:17)</div>
           <div className="dev-panel-title">LoLaBo <span>Research Command</span></div>
-          <div className="dev-panel-sub">Source discovery, long-form synthesis, peer review, technical visuals, publication gating, and live distribution.</div>
+          <div className="dev-panel-sub">Source discovery, long-form synthesis, peer review, technical visuals, publication gating, and hourly live distribution (next slot ~{nextHourlyRun}).</div>
         </div>
-        <button className="dev-btn dev-btn-primary" onClick={queueRun} disabled={saving || config.triggerRequested}>
-          {saving ? <RefreshCw className="dev-auth-spinner" size={15} /> : <Zap size={15} />} {config.triggerRequested ? "Research queued" : "Queue research cycle"}
-        </button>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+          <button className="dev-btn dev-btn-ghost" onClick={() => void save({ intervalHours: 1, isEnabled: true, autoPublishPassed: true, autoDistributePassed: true }, "Hourly auto-publish schedule enforced (every 1 hour).")} disabled={saving}>
+            <Clock size={15} /> Enforce 1h Publish
+          </button>
+          <button className="dev-btn dev-btn-primary" onClick={queueRun} disabled={saving || config.triggerRequested}>
+            {saving ? <RefreshCw className="dev-auth-spinner" size={15} /> : <Zap size={15} />} {config.triggerRequested ? "Research queued" : "Queue research cycle"}
+          </button>
+        </div>
       </div>
 
       {notice && <div className="office-projects__notice" role="status">{notice}</div>}

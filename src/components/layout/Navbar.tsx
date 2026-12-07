@@ -14,7 +14,7 @@ const navLinks = [
   { name: 'Team', path: '/team/' },
   { name: 'About', path: '/about/' },
   { name: 'Contact', path: '/contact/' },
-  { name: 'Studio', path: '/dev' },
+  { name: 'Office', path: '/office/' },
 ];
 
 export default function Navbar() {

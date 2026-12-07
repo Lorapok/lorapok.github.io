@@ -299,6 +299,26 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /office_documents/{docId} {
+      allow read, create, update: if hasUserRecord() && currentUser().status == "active";
+      allow delete: if isAccessAdmin() || (hasUserRecord() && currentUser().status == "active" && resource.data.authorUid == request.auth.uid);
+    }
+
+    match /office_news/{newsId} {
+      allow read: if true;
+      allow write: if canEditPublishing() || canRunResearch();
+    }
+
+    match /microservice_registry/{serviceId} {
+      allow read: if hasUserRecord() && currentUser().status == "active";
+      allow write: if canUseDeveloperTools();
+    }
+
+    match /jitsi_meetings/{meetingId} {
+      allow read, create, update: if hasUserRecord() && currentUser().status == "active";
+      allow delete: if isAccessAdmin() || (hasUserRecord() && currentUser().status == "active" && resource.data.hostUid == request.auth.uid);
+    }
+
     match /blog_posts/{postId} {
       allow read: if resource.data.status == "published" || canEditPublishing() || canRunResearch();
       allow write: if canEditPublishing() || canRunResearch();
