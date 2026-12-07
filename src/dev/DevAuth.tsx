@@ -116,7 +116,31 @@ const DEVICE_PIN_ATTEMPTS_PREFIX = "lpk_device_pin_attempts_";
 const DEVICE_ID_KEY = "lpk_office_device_id";
 const TRUSTED_DEVICE_PREFIX = "lpk_trusted_device_v1_";
 const TRUSTED_UNLOCK_LEASE_PREFIX = "lpk_trusted_unlock_v1_";
+const ACCESS_PROFILE_CACHE_PREFIX = "lpk_access_profile_v1_";
 const REMEMBER_DAYS_KEY = "lpk_remember_browser_days";
+
+function readCachedAccessProfile(uid: string): OfficeAccessProfile | null {
+  try {
+    const raw = localStorage.getItem(`${ACCESS_PROFILE_CACHE_PREFIX}${uid}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as OfficeAccessProfile;
+    return parsed?.uid === uid ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedAccessProfile(uid: string, profile: OfficeAccessProfile | null) {
+  try {
+    if (!profile) {
+      localStorage.removeItem(`${ACCESS_PROFILE_CACHE_PREFIX}${uid}`);
+      return;
+    }
+    localStorage.setItem(`${ACCESS_PROFILE_CACHE_PREFIX}${uid}`, JSON.stringify(profile));
+  } catch {
+    // ignore
+  }
+}
 const AUTH_BROADCAST_CHANNEL = "lorapok-office-auth";
 const TRUSTED_DEVICE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -371,7 +395,16 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     const userRef = doc(db, "users", user.uid);
 
     const provisionAndSubscribe = async () => {
-      setAccessLoading(true);
+      const cached = readCachedAccessProfile(user.uid);
+      if (cached) {
+        setAccessProfile(cached);
+        setAccessLoading(false);
+      } else {
+        setAccessLoading(true);
+      }
+      const timeoutId = window.setTimeout(() => {
+        if (!disposed) setAccessLoading(false);
+      }, 3500);
       try {
         const email = (user.email || "").trim().toLowerCase();
         const current = await getDoc(userRef);
@@ -424,6 +457,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
             lastLogin: data.lastLogin,
           };
           setAccessProfile(profile);
+          writeCachedAccessProfile(user.uid, profile);
           setAccessLoading(false);
 
           if (data.activeProvider) {
@@ -445,8 +479,12 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
         });
       } catch (err) {
         console.error("Failed to initialize Office access:", err);
-        setAccessProfile(null);
+        if (!readCachedAccessProfile(user.uid)) {
+          setAccessProfile(null);
+        }
         setAccessLoading(false);
+      } finally {
+        window.clearTimeout(timeoutId);
       }
     };
 
@@ -459,43 +497,91 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
-    // Firebase keeps the already MFA-verified identity on this trusted browser.
-    // A separate encrypted local PIN unlocks each new browser session.
-    void setPersistence(auth, browserLocalPersistence);
-    const unsub = onAuthStateChanged(auth, async (u) => {
-      setUser(u);
-      setLoading(false);
-      if (!u) {
-        setAccessProfile(null);
-        setAccessLoading(false);
-        setSecondFactorState((current) => current === "challenge" ? current : "idle");
-        return;
+    let unsub = () => {};
+    let cancelled = false;
+
+    const initAuth = async () => {
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+      } catch {
+        // Fallback to default persistence if browser blocks indexedDB
       }
 
-      setSecondFactorState("checking");
-      setSecondFactorError(null);
-      const factors = multiFactor(u).enrolledFactors;
-      if (factors.length === 0) {
-        setSecondFactorState("enroll");
-        return;
+      // Handle OAuth redirect flows (used on mobile / PWA standalone / popup-blocked)
+      try {
+        await getRedirectResult(auth);
+      } catch (error: unknown) {
+        const err = authError(error);
+        if (err.code === "auth/multi-factor-auth-required") {
+          const resolver = getMultiFactorResolver(auth, error as MultiFactorError);
+          const totpHint = resolver.hints.find((hint) => hint.factorId === TotpMultiFactorGenerator.FACTOR_ID);
+          if (totpHint) {
+            setSecondFactorResolver(resolver);
+            setSecondFactorState("challenge");
+          } else {
+            setLoginError("This account uses an unsupported second factor. Contact an Office owner.");
+          }
+        } else if (err.code !== "auth/no-current-user") {
+          setLoginError(authErrorMessage(error));
+        }
       }
 
-      const verifiedByFirebase = await hasSecondFactorClaim(u);
-      const leaseValid = hasValidUnlockLease(u.uid);
-      const verifiedInTab = sessionStorage.getItem("lpk_mfa_verified_uid") === u.uid || leaseValid;
-      const deviceUnlocked = sessionStorage.getItem(DEVICE_PIN_UNLOCKED_KEY) === u.uid || leaseValid;
-      const hasDevicePin = Boolean(getDevicePinEnvelope(u.uid));
-      if (verifiedByFirebase || verifiedInTab) {
-        if (deviceUnlocked) {
+      if (cancelled) return;
+
+      unsub = onAuthStateChanged(auth, async (u) => {
+        setUser(u);
+        setLoading(false);
+        if (!u) {
+          setAccessProfile(null);
+          setAccessLoading(false);
+          setSecondFactorState((current) => current === "challenge" ? current : "idle");
+          return;
+        }
+
+        const leaseValid = hasValidUnlockLease(u.uid);
+        const trustedDevice = getLocalTrustedDevice(u.uid);
+        const hasDevicePin = Boolean(getDevicePinEnvelope(u.uid));
+
+        // Fast-path: if this browser already holds a valid unlock lease, unlock immediately without flashing a spinner
+        if (leaseValid) {
           sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, u.uid);
           sessionStorage.setItem("lpk_mfa_verified_uid", u.uid);
+          setSecondFactorError(null);
+          setSecondFactorState("verified");
+          return;
         }
-        setSecondFactorState(hasDevicePin ? (deviceUnlocked ? "verified" : "device-pin") : "setup-device-pin");
-      } else {
-        setSecondFactorState("reauthenticate");
-      }
-    });
-    return unsub;
+
+        setSecondFactorState("checking");
+        setSecondFactorError(null);
+        const factors = multiFactor(u).enrolledFactors;
+        if (factors.length === 0) {
+          setSecondFactorState("enroll");
+          return;
+        }
+
+        const verifiedByFirebase = await hasSecondFactorClaim(u);
+        const verifiedInTab = sessionStorage.getItem("lpk_mfa_verified_uid") === u.uid;
+        const deviceUnlocked = sessionStorage.getItem(DEVICE_PIN_UNLOCKED_KEY) === u.uid;
+        if (verifiedByFirebase || verifiedInTab || trustedDevice) {
+          if (deviceUnlocked) {
+            sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, u.uid);
+            sessionStorage.setItem("lpk_mfa_verified_uid", u.uid);
+            writeUnlockLease(u.uid, rememberBrowserDays);
+            setSecondFactorState("verified");
+          } else {
+            setSecondFactorState(hasDevicePin ? "device-pin" : "setup-device-pin");
+          }
+        } else {
+          setSecondFactorState("reauthenticate");
+        }
+      });
+    };
+
+    void initAuth();
+    return () => {
+      cancelled = true;
+      unsub();
+    };
   }, []);
 
   useEffect(() => {
@@ -665,6 +751,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
       const assertion = TotpMultiFactorGenerator.assertionForSignIn(hint.uid, pin);
       const credential = await secondFactorResolver.resolveSignIn(assertion);
       sessionStorage.setItem("lpk_mfa_verified_uid", credential.user.uid);
+      writeUnlockLease(credential.user.uid, rememberBrowserDays);
       setSecondFactorResolver(null);
       if (getDevicePinEnvelope(credential.user.uid)) {
         sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, credential.user.uid);
@@ -1360,6 +1447,21 @@ export function OfficeGate({ children }: { children: ReactNode }) {
           <p className="dev-auth-approval-note">Google sign-in does not grant Office or Blog System access automatically.</p>
           <button className="dev-btn dev-btn-primary dev-auth-signin" type="button" onClick={() => void signIn()}>
             Request access with Google
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (user && hasOfficeRoleAccess && secondFactorState === "idle") {
+    return (
+      <div className="dev-auth-gate dev-auth-gate--secure">
+        <div className="dev-auth-gate-inner">
+          <div className="dev-auth-badge">Session ready</div>
+          <h2 className="dev-auth-title"><span>Verify</span> to continue</h2>
+          <p className="dev-auth-sub">Your Google session is active. Complete your quick security check to open Lorapok Labs Office.</p>
+          <button className="dev-btn dev-btn-primary dev-auth-signin" type="button" disabled={secondFactorBusy} onClick={() => void restartSecureSignIn()}>
+            {secondFactorBusy ? "Securing session…" : "Continue to Office"}
           </button>
         </div>
       </div>

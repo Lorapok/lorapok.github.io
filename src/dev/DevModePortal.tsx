@@ -49,7 +49,6 @@ import {
   ShieldCheck,
   Handshake,
   ShoppingBag,
-  Bell,
   Download,
   Lock,
   Search,
@@ -85,7 +84,7 @@ const WORKSPACE_ITEMS: NavItem[] = [
 
 const TOOL_ITEMS: NavItem[] = [
   { id: "chat", icon: <MessageSquareText size={18} />, label: "Team Chat" },
-  { id: "meetings", icon: <Video size={18} />, label: "Meeting Links" },
+  { id: "meetings", icon: <Video size={18} />, label: "Parasito", badge: "LIVE" },
   { id: "tasks", icon: <ListChecks size={18} />, label: "Task Board" },
   { id: "social", icon: <GalleryHorizontalEnd size={18} />, label: "Social Publisher", badge: "META" },
   { id: "brand", icon: <Palette size={18} />, label: "Brand Gallery" },
@@ -178,9 +177,9 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [unreadSummary, setUnreadSummary] = useState<UnreadSummaryResponse>({ totalUnread: 0, byMailbox: {}, recentUnread: [] });
   const [chatUnread, setChatUnread] = useState(0);
-  const [notifOpen, setNotifOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState("");
+  const [installOpen, setInstallOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<Event & { prompt: () => Promise<void> } | null>(null);
   const [mailFocusTarget, setMailFocusTarget] = useState<{ mailbox?: string; threadId?: string } | null>(null);
   const mainRef = useRef<HTMLElement>(null);
@@ -220,7 +219,7 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
       if (event.key === "Escape") {
         setSidebarOpen(false);
         setCmdOpen(false);
-        setNotifOpen(false);
+        setInstallOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -347,7 +346,7 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
       count: chatUnread > 0 ? chatUnread : undefined,
     },
     { id: "tasks", icon: <ListChecks size={18} />, label: "Task Board" },
-    { id: "meetings", icon: <Video size={18} />, label: "Jitsi Meetings" },
+    { id: "meetings", icon: <Video size={18} />, label: "Parasito", badge: "LIVE" },
     { id: "documents", icon: <BookOpen size={18} />, label: "Office Documents" },
   ];
   const opsItems: NavItem[] = [
@@ -396,75 +395,21 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
             >
               <Search size={13} /> <span>Search</span> <kbd style={{ opacity: 0.65, fontSize: "0.68rem" }}>⌘K</kbd>
             </button>
-            {installPrompt && (
-              <button
-                type="button"
-                className="dev-btn dev-btn-primary dev-btn-sm"
-                onClick={() => void installPrompt.prompt()}
-                style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.74rem" }}
-              >
-                <Download size={13} /> Install App
-              </button>
-            )}
-            {user && can("collaborate") && (
-              <div className="dev-mail-bell-wrap">
-                <button
-                  type="button"
-                  className="dev-mail-bell"
-                  onClick={() => {
-                    setNotifOpen((o) => !o);
-                    refreshUnread();
-                  }}
-                  title="Incoming encrypted mail notifications"
-                  aria-label="Incoming mail notifications"
-                >
-                  <Bell size={16} />
-                  {unreadSummary.totalUnread > 0 && (
-                    <span className="dev-mail-bell-badge">{unreadSummary.totalUnread > 99 ? "99+" : unreadSummary.totalUnread}</span>
-                  )}
-                </button>
-                {notifOpen && (
-                  <div className="dev-mail-popover">
-                    <div className="dev-mail-popover-head">
-                      <strong>Incoming Mail ({unreadSummary.totalUnread})</strong>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNotifOpen(false);
-                          switchPanel("mail");
-                        }}
-                      >
-                        Open Mailbox
-                      </button>
-                    </div>
-                    {unreadSummary.recentUnread.length === 0 ? (
-                      <div className="dev-mail-popover-empty">All caught up — no unread messages.</div>
-                    ) : (
-                      <div className="dev-mail-popover-list">
-                        {unreadSummary.recentUnread.map((item) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            className="dev-mail-popover-item"
-                            onClick={() => {
-                              setMailFocusTarget({ mailbox: item.mailbox, threadId: item.threadId });
-                              setNotifOpen(false);
-                              switchPanel("mail");
-                            }}
-                          >
-                            <div className="dev-mail-popover-row">
-                              <strong>{item.senderAddress}</strong>
-                              <span>{new Date(item.receivedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
-                            </div>
-                            <small>To: {item.mailbox} • Encrypted</small>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
+            <button
+              type="button"
+              className="dev-btn dev-btn-primary dev-btn-sm dev-install-btn"
+              onClick={() => {
+                if (installPrompt) {
+                  void installPrompt.prompt();
+                } else {
+                  setInstallOpen(true);
+                }
+              }}
+              title="Install Lorapok Office as a native app on Ubuntu, macOS, Windows, iOS, or Android"
+              style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.74rem" }}
+            >
+              <Download size={13} /> Install Lorapok
+            </button>
             {configuredProviders.length > 0 && (
               <button className="dev-nav-provider" onClick={() => switchPanel("ai-labs")} style={{ padding: '0 10px', minWidth: 'auto' }}>
                 <span className="dev-provider-dot" />
@@ -525,7 +470,22 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
           {visibleAdvancedItems.length > 0 && <NavGroup label="Developer Tools" items={visibleAdvancedItems} activePanel={permittedPanel} onSelect={switchPanel} />}
 
           {/* System Status */}
-          <div style={{ marginTop: "auto", paddingTop: "2rem" }}>
+          <div style={{ marginTop: "auto", paddingTop: "1.5rem", display: "grid", gap: "0.65rem" }}>
+            <button
+              type="button"
+              className="dev-btn dev-btn-primary dev-btn-sm"
+              style={{ width: "100%", justifyContent: "center" }}
+              onClick={() => {
+                if (installPrompt) {
+                  void installPrompt.prompt();
+                } else {
+                  setInstallOpen(true);
+                }
+                setSidebarOpen(false);
+              }}
+            >
+              <Download size={14} /> Install Lorapok App
+            </button>
             <div className="dev-system-status">
               <div className="status-heading"><span /> Workspace status</div>
               <div>Public catalog · live</div>
@@ -544,6 +504,27 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
           </div>
         </main>
       </div>
+
+      {installOpen && (
+        <div className="lpk-mb-modal-backdrop" onClick={() => setInstallOpen(false)}>
+          <div className="lpk-cmd-palette" style={{ maxWidth: 520, padding: "1.25rem" }} onClick={(e) => e.stopPropagation()}>
+            <div className="lpk-cmd-head" style={{ marginBottom: "0.75rem" }}>
+              <Download size={16} />
+              <strong style={{ flex: 1 }}>Install Lorapok Office (Native App)</strong>
+              <button type="button" onClick={() => setInstallOpen(false)}><X size={15} /></button>
+            </div>
+            <p style={{ fontSize: "0.84rem", opacity: 0.85, marginBottom: "0.85rem" }}>
+              Run Lorapok Office as a standalone desktop or mobile app with Parasito calls, E2EE Mailbox, Documents, and Team Chat:
+            </p>
+            <div style={{ display: "grid", gap: "0.6rem", fontSize: "0.82rem" }}>
+              <div className="dev-card" style={{ padding: "0.65rem 0.8rem" }}><strong>Ubuntu / Windows / macOS (Chrome or Edge)</strong><div style={{ opacity: 0.8 }}>Click the install icon in the browser address bar or Menu → <em>Install Lorapok Office</em>.</div></div>
+              <div className="dev-card" style={{ padding: "0.65rem 0.8rem" }}><strong>macOS (Safari)</strong><div style={{ opacity: 0.8 }}>File → <em>Add to Dock</em>.</div></div>
+              <div className="dev-card" style={{ padding: "0.65rem 0.8rem" }}><strong>iPhone / iPad (iOS Safari)</strong><div style={{ opacity: 0.8 }}>Tap <em>Share</em> → <em>Add to Home Screen</em>.</div></div>
+              <div className="dev-card" style={{ padding: "0.65rem 0.8rem" }}><strong>Android (Chrome)</strong><div style={{ opacity: 0.8 }}>Menu (⋮) → <em>Install app</em> or <em>Add to Home screen</em>.</div></div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {cmdOpen && (
         <div className="lpk-mb-modal-backdrop" onClick={() => setCmdOpen(false)}>

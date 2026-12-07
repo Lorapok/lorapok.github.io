@@ -10,20 +10,21 @@ declare global {
     JitsiMeetExternalAPI?: new (
       domain: string,
       options: Record<string, unknown>,
-    ) => JitsiExternalApiInstance;
+    ) => ParasitoExternalApi;
   }
 }
 
-interface JitsiExternalApiInstance {
+interface ParasitoExternalApi {
   executeCommand: (command: string, ...args: unknown[]) => void;
   addListener: (event: string, listener: (payload: Record<string, unknown>) => void) => void;
   dispose: () => void;
   getNumberOfParticipants?: () => number;
 }
 
-export interface JitsiMeetingRoomProps {
+export interface ParasitoMeetRoomProps {
   roomName: string;
   title: string;
+  channelType?: "voice-channel" | "meeting";
   domain: string;
   displayName: string;
   email?: string;
@@ -34,7 +35,7 @@ export interface JitsiMeetingRoomProps {
 
 const loadedScripts = new Map<string, Promise<void>>();
 
-function loadExternalApi(domain: string): Promise<void> {
+function loadParasitoEngine(domain: string): Promise<void> {
   if (window.JitsiMeetExternalAPI) return Promise.resolve();
   const cleanDomain = domain.replace(/^https?:\/\//, "").replace(/\/+$/, "");
   const src = `https://${cleanDomain}/external_api.js`;
@@ -46,29 +47,30 @@ function loadExternalApi(domain: string): Promise<void> {
     script.src = src;
     script.async = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error(`Unable to load Jitsi External API from ${src}`));
+    script.onerror = () => reject(new Error(`Unable to connect Parasito media node at ${src}`));
     document.head.appendChild(script);
   });
   loadedScripts.set(src, promise);
   return promise;
 }
 
-export function JitsiMeetingRoom({
+export function ParasitoMeetRoom({
   roomName,
   title,
+  channelType = "meeting",
   domain,
   displayName,
   email,
   avatarUrl,
   jwt,
   onLeave,
-}: JitsiMeetingRoomProps) {
+}: ParasitoMeetRoomProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const apiRef = useRef<JitsiExternalApiInstance | null>(null);
+  const apiRef = useRef<ParasitoExternalApi | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMsg, setErrorMsg] = useState("");
   const [audioMuted, setAudioMuted] = useState(false);
-  const [videoMuted, setVideoMuted] = useState(false);
+  const [videoMuted, setVideoMuted] = useState(channelType === "voice-channel");
   const [sharing, setSharing] = useState(false);
   const [tileView, setTileView] = useState(false);
   const [handRaised, setHandRaised] = useState(false);
@@ -88,7 +90,7 @@ export function JitsiMeetingRoom({
     setStatus("loading");
     setErrorMsg("");
 
-    loadExternalApi(cleanDomain)
+    loadParasitoEngine(cleanDomain)
       .then(() => {
         if (disposed || !containerRef.current || !window.JitsiMeetExternalAPI) return;
         containerRef.current.innerHTML = "";
@@ -104,9 +106,9 @@ export function JitsiMeetingRoom({
             ...(email ? { email } : {}),
           },
           configOverwrite: {
-            prejoinPageEnabled: true,
+            prejoinPageEnabled: channelType !== "voice-channel",
             startWithAudioMuted: false,
-            startWithVideoMuted: false,
+            startWithVideoMuted: channelType === "voice-channel",
             enableLobbyChat: true,
             enableWelcomePage: false,
             disableDeepLinking: true,
@@ -124,8 +126,8 @@ export function JitsiMeetingRoom({
           interfaceConfigOverwrite: {
             SHOW_JITSI_WATERMARK: false,
             SHOW_WATERMARK_FOR_GUESTS: false,
-            APP_NAME: "Lorapok Office Meet",
-            NATIVE_APP_NAME: "Lorapok Office",
+            APP_NAME: "Parasito",
+            NATIVE_APP_NAME: "Parasito by Lorapok",
             PROVIDER_NAME: "Lorapok Labs",
           },
         });
@@ -154,7 +156,7 @@ export function JitsiMeetingRoom({
       .catch((err) => {
         if (!disposed) {
           setStatus("error");
-          setErrorMsg(err instanceof Error ? err.message : "Failed to initialize Jitsi room.");
+          setErrorMsg(err instanceof Error ? err.message : "Failed to initialize Parasito room.");
         }
       });
 
@@ -167,7 +169,7 @@ export function JitsiMeetingRoom({
       }
       apiRef.current = null;
     };
-  }, [cleanDomain, roomName, displayName, email, avatarUrl, jwt, onLeave]);
+  }, [cleanDomain, roomName, channelType, displayName, email, avatarUrl, jwt, onLeave]);
 
   useEffect(() => {
     if (status !== "ready") return;
@@ -195,12 +197,12 @@ export function JitsiMeetingRoom({
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
         <div>
           <div className="dev-kicker" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <Radio size={13} /> IN-APP JITSI CONFERENCE · {cleanDomain.toUpperCase()}
+            <Radio size={13} /> PARASITO LIVE · {channelType === "voice-channel" ? "VOICE & VIDEO CHANNEL" : "CONFERENCE ROOM"}
           </div>
           <h3 style={{ margin: "0.25rem 0 0", fontSize: "1.1rem" }}>{title}</h3>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem" }}>
-          <span className="dev-pill"><Users size={13} /> {participants} online</span>
+          <span className="dev-pill"><Users size={13} /> {participants} connected</span>
           <span className="dev-pill">{formatDuration(elapsedSec)}</span>
           {recording && <span className="dev-pill" style={{ background: "rgba(239,68,68,0.18)", color: "#fca5a5" }}>● REC</span>}
           <button
@@ -218,12 +220,12 @@ export function JitsiMeetingRoom({
             <ExternalLink size={13} /> Pop out
           </a>
           <button type="button" className="dev-btn dev-btn-sm" style={{ background: "#dc2626", color: "#fff" }} onClick={() => { cmd("hangup"); onLeave(); }}>
-            <PhoneOff size={13} /> Leave
+            <PhoneOff size={13} /> Disconnect
           </button>
         </div>
       </div>
 
-      {/* Jitsi IFrame Controls (External API) */}
+      {/* Parasito Teams + Discord Toolbar */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", padding: "0.6rem", borderRadius: 10, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
         <button type="button" className="dev-btn dev-btn-ghost dev-btn-sm" onClick={() => cmd("toggleAudio")}>
           {audioMuted ? <MicOff size={14} /> : <Mic size={14} />} {audioMuted ? "Unmute" : "Mute"}
@@ -288,7 +290,7 @@ export function JitsiMeetingRoom({
             else cmd("startRecording", { mode: "file" });
           }}
         >
-          <Radio size={14} /> {recording ? "Stop Rec" : "Record (Jibri)"}
+          <Radio size={14} /> {recording ? "Stop Rec" : "Record"}
         </button>
         <form
           style={{ display: "inline-flex", gap: 4, alignItems: "center", marginLeft: "auto" }}
@@ -312,14 +314,14 @@ export function JitsiMeetingRoom({
         </form>
       </div>
 
-      {/* Embedded Jitsi Conference Stage */}
+      {/* Embedded Parasito Conference Stage */}
       {status === "error" ? (
         <div className="office-projects__notice" role="alert">
-          <strong>Unable to embed Jitsi from {cleanDomain}:</strong> {errorMsg}.{" "}
+          <strong>Unable to embed Parasito media node ({cleanDomain}):</strong> {errorMsg}.{" "}
           <a href={directUrl} target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>
             Open {roomName} in a new tab
           </a>{" "}
-          or switch Jitsi host domain to <code>meet.jit.si</code>.
+          or switch Parasito Media Host to <code>meet.jit.si</code>.
         </div>
       ) : (
         <div

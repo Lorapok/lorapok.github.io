@@ -36,22 +36,22 @@ const SEED_DOCS: OfficeDocument[] = [
     content: `# Lorapok Labs Microservice & Database Architecture
 
 ## Core Principles
-1. **Unified Identity**: \`lorapok-sso\` issues OIDC/JWT claims consumed by Office, Mailbox, Jitsi SFU, Automate, and Retail.
+1. **Unified Identity**: \`lorapok-sso\` issues OIDC/JWT claims consumed by Office, Mailbox, Parasito SFU, Automate, and Retail.
 2. **Domain Databases**:
-   - **Firestore**: Real-time Office state (\`office_documents\`, \`office_modules\`, \`chat_rooms\`, \`jitsi_meetings\`, \`blog_posts\`).
+   - **Firestore**: Real-time Office state (\`office_documents\`, \`office_modules\`, \`chat_rooms\`, \`parasito_meetings\`, \`parasito_channels\`, \`blog_posts\`).
    - **Cloudflare D1**: Relational microservice registry, event queue (\`service_events\`), and E2EE Mailbox storage.
    - **Isolated MySQL**: Per-tenant SaaS databases for Lorapok Retail and Automate Hospital OS.
 3. **Gateway Event Bus**: \`workers/lorapok-gateway\` routes \`POST /api/events/dispatch\` across services.`,
   },
   {
-    id: "doc-jitsi-runbook",
-    title: "Self-Hosted Jitsi Meet (meet.lorapok.tech) Runbook",
+    id: "doc-parasito-runbook",
+    title: "Self-Hosted Parasito SFU (meet.lorapok.tech) Runbook",
     category: "Runbook",
     pinned: true,
-    tags: ["jitsi", "webrtc", "sfu", "office"],
+    tags: ["parasito", "webrtc", "sfu", "office"],
     authorEmail: "lorapokdev@gmail.com",
     updatedAt: "2026-12-07",
-    content: `# Jitsi Meet Self-Hosting Runbook
+    content: `# Parasito Self-Hosting Runbook
 
 - **Stack location**: \`infra/jitsi-meet/docker-compose.yml\`
 - **Components**: Prosody (XMPP + JWT), Jicofo (Focus), JVB (SFU on UDP 10000), Web, and optional Jibri (Recording/Streaming).

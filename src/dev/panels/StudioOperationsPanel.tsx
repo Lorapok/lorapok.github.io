@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import { doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
+import { collection, doc, onSnapshot, orderBy, query, serverTimestamp, setDoc, deleteDoc } from "firebase/firestore";
 import {
   ArrowRight, BadgePercent, CalendarDays, Check, Circle, Clipboard, Copy,
-  FileText, GalleryHorizontalEnd, ListChecks, Mail, MessageSquareText,
-  Palette, Plus, Search, Send, Trash2, Users, Video,
+  FileText, GalleryHorizontalEnd, Hash, Headphones, ListChecks, Mail, MessageSquareText,
+  Palette, Plus, Radio, Search, Send, Trash2, Users, Video,
 } from "lucide-react";
 import { teamMembers } from "../../data/team";
 import { generatedVisuals } from "../../data/generatedVisuals";
 import { archiveArtwork } from "../../data/mascotGallery";
 import { db } from "../../lib/firebase";
 import { useDevAuth } from "../DevAuth";
-import { JitsiMeetingRoom } from "../components/JitsiMeetingRoom";
+import { ParasitoMeetRoom } from "../components/ParasitoMeetRoom";
 import MetaPublisherPanel from "./MetaPublisherPanel";
 
 export type StudioTool =
@@ -74,7 +74,7 @@ const toolMeta: Record<StudioTool, { label: string; eyebrow: string; description
   feedback: { label: "Feedback inbox", eyebrow: "Community signals", description: "Capture and moderate ideas, questions and public product feedback.", icon: MessageSquareText, mode: "Connected" },
   mail: { label: "Mail drafts", eyebrow: "Communications", description: "Prepare shared drafts, then open them in the operator's mail client for final review and sending.", icon: Mail, mode: "Connected" },
   chat: { label: "Team chat", eyebrow: "Collaboration", description: "A live Office room for product, research and editorial coordination.", icon: MessageSquareText, mode: "Connected" },
-  meetings: { label: "Jitsi Meetings", eyebrow: "Self-Hosted WebRTC SFU", description: "Launch full in-app Jitsi conferences (Lobby, Screen Share, Tile View, Breakout Rooms, Polls, Reactions, Recording) hosted on meet.lorapok.tech or meet.jit.si.", icon: Video, mode: "Connected" },
+  meetings: { label: "Parasito", eyebrow: "Teams & Discord Communications", description: "Persistent voice/video channels, scheduled rooms, lobby, screen share, tile view, breakout rooms, polls, reactions, and recording saved to Office DB.", icon: Video, mode: "Connected" },
   tasks: { label: "Task board", eyebrow: "Operations", description: "Move shared launch tasks through a lightweight team workflow.", icon: ListChecks, mode: "Connected" },
   social: { label: "Social Publisher", eyebrow: "Connected channels", description: "Prepare media, publish to Facebook, Instagram and Threads, and operate the protected WhatsApp Business inbox.", icon: GalleryHorizontalEnd, mode: "Connected" },
   brand: { label: "Brand gallery", eyebrow: "Identity system", description: "Explore Ribo moods, sanctuary species, operational characters, authentic mascot references and the approved color language.", icon: Palette, mode: "Connected" },
@@ -278,6 +278,21 @@ function ChatDesk({ state, update, author }: { state: StudioState; update: (next
   </section>;
 }
 
+type ParasitoChannel = {
+  id: string;
+  name: string;
+  type: "voice-channel" | "meeting";
+  topic: string;
+  roomName: string;
+};
+
+const DEFAULT_PARASITO_CHANNELS: ParasitoChannel[] = [
+  { id: "ch-general-huddle", name: "general-huddle", type: "voice-channel", topic: "Drop-in voice & screen share lounge", roomName: "parasito-general-huddle" },
+  { id: "ch-eng-standup", name: "engineering-standup", type: "meeting", topic: "Daily architecture & sprint sync", roomName: "parasito-eng-standup" },
+  { id: "ch-design-critique", name: "design-critique", type: "meeting", topic: "Biological UI & product review", roomName: "parasito-design-critique" },
+  { id: "ch-release-war-room", name: "release-war-room", type: "meeting", topic: "Production deployments & incident bridge", roomName: "parasito-release-war-room" },
+];
+
 function MeetingDesk({
   state,
   update,
@@ -293,20 +308,33 @@ function MeetingDesk({
 }) {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
-  const [jitsiDomain, setJitsiDomain] = useState<string>(() => {
+  const [channelMode, setChannelMode] = useState<"meeting" | "voice-channel">("meeting");
+  const [channels, setChannels] = useState<ParasitoChannel[]>(DEFAULT_PARASITO_CHANNELS);
+  const [newChannelName, setNewChannelName] = useState("");
+  const [newChannelTopic, setNewChannelTopic] = useState("");
+  const [parasitoDomain, setParasitoDomain] = useState<string>(() => {
     try {
-      return localStorage.getItem("lpk_jitsi_domain") || "meet.jit.si";
+      return localStorage.getItem("lpk_parasito_domain") || localStorage.getItem("lpk_jitsi_domain") || "meet.jit.si";
     } catch {
       return "meet.jit.si";
     }
   });
-  const [activeMeeting, setActiveMeeting] = useState<{ roomName: string; title: string } | null>(null);
+  const [activeMeeting, setActiveMeeting] = useState<{ roomName: string; title: string; channelType: "voice-channel" | "meeting" } | null>(null);
+
+  useEffect(() => {
+    const q = query(collection(db, "parasito_channels"), orderBy("name"));
+    return onSnapshot(q, (snap) => {
+      if (!snap.empty) {
+        setChannels(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ParasitoChannel, "id">) })));
+      }
+    }, () => {});
+  }, []);
 
   const saveDomain = (next: string) => {
     const clean = next.trim().replace(/^https?:\/\//, "").replace(/\/+$/, "") || "meet.jit.si";
-    setJitsiDomain(clean);
+    setParasitoDomain(clean);
     try {
-      localStorage.setItem("lpk_jitsi_domain", clean);
+      localStorage.setItem("lpk_parasito_domain", clean);
     } catch {
       // ignore
     }
@@ -314,17 +342,31 @@ function MeetingDesk({
 
   const extractRoomName = (url: string) => {
     try {
-      return decodeURIComponent(new URL(url).pathname.replace(/^\/+/, "")) || `lorapok-room-${Date.now().toString(36)}`;
+      return decodeURIComponent(new URL(url).pathname.replace(/^\/+/, "")) || `parasito-room-${Date.now().toString(36)}`;
     } catch {
-      return `lorapok-room-${Date.now().toString(36)}`;
+      return `parasito-room-${Date.now().toString(36)}`;
     }
   };
 
+  const joinRoom = (roomName: string, roomTitle: string, channelType: "voice-channel" | "meeting") => {
+    setDoc(doc(db, "parasito_meetings", roomName), {
+      roomName,
+      title: roomTitle,
+      channelType,
+      domain: parasitoDomain,
+      hostEmail: email || "teammate",
+      hostName: displayName,
+      status: "live",
+      updatedAt: serverTimestamp(),
+    }, { merge: true }).catch(() => {});
+    setActiveMeeting({ roomName, title: roomTitle, channelType });
+  };
+
   const create = (joinNow = false) => {
-    const cleanTitle = title.trim() || "Lorapok Office Standup";
+    const cleanTitle = title.trim() || "Parasito Office Standup";
     const slug = cleanTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "standup";
-    const roomName = `lorapok-${slug}-${Date.now().toString(36)}`;
-    const url = `https://${jitsiDomain}/${roomName}`;
+    const roomName = `parasito-${slug}-${Date.now().toString(36)}`;
+    const url = `https://${parasitoDomain}/${roomName}`;
     update({
       ...state,
       meetings: [{ id: createId("meeting"), title: cleanTitle, date: date || "Instant room", url }, ...state.meetings],
@@ -332,87 +374,186 @@ function MeetingDesk({
     setTitle("");
     setDate("");
     if (joinNow) {
-      setActiveMeeting({ roomName, title: cleanTitle });
+      joinRoom(roomName, cleanTitle, channelMode);
     }
+  };
+
+  const createChannel = () => {
+    const clean = newChannelName.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/(^-|-$)/g, "");
+    if (!clean) return;
+    const id = `ch-${clean}`;
+    const nextChannel: ParasitoChannel = {
+      id,
+      name: clean,
+      type: channelMode,
+      topic: newChannelTopic.trim() || "Persistent Parasito team channel",
+      roomName: `parasito-${clean}`,
+    };
+    setChannels((prev) => [nextChannel, ...prev.filter((c) => c.id !== id)]);
+    setDoc(doc(db, "parasito_channels", id), { ...nextChannel, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
+    setNewChannelName("");
+    setNewChannelTopic("");
   };
 
   if (activeMeeting) {
     return (
-      <JitsiMeetingRoom
+      <ParasitoMeetRoom
         roomName={activeMeeting.roomName}
         title={activeMeeting.title}
-        domain={jitsiDomain}
+        channelType={activeMeeting.channelType}
+        domain={parasitoDomain}
         displayName={displayName}
         email={email}
         avatarUrl={avatarUrl}
-        onLeave={() => setActiveMeeting(null)}
+        onLeave={() => {
+          setDoc(doc(db, "parasito_meetings", activeMeeting.roomName), {
+            status: "ended",
+            endedAt: serverTimestamp(),
+          }, { merge: true }).catch(() => {});
+          setActiveMeeting(null);
+        }}
       />
     );
   }
 
   return (
-    <div className="studio-workspace-grid">
-      <section className="studio-workspace-card studio-form-card">
-        <span className="studio-overline">Jitsi SFU · In-App Conference</span>
-        <h2>Start or schedule a meeting</h2>
-        <label>
-          Jitsi Host Server
-          <select value={jitsiDomain === "meet.lorapok.tech" || jitsiDomain === "meet.jit.si" ? jitsiDomain : "custom"} onChange={(e) => {
-            if (e.target.value !== "custom") saveDomain(e.target.value);
-          }}>
-            <option value="meet.jit.si">meet.jit.si (Managed Cloud Fallback)</option>
-            <option value="meet.lorapok.tech">meet.lorapok.tech (Self-Hosted Jitsi Stack)</option>
-          </select>
-        </label>
-        <label>
-          Meeting title
-          <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Architecture & Release Sync" />
-        </label>
-        <label>
-          Date and time (optional)
-          <input type="datetime-local" value={date} onChange={(event) => setDate(event.target.value)} />
-        </label>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-          <button type="button" className="studio-primary-button" onClick={() => create(true)}>
-            <Video size={16} /> Start In-App Call
-          </button>
-          <button type="button" className="dev-btn dev-btn-ghost" onClick={() => create(false)}>
-            <Plus size={16} /> Save Room Link
+    <div style={{ display: "grid", gap: "1rem" }}>
+      {/* Discord-style Persistent Voice & Video Channels */}
+      <section className="studio-workspace-card">
+        <div className="workspace-card-heading">
+          <div>
+            <span className="studio-overline">Parasito Voice &amp; Video Channels</span>
+            <h2>Always-on Team Channels</h2>
+          </div>
+          <span className="dev-pill"><Radio size={12} /> {channels.length} channels</span>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "0.75rem", marginBottom: "1rem" }}>
+          {channels.map((ch) => (
+            <div key={ch.id} className="dev-card" style={{ padding: "0.9rem", display: "grid", gap: "0.5rem" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                <strong style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.92rem" }}>
+                  {ch.type === "voice-channel" ? <Headphones size={15} /> : <Hash size={15} />}
+                  {ch.name}
+                </strong>
+                <span className="dev-pill" style={{ fontSize: "0.66rem" }}>{ch.type === "voice-channel" ? "VOICE" : "VIDEO"}</span>
+              </div>
+              <p style={{ margin: 0, fontSize: "0.78rem", opacity: 0.78 }}>{ch.topic}</p>
+              <div style={{ display: "flex", gap: "0.45rem", marginTop: 4 }}>
+                <button
+                  type="button"
+                  className="dev-btn dev-btn-primary dev-btn-sm"
+                  style={{ flex: 1 }}
+                  onClick={() => joinRoom(ch.roomName, `#${ch.name}`, ch.type)}
+                >
+                  <Video size={13} /> Join Channel
+                </button>
+                {!DEFAULT_PARASITO_CHANNELS.some((d) => d.id === ch.id) && (
+                  <button
+                    type="button"
+                    className="studio-icon-button"
+                    aria-label={`Delete ${ch.name}`}
+                    onClick={() => {
+                      setChannels((prev) => prev.filter((c) => c.id !== ch.id));
+                      deleteDoc(doc(db, "parasito_channels", ch.id)).catch(() => {});
+                    }}
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center", paddingTop: "0.75rem", borderTop: "1px solid var(--dev-border)" }}>
+          <input
+            value={newChannelName}
+            onChange={(e) => setNewChannelName(e.target.value)}
+            placeholder="New channel name (e.g. backend-sync)"
+            style={{ flex: "1 1 180px", padding: "0.55rem 0.75rem", borderRadius: 10, border: "1px solid var(--dev-border)", background: "rgba(0,0,0,0.2)", color: "#fff", fontSize: "0.8rem" }}
+          />
+          <input
+            value={newChannelTopic}
+            onChange={(e) => setNewChannelTopic(e.target.value)}
+            placeholder="Channel topic (optional)"
+            style={{ flex: "1 1 200px", padding: "0.55rem 0.75rem", borderRadius: 10, border: "1px solid var(--dev-border)", background: "rgba(0,0,0,0.2)", color: "#fff", fontSize: "0.8rem" }}
+          />
+          <button type="button" className="dev-btn dev-btn-ghost dev-btn-sm" onClick={createChannel}>
+            <Plus size={14} /> Add Channel
           </button>
         </div>
-        <small className="studio-safety-copy">
-          Includes Lobby, Room Passcode, Tile View, Screen Share, Virtual Background, Noise Suppression, Polls, Reactions, Breakout Rooms, and Jibri Recording. Self-host stack ready in <code>infra/jitsi-meet/</code>.
-        </small>
       </section>
 
-      <section className="studio-workspace-card studio-list-card">
-        <span className="studio-overline">Shared rooms ({state.meetings.length})</span>
-        <h2>Meeting rooms</h2>
-        {state.meetings.length === 0 && <EmptyState text="No meeting rooms created yet. Start an in-app call to launch Jitsi right inside Office." />}
-        {state.meetings.map((meeting) => (
-          <article className="studio-meeting" key={meeting.id}>
-            <CalendarDays size={18} />
-            <div>
-              <h3>{meeting.title}</h3>
-              <p>{meeting.date}</p>
-            </div>
-            <div className="studio-row-actions">
-              <button
-                type="button"
-                className="dev-btn dev-btn-primary dev-btn-sm"
-                onClick={() => setActiveMeeting({ roomName: extractRoomName(meeting.url), title: meeting.title })}
-              >
-                Join in Office
-              </button>
-              <a href={meeting.url} target="_blank" rel="noreferrer">Pop out</a>
-              <button type="button" onClick={() => navigator.clipboard.writeText(meeting.url)}><Copy size={15} /> Copy</button>
-              <button type="button" className="studio-icon-button" onClick={() => update({ ...state, meetings: state.meetings.filter((entry) => entry.id !== meeting.id) })} aria-label={`Delete ${meeting.title}`}>
-                <Trash2 size={14} />
-              </button>
-            </div>
-          </article>
-        ))}
-      </section>
+      {/* Teams-style Instant & Scheduled Meetings */}
+      <div className="studio-workspace-grid">
+        <section className="studio-workspace-card studio-form-card">
+          <span className="studio-overline">Parasito SFU · In-App Conference</span>
+          <h2>Start or schedule a meeting</h2>
+          <label>
+            Parasito Media Node
+            <select value={parasitoDomain === "meet.lorapok.tech" || parasitoDomain === "meet.jit.si" ? parasitoDomain : "custom"} onChange={(e) => {
+              if (e.target.value !== "custom") saveDomain(e.target.value);
+            }}>
+              <option value="meet.jit.si">meet.jit.si (Managed Cloud Node)</option>
+              <option value="meet.lorapok.tech">meet.lorapok.tech (Self-Hosted Parasito SFU)</option>
+            </select>
+          </label>
+          <label>
+            Room Mode
+            <select value={channelMode} onChange={(e) => setChannelMode(e.target.value as "meeting" | "voice-channel")}>
+              <option value="meeting">Video Conference (Teams-style)</option>
+              <option value="voice-channel">Voice Huddle (Discord-style)</option>
+            </select>
+          </label>
+          <label>
+            Meeting title
+            <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Architecture & Release Sync" />
+          </label>
+          <label>
+            Date and time (optional)
+            <input type="datetime-local" value={date} onChange={(event) => setDate(event.target.value)} />
+          </label>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+            <button type="button" className="studio-primary-button" onClick={() => create(true)}>
+              <Video size={16} /> Start Parasito Call
+            </button>
+            <button type="button" className="dev-btn dev-btn-ghost" onClick={() => create(false)}>
+              <Plus size={16} /> Save Room Link
+            </button>
+          </div>
+          <small className="studio-safety-copy">
+            Full Teams &amp; Discord features: Lobby, Passcode Lock, Tile View, Screen Share, Virtual Background, Noise Suppression, Polls, Reactions, Breakout Rooms, and Cloud Recording. Saved in Office DB.
+          </small>
+        </section>
+
+        <section className="studio-workspace-card studio-list-card">
+          <span className="studio-overline">Saved rooms ({state.meetings.length})</span>
+          <h2>Meeting rooms</h2>
+          {state.meetings.length === 0 && <EmptyState text="No meeting rooms created yet. Start a Parasito call or join a channel above." />}
+          {state.meetings.map((meeting) => (
+            <article className="studio-meeting" key={meeting.id}>
+              <CalendarDays size={18} />
+              <div>
+                <h3>{meeting.title}</h3>
+                <p>{meeting.date}</p>
+              </div>
+              <div className="studio-row-actions">
+                <button
+                  type="button"
+                  className="dev-btn dev-btn-primary dev-btn-sm"
+                  onClick={() => joinRoom(extractRoomName(meeting.url), meeting.title, "meeting")}
+                >
+                  Join in Office
+                </button>
+                <a href={meeting.url} target="_blank" rel="noreferrer">Pop out</a>
+                <button type="button" onClick={() => navigator.clipboard.writeText(meeting.url)}><Copy size={15} /> Copy</button>
+                <button type="button" className="studio-icon-button" onClick={() => update({ ...state, meetings: state.meetings.filter((entry) => entry.id !== meeting.id) })} aria-label={`Delete ${meeting.title}`}>
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            </article>
+          ))}
+        </section>
+      </div>
     </div>
   );
 }

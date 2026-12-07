@@ -135,6 +135,8 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
   const myPhoto = user?.photoURL || "";
 
   const [presenceMap, setPresenceMap] = useState<Map<string, PresenceUser>>(new Map());
+  const [directoryUsers, setDirectoryUsers] = useState<PresenceUser[]>([]);
+  const [dmSearch, setDmSearch] = useState("");
   const [rooms, setRooms] = useState<ChatRoom[]>([]);
   const [activeRoomId, setActiveRoomId] = useState<string>("general");
   const [messages, setMessages] = useState<ChatMsg[]>([]);
@@ -184,17 +186,42 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
     };
   }, [myUid, myName, myEmail, myPhoto]);
 
-  // Subscribe to teammate presence directory
+  // Subscribe to teammate presence directory & full active Office directory
   useEffect(() => {
     if (!myUid) return;
-    return onSnapshot(collection(db, "chat_presence"), (snap) => {
+    const unsubPresence = onSnapshot(collection(db, "chat_presence"), (snap) => {
       const next = new Map<string, PresenceUser>();
       snap.docs.forEach((d) => {
         next.set(d.id, d.data() as PresenceUser);
       });
       setPresenceMap(next);
-    });
-  }, [myUid]);
+    }, () => {});
+
+    const unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
+      const isMainAdmin = myEmail.toLowerCase() === "mdshuvo40@gmail.com";
+      const list: PresenceUser[] = [];
+      snap.docs.forEach((d) => {
+        const data = d.data();
+        const email = String(data.email || "").toLowerCase();
+        if (data.status !== "active") return;
+        if (!isMainAdmin && (email === "mdshuvo40@gmail.com" || data.role === "super-admin")) return;
+        list.push({
+          uid: d.id,
+          displayName: String(data.displayName || email.split("@")[0] || "Teammate"),
+          email: String(data.email || ""),
+          photoURL: String(data.photoURL || ""),
+          state: "offline",
+          lastSeenMs: 0,
+        });
+      });
+      setDirectoryUsers(list);
+    }, () => {});
+
+    return () => {
+      unsubPresence();
+      unsubUsers();
+    };
+  }, [myUid, myEmail]);
 
   // Subscribe to rooms & ensure #general exists
   useEffect(() => {
@@ -416,7 +443,10 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
 
   const handleStartMeetingCall = async (audioOnly = false) => {
     if (!myUid || !activeRoom) return;
-    const meetingUrl = `https://meet.jit.si/lorapok-${activeRoom.id}-${Date.now().toString(36)}${audioOnly ? "#config.startWithVideoMuted=true" : ""}`;
+    const parasitoHost = (() => {
+      try { return localStorage.getItem("lpk_parasito_domain") || "meet.jit.si"; } catch { return "meet.jit.si"; }
+    })();
+    const meetingUrl = `https://${parasitoHost}/parasito-${activeRoom.id}-${Date.now().toString(36)}${audioOnly ? "#config.startWithVideoMuted=true" : ""}`;
     await addDoc(collection(db, `chat_rooms/${activeRoom.id}/messages`), {
       senderUid: myUid,
       senderName: myName,
@@ -478,7 +508,26 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
   }, [activeRoom, myUid]);
 
   const activeDisp = activeRoom ? getRoomDisplay(activeRoom) : null;
-  const teammates = Array.from(presenceMap.values()).filter((p) => p.uid !== myUid);
+  const teammates = useMemo(() => {
+    const isMainAdmin = myEmail.toLowerCase() === "mdshuvo40@gmail.com";
+    const merged = new Map<string, PresenceUser>();
+    directoryUsers.forEach((u) => {
+      if (u.uid !== myUid) merged.set(u.uid, u);
+    });
+    presenceMap.forEach((p, uid) => {
+      if (uid === myUid) return;
+      if (!isMainAdmin && p.email?.toLowerCase() === "mdshuvo40@gmail.com") return;
+      const base = merged.get(uid);
+      merged.set(uid, base ? { ...base, ...p } : p);
+    });
+    return Array.from(merged.values()).sort((a, b) => a.displayName.localeCompare(b.displayName));
+  }, [directoryUsers, presenceMap, myUid, myEmail]);
+
+  const filteredDmTeammates = useMemo(() => {
+    const q = dmSearch.trim().toLowerCase();
+    if (!q) return teammates;
+    return teammates.filter((t) => `${t.displayName} ${t.email}`.toLowerCase().includes(q));
+  }, [teammates, dmSearch]);
   const isMuted = Boolean(activeRoom?.mutedBy?.includes(myUid));
 
   return (
@@ -875,13 +924,19 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
               <button type="button" onClick={() => setNewChatModal(null)}><X size={16} /></button>
             </div>
             {newChatModal === "dm" ? (
-              <div style={{ padding: 14, display: "flex", flexDirection: "column", gap: 8, maxHeight: 340, overflowY: "auto" }}>
-                {teammates.length === 0 ? (
+              <div style={{ padding: 14, display: "flex", flexDirection: "column", gap: 8, maxHeight: 380, overflowY: "auto" }}>
+                <input
+                  placeholder="Search teammate by name or email..."
+                  value={dmSearch}
+                  onChange={(e) => setDmSearch(e.target.value)}
+                  style={{ background: "var(--dev-bg)", color: "#fff", border: "1px solid var(--dev-border)", borderRadius: 8, padding: "8px 10px", fontSize: "0.84rem" }}
+                />
+                {filteredDmTeammates.length === 0 ? (
                   <div style={{ color: "var(--dev-muted2)", fontSize: "0.85rem", display: "flex", alignItems: "center", gap: 8 }}>
-                    <Users size={16} /> No other teammates have signed into Chat yet.
+                    <Users size={16} /> No matching active teammates found.
                   </div>
                 ) : (
-                  teammates.map((t) => (
+                  filteredDmTeammates.map((t) => (
                     <button key={t.uid} type="button" className="lpk-chat-room-item" onClick={() => void handleStartDm(t)}>
                       <Avatar name={t.displayName} photoURL={t.photoURL} size={36} online={t.state === "online" && Date.now() - t.lastSeenMs < 90_000} />
                       <div style={{ textAlign: "left" }}>

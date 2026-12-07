@@ -1078,10 +1078,10 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: "Lorapok Office & Jitsi Meet",
-    tagline: "Native cross-platform studio with self-hosted Jitsi SFU",
+    name: "Lorapok Office & Parasito",
+    tagline: "Native cross-platform studio with Parasito Teams & Discord comms",
     description:
-      "Installable PWA and native workspace for Ubuntu, macOS, Windows, iOS, and Android featuring embedded Jitsi Meet conferencing (Lobby, Screen Share, Tile View, Breakout Rooms, Recording), E2EE Mailbox, Team Chat, Office Documents, and Microservice Gateway.",
+      "Installable PWA and native workspace for Ubuntu, macOS, Windows, iOS, and Android featuring Parasito voice/video channels and conferencing (Lobby, Screen Share, Tile View, Breakout Rooms, Recording), E2EE Mailbox, Team Chat, Office Documents, and Microservice Gateway.",
     category: "Developer Tools",
     language: "TypeScript",
     isNew: true,

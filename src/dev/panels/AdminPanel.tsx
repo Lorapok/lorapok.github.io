@@ -162,6 +162,7 @@ function AdminContent() {
 
   useEffect(() => {
     const unsubscribeMembers = onSnapshot(query(collection(db, "users"), orderBy("email")), (snapshot) => {
+      const viewerIsMainAdmin = (user?.email || "").toLowerCase() === "mdshuvo40@gmail.com";
       setMembers(snapshot.docs.map((entry) => {
         const data = entry.data();
         return {
@@ -175,7 +176,7 @@ function AdminContent() {
           title: data.title,
           lastLogin: data.lastLogin,
         };
-      }));
+      }).filter((m) => viewerIsMainAdmin || (m.email.toLowerCase() !== "mdshuvo40@gmail.com" && m.role !== "super-admin")));
     }, (reason) => setError(reason.message));
     const unsubscribeInvites = onSnapshot(query(collection(db, "office_invites"), orderBy("email")), (snapshot) => {
       setInvitations(snapshot.docs.map((entry) => {

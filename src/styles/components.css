@@ -267,18 +267,22 @@
 
 /* ─── Top Auto-Scroller News Header ─── */
 .lp-news-ticker {
-  position: relative;
-  z-index: 60;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 65;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  height: 36px;
+  height: 34px;
   padding: 0 1rem;
-  background: linear-gradient(90deg, rgba(10, 14, 23, 0.96), rgba(16, 24, 39, 0.96));
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(90deg, rgba(6, 23, 17, 0.97), rgba(10, 34, 26, 0.97));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   color: #e5e7eb;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   overflow: hidden;
+  backdrop-filter: blur(12px);
 }
 
 .lp-news-ticker__badge {
@@ -306,9 +310,9 @@
 .lp-news-ticker__track {
   display: flex;
   align-items: center;
-  gap: 2.25rem;
+  gap: 2.5rem;
   width: max-content;
-  animation: lpNewsScroll 42s linear infinite;
+  animation: lpNewsScroll 92s linear infinite;
 }
 
 .lp-news-ticker:hover .lp-news-ticker__track,

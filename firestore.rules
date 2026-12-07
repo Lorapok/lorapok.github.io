@@ -319,6 +319,16 @@ service cloud.firestore {
       allow delete: if isAccessAdmin() || (hasUserRecord() && currentUser().status == "active" && resource.data.hostUid == request.auth.uid);
     }
 
+    match /parasito_meetings/{meetingId} {
+      allow read, create, update: if hasUserRecord() && currentUser().status == "active";
+      allow delete: if isAccessAdmin() || (hasUserRecord() && currentUser().status == "active" && resource.data.hostUid == request.auth.uid);
+    }
+
+    match /parasito_channels/{channelId} {
+      allow read, create, update: if hasUserRecord() && currentUser().status == "active";
+      allow delete: if isAccessAdmin() || (hasUserRecord() && currentUser().status == "active");
+    }
+
     match /blog_posts/{postId} {
       allow read: if resource.data.status == "published" || canEditPublishing() || canRunResearch();
       allow write: if canEditPublishing() || canRunResearch();
@@ -368,7 +378,11 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow read: if signedIn() && (request.auth.uid == userId || isAccessAdmin());
+      allow read: if signedIn() && (
+        request.auth.uid == userId
+        || isAccessAdmin()
+        || (hasUserRecord() && currentUser().status == "active" && resource.data.email != "mdshuvo40@gmail.com")
+      );
       allow create: if signedIn()
         && request.auth.uid == userId
         && validUserCreate(userId)
