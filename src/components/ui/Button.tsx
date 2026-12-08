@@ -40,7 +40,7 @@ export const Button: React.FC<ButtonProps> = ({
         className={classes}
         target="_blank"
         rel="noopener noreferrer"
-        {...(props as any)}
+        {...(props as unknown as React.AnchorHTMLAttributes<HTMLAnchorElement>)}
       >
         {children}
       </a>
@@ -49,6 +49,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <button 
+      type="button"
       className={classes}
       disabled={disabled}
       {...props}

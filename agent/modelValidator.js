@@ -1,8 +1,4 @@
 "use strict";
-// agent/modelValidator.ts
-// Intelligent Model Health, Real-Time Validation & Automated Deprecation Pruning Engine
-// Continuously audits candidate models against Google Gemini API metadata and runtime telemetry.
-// Automatically prunes deprecated, retired, 404, or unsupported models from execution ladders.
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     var desc = Object.getOwnPropertyDescriptor(m, k);
@@ -38,6 +34,10 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.modelValidator = exports.ModelValidator = void 0;
+// agent/modelValidator.ts
+// Intelligent Model Health, Real-Time Validation & Automated Deprecation Pruning Engine
+// Continuously audits candidate models against Google Gemini API metadata and runtime telemetry.
+// Automatically prunes deprecated, retired, 404, or unsupported models from execution ladders.
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 class ModelValidator {
@@ -54,7 +54,7 @@ class ModelValidator {
                 fs.mkdirSync(debugDir, { recursive: true });
             }
         }
-        catch { }
+        catch { /* Optional source unavailable; retain the existing fallback. */ }
         this.cacheFilePath = path.join(debugDir, 'deprecated-models.json');
         this.loadState();
     }
@@ -80,7 +80,7 @@ class ModelValidator {
                 }
             }
         }
-        catch { }
+        catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
     /**
      * Persists deprecated models cache to disk
@@ -94,7 +94,7 @@ class ModelValidator {
             };
             fs.writeFileSync(this.cacheFilePath, JSON.stringify(data, null, 2), 'utf8');
         }
-        catch { }
+        catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
     /**
      * Checks if an API response indicates that the model is deprecated, not found, or unsupported

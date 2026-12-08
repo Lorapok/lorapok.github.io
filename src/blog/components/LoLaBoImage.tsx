@@ -2,33 +2,10 @@
 // High-performance image component with progressive loading, blur-up skeleton,
 // in-memory session caching, prefetching, and guaranteed zero-fail fallback for LoLaBo
 
-import React, { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { ImageOff, Sparkles } from "lucide-react";
 
-// Global cache for images already loaded during this browser session
-const loadedImageCache = new Set<string>();
-
-export function preloadImage(src: string): Promise<void> {
-  if (!src || loadedImageCache.has(src)) return Promise.resolve();
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.src = src;
-    img.onload = () => {
-      loadedImageCache.add(src);
-      resolve();
-    };
-    img.onerror = () => resolve();
-  });
-}
-
-export function preloadImages(srcList: string[]) {
-  if (typeof window === "undefined" || !Array.isArray(srcList)) return;
-  srcList.filter(Boolean).slice(0, 10).forEach(src => {
-    if (!loadedImageCache.has(src)) {
-      preloadImage(src);
-    }
-  });
-}
+import { loadedImageCache } from "../imageCache";
 
 interface LoLaBoImageProps {
   src: string;
@@ -39,7 +16,7 @@ interface LoLaBoImageProps {
   fallbackCategory?: string;
 }
 
-export default function LoLaBoImage({
+function LoLaBoImageInstance({
   src,
   alt,
   className = "w-full h-full object-cover",
@@ -48,30 +25,7 @@ export default function LoLaBoImage({
   fallbackCategory = "Systems Architecture",
 }: LoLaBoImageProps) {
   const [isLoaded, setIsLoaded] = useState<boolean>(() => loadedImageCache.has(src));
-  const [hasError, setHasError] = useState<boolean>(false);
-  const imgRef = useRef<HTMLImageElement | null>(null);
-
-  useEffect(() => {
-    if (!src) {
-      setHasError(true);
-      return;
-    }
-    if (loadedImageCache.has(src)) {
-      setIsLoaded(true);
-      setHasError(false);
-      return;
-    }
-
-    setIsLoaded(false);
-    setHasError(false);
-
-    // If image was already complete in DOM cache (e.g. back/forward navigation)
-    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
-      loadedImageCache.add(src);
-      setIsLoaded(true);
-    }
-  }, [src]);
-
+  const [hasError, setHasError] = useState<boolean>(!src);
   const handleLoad = () => {
     loadedImageCache.add(src);
     setIsLoaded(true);
@@ -101,7 +55,6 @@ export default function LoLaBoImage({
       {/* 2. Primary Image with Smooth Opacity Fade-In */}
       {!hasError && src && (
         <img
-          ref={imgRef}
           src={src}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
@@ -130,4 +83,8 @@ export default function LoLaBoImage({
       )}
     </div>
   );
+}
+
+export default function LoLaBoImage(props: LoLaBoImageProps) {
+  return <LoLaBoImageInstance key={props.src} {...props} />;
 }

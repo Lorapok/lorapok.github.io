@@ -2,7 +2,6 @@
 // Autonomous Content & Technical Intelligence Engine Brand Mark
 // Lorapok Labs Child Brand: LoLaBo
 
-import React from "react";
 
 interface LoLaBoLogoProps {
   variant?: "full" | "icon";
@@ -17,7 +16,6 @@ export default function LoLaBoLogo({
   animated = false,
   size,
   className = "",
-  showSubtitle = true,
 }: LoLaBoLogoProps) {
   if (variant === "full") {
     const src = animated

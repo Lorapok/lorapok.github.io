@@ -4,9 +4,23 @@
 
 import fs from 'fs';
 import path from 'path';
+import ts from 'typescript';
+import { isSafeBlogSlug, serializeJsonLd, truncateMetadata } from '../src/lib/seoMetadata.mjs';
+
+// These modules contain public catalog data and pure selectors, with no imports.
+async function readPublicData(file) {
+  const source = fs.readFileSync(path.resolve(file), 'utf8');
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2023 } });
+  return import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
+}
+const { projects, founder, philosophy } = await readPublicData('src/data/lorapok.ts');
+const { agentsAndSkills } = await readPublicData('src/data/agents.ts');
+const { teamMembers } = await readPublicData('src/data/team.ts');
 
 const distDir = path.resolve('dist');
 const indexHtml = path.join(distDir, 'index.html');
+fs.mkdirSync(distDir, { recursive: true });
+fs.writeFileSync(path.join(distDir, 'release.json'), JSON.stringify({ commit: process.env.GITHUB_SHA || null, builtAt: new Date().toISOString() }) + '\n');
 
 function escapeHtml(str) {
   if (!str) return '';
@@ -26,6 +40,7 @@ function renderMarkdown(markdown) {
   let inCode = false;
   let codeLanguage = '';
   let codeLines = [];
+  let previousHeadingLevel = 1;
 
   const flushParagraph = () => {
     if (!paragraph.length) return;
@@ -68,7 +83,8 @@ function renderMarkdown(markdown) {
     if (heading) {
       flushParagraph();
       closeList();
-      const level = Math.min(heading[1].length + 1, 6);
+      const level = Math.min(Math.max(heading[1].length, 2), previousHeadingLevel + 1, 6);
+      previousHeadingLevel = level;
       output.push(`<h${level}>${escapeHtml(heading[2])}</h${level}>`);
       continue;
     }
@@ -105,7 +121,9 @@ function renderSections(sections = []) {
   return sections.map(({ heading, body }) => `<section><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(body)}</p></section>`).join('\n');
 }
 
-function injectSeo(html, { title, description, keywords, canonical, image, imageAlt, type = 'website', robots, jsonLd, prerenderBody = '' }) {
+function injectSeo(html, { title, description, keywords, canonical, image, imageAlt, type = 'website', robots, jsonLd, prerenderBody = '', headingTitle = title }) {
+  title = truncateMetadata(title, 60);
+  description = truncateMetadata(description, 160);
   let modified = html;
   
   if (title) {
@@ -153,7 +171,7 @@ function injectSeo(html, { title, description, keywords, canonical, image, image
   }
   
   if (jsonLd) {
-    const jsonLdScript = `\n    <!-- Dynamic Server Pre-rendered SEO JSON-LD -->\n    <script type="application/ld+json" id="json-ld-post">\n    ${JSON.stringify(jsonLd, null, 2)}\n    </script>\n`;
+    const jsonLdScript = `\n    <!-- Dynamic Server Pre-rendered SEO JSON-LD -->\n    <script type="application/ld+json" id="json-ld-post">\n    ${serializeJsonLd(jsonLd)}\n    </script>\n`;
     modified = modified.replace('</head>', `${jsonLdScript}</head>`);
   }
 
@@ -163,7 +181,7 @@ function injectSeo(html, { title, description, keywords, canonical, image, image
     const prerender = `
     <main class="seo-prerender" aria-label="${type === 'article' ? 'Article content' : 'Page content'}">
       <p>${type === 'article' ? 'Lorapok journal' : 'Lorapok Labs'}</p>
-      <h1>${escapeHtml(title)}</h1>
+      <h1>${escapeHtml(headingTitle)}</h1>
       <p>${escapeHtml(description)}</p>
       ${prerenderBody}
       <nav aria-label="Related pages"><a href="https://lorapok.tech/">Lorapok Labs home</a> · <a href="/guides/">Practical product guides</a></nav>
@@ -181,7 +199,7 @@ function injectSeo(html, { title, description, keywords, canonical, image, image
 
 if (!fs.existsSync(indexHtml)) {
   console.error("❌ dist/index.html not found. Skipping postbuild.");
-  process.exit(0);
+  process.exit(1);
 }
 
 const baseContent = fs.readFileSync(indexHtml, 'utf8');
@@ -359,7 +377,22 @@ for (const [route, meta] of Object.entries(routeMeta)) {
   if (!fs.existsSync(routeDir)) {
     fs.mkdirSync(routeDir, { recursive: true });
   }
-  const rendered = injectSeo(baseContent, { ...meta, prerenderBody: renderSections(routePrerender[route]) });
+  let catalog = '';
+  if (route === 'projects' || route === 'creator-works' || route === 'engineering-craft') {
+    const items = projects.filter((project) => route === 'projects' || project.category === (route === 'creator-works' ? '3D Art & Design' : 'Engineering Craft'));
+    catalog = items.map((project) => `<section><h2>${escapeHtml(project.name)}</h2><p>${escapeHtml(project.description)}</p><ul>${project.links.filter((link) => /^https?:\/\//i.test(link.url)).map((link) => `<li><a href="${escapeHtml(link.url)}">${escapeHtml(link.label)} — ${escapeHtml(project.name)}</a></li>`).join('')}</ul></section>`).join('\n');
+  } else if (route === 'agents') {
+    catalog = agentsAndSkills.map((item) => `<section><h2>${escapeHtml(item.name)}</h2><p>${escapeHtml(item.description)}</p><p><code>${escapeHtml(item.command)}</code></p></section>`).join('\n');
+  } else if (route === 'team') {
+    catalog = teamMembers.map((member) => `<section><h2>${escapeHtml(member.name)}</h2><p>${escapeHtml(member.role)} · ${escapeHtml(member.bio)}</p></section>`).join('\n');
+  } else if (route === 'about') {
+    catalog = `<section><h2>${escapeHtml(founder.name)}</h2><p>${escapeHtml(founder.role)} · ${escapeHtml(founder.location)}</p><p>${escapeHtml(founder.bio)}</p></section>`
+      + philosophy.map((item) => `<section><h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.body)}</p></section>`).join('\n');
+  } else if (route === 'blog') {
+    const publicPosts = JSON.parse(fs.readFileSync(path.resolve('public/blog/posts.json'), 'utf8'));
+    catalog = publicPosts.filter((post) => isSafeBlogSlug(post.slug) && (post.status || 'published') === 'published' && (post.source === 'manual' || (post.source === 'ai-agent' && post.gate === 'passed'))).map((post) => `<section><h2><a href="/blog/${escapeHtml(post.slug)}/">${escapeHtml(post.title)}</a></h2><p>${escapeHtml(post.excerpt)}</p></section>`).join('\n');
+  }
+  const rendered = injectSeo(baseContent, { ...meta, prerenderBody: renderSections(routePrerender[route]) + catalog });
   fs.writeFileSync(path.join(routeDir, 'index.html'), rendered);
 }
 console.log(`✓ Postbuild: generated SEO-optimized index.html for ${Object.keys(routeMeta).length} core routes.`);
@@ -377,6 +410,13 @@ const homeSeo = injectSeo(baseContent, {
   ]) + '<section><h2>Three ways to put our software to work</h2><p>Each walkthrough uses sample data and explains how to check the result before relying on it.</p><ul><li><a href="/guides/#cursor">Trace a Cursor session</a> with a throwaway project and one known request. Check the editor profile and time range if it doesn’t appear.</li><li><a href="/guides/#keyboard">Try Bangla phonetic typing</a> in an editor and a browser field. Compare input, suggestions and the final copied text to diagnose a mismatch.</li><li><a href="/guides/#reports">Reconcile a ReportKit export</a> with three fictional invoices and one duplicate across databases. Check that both the table and CSV return ৳400, not ৳650.</li></ul></section>'
 });
 fs.writeFileSync(indexHtml, homeSeo);
+fs.writeFileSync(path.join(distDir, '404.html'), injectSeo(baseContent, {
+  title: 'Page not found — Lorapok Labs',
+  description: 'This page has moved or does not exist. Explore Lorapok products or return home.',
+  canonical: 'https://lorapok.tech/404.html',
+  robots: 'noindex, follow',
+  prerenderBody: '<p><a href="/">Return home</a> · <a href="/projects/">Explore products</a></p>',
+}));
 console.log("✓ Postbuild: refreshed root index.html SEO meta.");
 
 // 2. Pre-render Static SEO Pages for Every Blog Post
@@ -392,7 +432,7 @@ if (fs.existsSync(postsJsonPath)) {
 
 let blogPagesCount = 0;
 for (const post of posts) {
-  if (!post.slug) continue;
+  if (!isSafeBlogSlug(post.slug)) throw new Error(`Unsafe blog slug in public catalog: ${String(post.slug)}`);
   const isPublic = (post.status || "published") === "published" && (post.source === "manual" || (post.source === "ai-agent" && post.gate === "passed"));
   if (!isPublic) continue;
 
@@ -458,6 +498,7 @@ for (const post of posts) {
     canonical: canonicalUrl,
     image: post.coverImage || "https://lorapok.tech/assets/lorapok-hero.png",
     type: "article",
+    headingTitle: post.title,
     jsonLd,
     prerenderBody: `<p class="seo-prerender__byline">By ${escapeHtml(post.author?.name || "LoLaBo AI Agent")}${publishedIso ? ` · Published ${escapeHtml(publishedIso)}` : ""}</p>${renderMarkdown(post.content || post.excerpt)}`
   });

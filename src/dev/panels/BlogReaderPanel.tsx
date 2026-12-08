@@ -1,6 +1,8 @@
 // src/dev/panels/BlogReaderPanel.tsx
 import { useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
+import type { BlogPost as PublishedPost } from "../../blog/blogModel";
+import { toDateValue } from "../../lib/dateValue";
 import remarkGfm from "remark-gfm";
 
 interface BlogPost {
@@ -49,14 +51,14 @@ export default function BlogReaderPanel() {
   useEffect(() => {
     fetch('/blog/posts.json?_t=' + Date.now())
       .then(res => res.json())
-      .then((data: any[]) => {
+      .then((data: PublishedPost[]) => {
         if (Array.isArray(data) && data.length > 0) {
           const mapped: BlogPost[] = data.map((p, idx) => ({
             id: p.slug || String(idx),
             title: p.title,
             content: p.content,
             author: p.author?.name || "LoLaBo Agent",
-            date: p.publishedAt ? new Date(p.publishedAt).toLocaleDateString() : "Recently",
+            date: p.publishedAt ? toDateValue(p.publishedAt).toLocaleDateString() : "Recently",
             tags: (p.tags || []).slice(0, 3),
             readTime: `${p.readTime || 5} min`,
             icon: p.author?.avatar || "📄"

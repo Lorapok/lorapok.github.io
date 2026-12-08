@@ -4,16 +4,13 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
+import { toDateValue } from "../lib/dateValue";
 import remarkGfm from "remark-gfm";
 import {
   ArrowLeft,
   Clock,
-  Eye,
-  Heart,
-  MessageSquare,
   Share2,
-  Sparkles,
   Bookmark,
   Copy,
   Check,
@@ -24,178 +21,24 @@ import {
   Rss,
   Flame,
   Cpu,
-  Layers,
   Search,
   X,
   Radio,
-  SlidersHorizontal,
   ArrowUpDown,
-  Filter,
   Tag,
-  Activity,
   FileText,
-  ShieldCheck,
   BookmarkCheck,
 } from "lucide-react";
 import SEOHead from "./components/SEOHead";
+import { SEOHead as PageSEOHead } from "../components/SEOHead";
 import LoLaBoLogo from "./components/LoLaBoLogo";
-import LoLaBoImage, { preloadImages } from "./components/LoLaBoImage";
+import LoLaBoImage from "./components/LoLaBoImage";
+import { preloadImages } from "./imageCache";
 import { generatedVisuals } from "../data/generatedVisuals";
 import LarvaePlanetSystem from "../components/layout/LarvaePlanetSystem";
 import "./BlogApp.css";
 
-// ─── Types ───
-export interface BlogAuthor {
-  name: string;
-  designation: string;
-  avatar: string;
-}
-
-export interface Citation {
-  id?: string;
-  title: string;
-  source: string;
-  url?: string;
-  author?: string;
-  year?: number | string;
-  relevance?: string;
-}
-
-export interface BlogPost {
-  id: string;
-  slug: string;
-  title: string;
-  excerpt: string;
-  content: string;
-  type?: string;
-  citations?: Citation[];
-  coverImage: string;
-  tags: string[];
-  category: string;
-  author: BlogAuthor;
-  seo: { metaTitle: string; metaDescription: string; keywords: string[] };
-  source: "ai-agent" | "manual";
-  sourceArticles?: { title: string; url: string }[];
-  status: "draft" | "published" | "scheduled";
-  publishedAt: any;
-  updatedAt?: unknown;
-  modifiedAt?: unknown;
-  socialShares: { platform: string; url: string; sharedAt: any }[];
-  readTime: number;
-  views: number;
-  likes: number;
-  commentsCount: number;
-}
-
-export interface EditorialCategory {
-  id: string;
-  label: string;
-  count?: number;
-}
-
-export const CORE_EDITORIAL_CATEGORIES: EditorialCategory[] = [
-  { id: "all", label: "All Dispatches" },
-  { id: "architecture", label: "Systems Architecture" },
-  { id: "ai", label: "AI & Neural Systems" },
-  { id: "backend", label: "Backend & Cloud" },
-  { id: "mobile", label: "Mobile & Native" },
-  { id: "security", label: "Security & Zero-Trust" },
-  { id: "distributed", label: "Distributed Systems" },
-  { id: "devops", label: "DevOps & SRE" },
-  { id: "performance", label: "Performance & Concurrency" },
-  { id: "agentic", label: "Autonomous Agents" },
-];
-
-export interface EditorialTypeMeta {
-  id: string;
-  label: string;
-  badgeClass: string;
-  count?: number;
-}
-
-export const EDITORIAL_TYPES: EditorialTypeMeta[] = [
-  { id: "all", label: "All Formats", badgeClass: "bg-white/10 text-gray-300 border-white/10" },
-  { id: "architecture", label: "Architecture Blueprint", badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
-  { id: "deep-dive", label: "Deep Dive", badgeClass: "bg-purple-500/15 text-purple-300 border-purple-500/30" },
-  { id: "case-study", label: "Case Study", badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
-  { id: "benchmark", label: "Benchmark & Perf", badgeClass: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30" },
-  { id: "research-brief", label: "Research Brief", badgeClass: "bg-blue-500/15 text-blue-300 border-blue-500/30" },
-];
-
-export function getPostEditorialType(post: BlogPost): EditorialTypeMeta {
-  if (post.type) {
-    const normalized = post.type.toLowerCase().trim();
-    if (normalized.includes("architecture") || normalized.includes("blueprint")) {
-      return EDITORIAL_TYPES.find((t) => t.id === "architecture")!;
-    }
-    if (normalized.includes("deep") || normalized.includes("dive") || normalized.includes("spec")) {
-      return EDITORIAL_TYPES.find((t) => t.id === "deep-dive")!;
-    }
-    if (normalized.includes("benchmark") || normalized.includes("perf")) {
-      return EDITORIAL_TYPES.find((t) => t.id === "benchmark")!;
-    }
-    if (normalized.includes("case") || normalized.includes("study")) {
-      return EDITORIAL_TYPES.find((t) => t.id === "case-study")!;
-    }
-  }
-
-  const text = `${post.title} ${post.excerpt || ""} ${(post.tags || []).join(" ")}`.toLowerCase();
-  if (text.startsWith("architectural deep dive") || text.includes("architecture blueprint") || text.includes("systems architecture") || text.includes("topology specification")) {
-    return EDITORIAL_TYPES.find((t) => t.id === "architecture")!;
-  }
-  if (text.includes("deep dive") || text.includes("inside the mechanics") || text.includes("reverse engineering") || text.includes("distillation")) {
-    return EDITORIAL_TYPES.find((t) => t.id === "deep-dive")!;
-  }
-  if (text.includes("case study") || text.includes("shift back") || text.includes("shopify") || text.includes("migration") || text.includes("beyond the bridge")) {
-    return EDITORIAL_TYPES.find((t) => t.id === "case-study")!;
-  }
-  if (text.includes("benchmark") || text.includes("latency") || text.includes("throughput") || text.includes("tradeoff") || text.includes("metric")) {
-    return EDITORIAL_TYPES.find((t) => t.id === "benchmark")!;
-  }
-  if (text.includes("architecture") || text.includes("topology") || text.includes("microservice") || text.includes("systems") || text.includes("blueprint")) {
-    return EDITORIAL_TYPES.find((t) => t.id === "architecture")!;
-  }
-  return EDITORIAL_TYPES.find((t) => t.id === "research-brief")!;
-}
-
-export function matchesCategory(post: BlogPost, catId: string): boolean {
-  if (catId === "all") return true;
-  const postCat = (post.category || "").toLowerCase();
-  const tagsStr = (post.tags || []).join(" ").toLowerCase();
-  const titleStr = (post.title || "").toLowerCase();
-  const slugCat = postCat.replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
-
-  if (slugCat === catId) return true;
-
-  if (catId === "architecture") {
-    return postCat.includes("architecture") || postCat.includes("infra") || tagsStr.includes("architecture") || titleStr.includes("architectur");
-  }
-  if (catId === "ai") {
-    return postCat.includes("ai") || postCat.includes("machine") || tagsStr.includes("ai") || tagsStr.includes("llm") || tagsStr.includes("model") || tagsStr.includes("neural");
-  }
-  if (catId === "backend") {
-    return postCat.includes("backend") || postCat.includes("infra") || tagsStr.includes("backend") || tagsStr.includes("microservices") || tagsStr.includes("cloudnative") || tagsStr.includes("cloud");
-  }
-  if (catId === "mobile") {
-    return postCat.includes("mobile") || postCat.includes("ux") || tagsStr.includes("swift") || tagsStr.includes("kotlin") || tagsStr.includes("reactnative") || tagsStr.includes("android") || tagsStr.includes("ios");
-  }
-  if (catId === "security") {
-    return postCat.includes("security") || tagsStr.includes("security") || tagsStr.includes("defense") || tagsStr.includes("evasion") || tagsStr.includes("zero-trust") || tagsStr.includes("watermark");
-  }
-  if (catId === "distributed") {
-    return postCat.includes("distributed") || tagsStr.includes("distributed") || tagsStr.includes("distributedsystems") || tagsStr.includes("concurrency");
-  }
-  if (catId === "devops") {
-    return postCat.includes("devops") || postCat.includes("deploy") || postCat.includes("infra") || tagsStr.includes("devops") || tagsStr.includes("docker") || tagsStr.includes("kubernetes") || tagsStr.includes("cloudnative");
-  }
-  if (catId === "performance") {
-    return postCat.includes("performance") || tagsStr.includes("performance") || tagsStr.includes("concurrency") || tagsStr.includes("latency") || tagsStr.includes("optimization");
-  }
-  if (catId === "agentic") {
-    return postCat.includes("agent") || tagsStr.includes("agent") || tagsStr.includes("autonomous") || tagsStr.includes("multi-agent") || tagsStr.includes("loragent") || tagsStr.includes("lorapok");
-  }
-  return false;
-}
+import { CORE_EDITORIAL_CATEGORIES, EDITORIAL_TYPES, getPostEditorialType, matchesCategory, type BlogPost, type EditorialCategory } from "./blogModel";
 
 const DEMO_POSTS: BlogPost[] = [];
 
@@ -205,16 +48,9 @@ function isPublicNote(post: { source?: string; status?: string; gate?: string } 
 }
 
 // ─── Helper Functions ───
-function formatPublishDate(dateVal: any): string {
+function formatPublishDate(dateVal: unknown): string {
   if (!dateVal) return "Recently published";
-  let d: Date;
-  if (typeof dateVal?.toDate === "function") {
-    d = dateVal.toDate();
-  } else if (dateVal instanceof Date) {
-    d = dateVal;
-  } else {
-    d = new Date(dateVal);
-  }
+  const d = toDateValue(dateVal);
   if (isNaN(d.getTime())) return "Recently published";
   return d.toLocaleDateString("en-US", {
     month: "short",
@@ -272,16 +108,19 @@ function preprocessMarkdown(content: string): string {
 
 // ─── Mermaid Architectural Schematic Component ───
 const mermaidSvgCache = new Map<string, string>();
-let mermaidLoaderPromise: Promise<any> | null = null;
+interface MermaidApi { initialize(options: Record<string, unknown>): void; render(id: string, code: string): Promise<{svg:string}>; }
+declare global { interface Window { mermaid?: MermaidApi; } }
+let mermaidLoaderPromise: Promise<MermaidApi> | null = null;
 
-function getMermaidInstance(): Promise<any> {
+function getMermaidInstance(): Promise<MermaidApi> {
   if (typeof window === "undefined") return Promise.resolve(null);
-  if ((window as any).mermaid) return Promise.resolve((window as any).mermaid);
+  if (window.mermaid) return Promise.resolve(window.mermaid);
   if (!mermaidLoaderPromise) {
     mermaidLoaderPromise = (async () => {
       try {
-        const mod = await import(/* @vite-ignore */ "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs");
-        const mermaid = mod.default || mod;
+        const moduleUrl = "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+        const mod = await import(/* @vite-ignore */ moduleUrl);
+        const mermaid: MermaidApi = mod.default || mod;
         mermaid.initialize({
           startOnLoad: false,
           theme: "dark",
@@ -297,9 +136,9 @@ function getMermaidInstance(): Promise<any> {
             fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
             fontSize: "13px"
           },
-          securityLevel: "loose"
+          securityLevel: "strict"
         });
-        (window as any).mermaid = mermaid;
+        window.mermaid = mermaid;
         return mermaid;
       } catch (err) {
         mermaidLoaderPromise = null;
@@ -330,8 +169,6 @@ const MermaidBlock = React.memo(function MermaidBlock({ code }: { code: string }
 
   useEffect(() => {
     if (mermaidSvgCache.has(cleanCode)) {
-      setSvgHtml(mermaidSvgCache.get(cleanCode)!);
-      setHasError(false);
       return;
     }
 
@@ -456,10 +293,10 @@ const CodeBlock = React.memo(function CodeBlock({ children, className }: { child
   const codeContent = String(children).replace(/\n$/, "");
 
   const match = /language-(\w+)/.exec(className || "");
-  let language = match ? match[1].toUpperCase() : "";
+  const language = match ? match[1].toUpperCase() : "";
 
   if (language === "MERMAID") {
-    return <MermaidBlock code={codeContent} />;
+    return <MermaidBlock key={codeContent} code={codeContent} />;
   }
 
   // Check if content is an ASCII systems architecture diagram
@@ -578,15 +415,16 @@ const CodeBlock = React.memo(function CodeBlock({ children, className }: { child
 });
 
 // ─── Module-Level Stable ReactMarkdown Components Map (Prevents Re-Mounting) ───
-const MARKDOWN_COMPONENTS: Record<string, React.FC<any>> = {
-  h2: ({ node, children, ...props }) => {
+function withoutMarkdownNode<T extends { node?: unknown }>(props: T) { const clean = { ...props }; delete clean.node; return clean; }
+const MARKDOWN_COMPONENTS: Components = {
+  h2: ({ children, ...props }) => {
     const rawText = String(children).replace(/[*_`#]/g, "").trim();
     const id = rawText.toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-");
     return (
       <h2
         id={id}
         className="scroll-mt-24 group font-bold text-2xl sm:text-3xl text-white mt-14 mb-4 tracking-tight flex items-center gap-2"
-        {...props}
+        {...withoutMarkdownNode(props)}
       >
         <span>{children}</span>
         <a
@@ -599,42 +437,42 @@ const MARKDOWN_COMPONENTS: Record<string, React.FC<any>> = {
       </h2>
     );
   },
-  h3: ({ node, ...props }) => (
-    <h3 className="font-bold text-xl sm:text-2xl text-white mt-10 mb-3 tracking-tight" {...props} />
+  h3: ({ ...props }) => (
+    <h3 className="font-bold text-xl sm:text-2xl text-white mt-10 mb-3 tracking-tight" {...withoutMarkdownNode(props)} />
   ),
-  p: ({ node, ...props }) => (
-    <p className="mb-6 leading-[1.85] text-[#d1d5db]" {...props} />
+  p: ({ ...props }) => (
+    <p className="mb-6 leading-[1.85] text-[#d1d5db]" {...withoutMarkdownNode(props)} />
   ),
-  blockquote: ({ node, ...props }) => (
-    <blockquote className="my-8 border-l-4 border-[var(--lp-accent,#67ff8f)] pl-6 py-2 bg-white/[0.02] rounded-r-xl italic text-gray-300 text-lg sm:text-xl font-serif" {...props} />
+  blockquote: ({ ...props }) => (
+    <blockquote className="my-8 border-l-4 border-[var(--lp-accent,#67ff8f)] pl-6 py-2 bg-white/[0.02] rounded-r-xl italic text-gray-300 text-lg sm:text-xl font-serif" {...withoutMarkdownNode(props)} />
   ),
-  ul: ({ node, ...props }) => (
-    <ul className="list-disc pl-6 mb-6 space-y-2 text-[#d1d5db]" {...props} />
+  ul: ({ ...props }) => (
+    <ul className="list-disc pl-6 mb-6 space-y-2 text-[#d1d5db]" {...withoutMarkdownNode(props)} />
   ),
-  ol: ({ node, ...props }) => (
-    <ol className="list-decimal pl-6 mb-6 space-y-2 text-[#d1d5db]" {...props} />
+  ol: ({ ...props }) => (
+    <ol className="list-decimal pl-6 mb-6 space-y-2 text-[#d1d5db]" {...withoutMarkdownNode(props)} />
   ),
-  table: ({ node, ...props }) => (
+  table: ({ ...props }) => (
     <div className="overflow-x-auto my-8 rounded-xl border border-white/15 bg-[#07090e] shadow-2xl">
-      <table className="w-full text-left text-sm border-collapse min-w-[620px]" {...props} />
+      <table className="w-full text-left text-sm border-collapse min-w-[620px]" {...withoutMarkdownNode(props)} />
     </div>
   ),
-  thead: ({ node, ...props }) => (
-    <thead className="bg-white/[0.05] border-b border-white/10" {...props} />
+  thead: ({ ...props }) => (
+    <thead className="bg-white/[0.05] border-b border-white/10" {...withoutMarkdownNode(props)} />
   ),
-  th: ({ node, ...props }) => (
-    <th className="px-4 py-3.5 font-mono font-bold text-[var(--lp-accent,#67ff8f)] border-r border-white/10 last:border-r-0 uppercase tracking-wider text-xs whitespace-nowrap" {...props} />
+  th: ({ ...props }) => (
+    <th className="px-4 py-3.5 font-mono font-bold text-[var(--lp-accent,#67ff8f)] border-r border-white/10 last:border-r-0 uppercase tracking-wider text-xs whitespace-nowrap" {...withoutMarkdownNode(props)} />
   ),
-  td: ({ node, ...props }) => (
-    <td className="px-4 py-3 border-b border-white/5 border-r border-white/5 last:border-r-0 text-gray-300 font-sans leading-relaxed" {...props} />
+  td: ({ ...props }) => (
+    <td className="px-4 py-3 border-b border-white/5 border-r border-white/5 last:border-r-0 text-gray-300 font-sans leading-relaxed" {...withoutMarkdownNode(props)} />
   ),
-  tr: ({ node, ...props }) => (
-    <tr className="hover:bg-white/[0.02] transition-colors odd:bg-white/[0.01]" {...props} />
+  tr: ({ ...props }) => (
+    <tr className="hover:bg-white/[0.02] transition-colors odd:bg-white/[0.01]" {...withoutMarkdownNode(props)} />
   ),
-  hr: ({ node, ...props }) => (
-    <hr className="my-12 border-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" {...props} />
+  hr: ({ ...props }) => (
+    <hr className="my-12 border-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" {...withoutMarkdownNode(props)} />
   ),
-  code: ({ node, className, children, ...props }: any) => {
+  code: ({ className, children, ...props }) => {
     const isMultiline = String(children).includes("\n");
     const hasLang = Boolean(className && className.startsWith("language-"));
     if (isMultiline || hasLang) {
@@ -643,16 +481,16 @@ const MARKDOWN_COMPONENTS: Record<string, React.FC<any>> = {
     return (
       <code
         className="px-1.5 py-0.5 rounded bg-white/10 text-[var(--lp-accent,#67ff8f)] font-mono text-[0.875em] border border-white/5"
-        {...props}
+        {...withoutMarkdownNode(props)}
       >
         {children}
       </code>
     );
   },
-  pre: ({ node, children, ...props }: any) => {
+  pre: ({ children }) => {
     return <>{children}</>;
   },
-  img: ({ src, alt, ...props }: any) => {
+  img: ({ src, alt, ...props }) => {
     const isFigure = alt && alt.startsWith("Figure");
     return (
       <figure className="my-10 overflow-hidden rounded-2xl border border-white/10 bg-[#080b12] shadow-2xl">
@@ -662,11 +500,11 @@ const MARKDOWN_COMPONENTS: Record<string, React.FC<any>> = {
             alt={alt || "LoLaBo Technical Visual"}
             className="w-full h-auto max-h-[520px] object-cover transition-transform duration-500 group-hover:scale-[1.01]"
             loading="lazy"
-            {...props}
+            {...withoutMarkdownNode(props)}
           />
           <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
             <a
-              href={src}
+              href={typeof src === "string" ? src : undefined}
               target="_blank"
               rel="noopener noreferrer"
               className="px-2.5 py-1 text-xs font-mono bg-black/80 hover:bg-black text-white rounded border border-white/20 backdrop-blur"
@@ -747,6 +585,11 @@ function ensureUniqueVisuals(postsList: BlogPost[]): BlogPost[] {
 
 export default function BlogApp() {
   const { slug } = useParams();
+  return <BlogContent key={slug || "feed"} />;
+}
+
+function BlogContent() {
+  const { slug } = useParams();
   const navigate = useNavigate();
   const [posts, setPosts] = useState<BlogPost[]>(DEMO_POSTS);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -757,7 +600,6 @@ export default function BlogApp() {
   const [loading, setLoading] = useState(true);
 
   // Article View Interactive States
-  const [claps, setClaps] = useState(0);
   const [userClaps, setUserClaps] = useState(0);
   const [clapAnim, setClapAnim] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -769,18 +611,18 @@ export default function BlogApp() {
         const cacheBuster = `?_t=${Date.now()}`;
         const staticRes = await fetch(`/blog/posts.json${cacheBuster}`, { cache: "no-store" });
         if (staticRes.ok) {
-          const staticPosts = await staticRes.json();
-          const formatted = ensureUniqueVisuals(staticPosts.filter(isPublicNote).map((p: any) => ({
+          const staticPosts: BlogPost[] = await staticRes.json();
+          const formatted = ensureUniqueVisuals(staticPosts.filter(isPublicNote).map((p) => ({
             ...p,
-            publishedAt: { toDate: () => new Date(p.publishedAt) },
+            publishedAt: toDateValue(p.publishedAt),
           })));
           setPosts(formatted);
           setLoading(false);
           // Prefetch top hero images in background for instant side-loading
-          preloadImages(formatted.map((p: any) => p.coverImage));
+          preloadImages(formatted.map((p) => p.coverImage));
         }
 
-      } catch (e) {
+      } catch {
         console.warn("Using demo posts or local cache fallback");
       } finally {
         setLoading(false);
@@ -791,20 +633,10 @@ export default function BlogApp() {
 
   const currentPost = posts.find((p) => p.slug === slug);
 
-  // Synchronize claps count with current post
-  useEffect(() => {
-    if (currentPost) {
-      setClaps(currentPost.likes || 128);
-      setUserClaps(0);
-      setIsBookmarked(false);
-      setCopiedLink(false);
-      window.scrollTo({ top: 0, behavior: "instant" as any });
-    }
-  }, [currentPost?.slug]);
+  const claps = (currentPost?.likes || 0) + userClaps;
 
   const handleClap = () => {
     if (userClaps >= 50) return;
-    setClaps((c) => c + 1);
     setUserClaps((u) => u + 1);
     setClapAnim(true);
     setTimeout(() => setClapAnim(false), 500);
@@ -943,8 +775,8 @@ export default function BlogApp() {
       })
       .sort((a, b) => {
         if (sortBy === "oldest") {
-          const dateA = new Date(a.publishedAt?.toDate ? a.publishedAt.toDate() : a.publishedAt).getTime() || 0;
-          const dateB = new Date(b.publishedAt?.toDate ? b.publishedAt.toDate() : b.publishedAt).getTime() || 0;
+          const dateA = toDateValue(a.publishedAt).getTime() || 0;
+          const dateB = toDateValue(b.publishedAt).getTime() || 0;
           return dateA - dateB;
         }
         if (sortBy === "readTime") {
@@ -954,8 +786,8 @@ export default function BlogApp() {
           return (b.likes || 0) - (a.likes || 0);
         }
         // default: newest
-        const dateA = new Date(a.publishedAt?.toDate ? a.publishedAt.toDate() : a.publishedAt).getTime() || 0;
-        const dateB = new Date(b.publishedAt?.toDate ? b.publishedAt.toDate() : b.publishedAt).getTime() || 0;
+        const dateA = toDateValue(a.publishedAt).getTime() || 0;
+        const dateB = toDateValue(b.publishedAt).getTime() || 0;
         return dateB - dateA;
       });
   }, [posts, selectedCategory, selectedType, selectedTag, searchQuery, sortBy]);
@@ -1631,6 +1463,7 @@ export default function BlogApp() {
   if (slug && !currentPost) {
     return (
       <div className="lolabo min-h-[65vh] flex flex-col items-center justify-center text-center px-4 py-20">
+        <PageSEOHead title="Article not found" path={`/blog/${slug}/`} robots="noindex, follow" />
         <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-3xl mb-4">
           📡
         </div>
@@ -1638,10 +1471,10 @@ export default function BlogApp() {
           AUTONOMOUS ARCHIVE
         </span>
         <h1 className="text-2xl sm:text-3xl font-bold text-white mb-3 tracking-tight">
-          Dispatch Synchronizing or Relocated
+          Article not found
         </h1>
         <p className="text-sm text-gray-400 max-w-md mb-6 leading-relaxed">
-          The requested technical treatise may still be compiling from our autonomous agent squads, or the slug has been updated.
+          This article is unavailable or its address has changed. Browse the journal to find a published article.
         </p>
         <button
           onClick={() => navigate("/blog/")}
@@ -1797,7 +1630,7 @@ export default function BlogApp() {
                   <ArrowUpDown className="w-3.5 h-3.5 text-[var(--lp-accent,#67ff8f)]" />
                   <select
                     value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as any)}
+                    onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
                     className="bg-transparent text-gray-300 text-xs focus:outline-none cursor-pointer pr-1"
                   >
                     <option value="newest" className="bg-[#0b0d14] text-white">Newest First</option>

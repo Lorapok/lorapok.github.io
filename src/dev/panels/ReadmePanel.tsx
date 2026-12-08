@@ -61,7 +61,7 @@ Output only the Markdown content.`;
     try {
       let endpoint = "";
       let body = {};
-      let headers: Record<string, string> = { "Content-Type": "application/json" };
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
       
       if (activeProvider === "claude") {
         endpoint = "https://api.anthropic.com/v1/messages";

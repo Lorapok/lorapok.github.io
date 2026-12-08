@@ -1,7 +1,4 @@
 "use strict";
-// agent/index.ts
-// LoLaBo Orchestrator Script
-// Designed to run in GitHub Actions environment or local standalone microservice mode
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     var desc = Object.getOwnPropertyDescriptor(m, k);
@@ -36,6 +33,10 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
+const contracts_1 = require("./contracts");
+// agent/index.ts
+// LoLaBo Orchestrator Script
+// Designed to run in GitHub Actions environment or local standalone microservice mode
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const app_1 = require("firebase-admin/app");
@@ -49,16 +50,16 @@ const catalogPolicy_1 = require("./catalogPolicy");
 try {
     const rootEnv = path.resolve(__dirname, '../.env');
     const localEnv = path.resolve(__dirname, '.env');
-    if (typeof process.loadEnvFile === 'function') {
+    if (typeof contracts_1.runtimeProcess.loadEnvFile === 'function') {
         if (fs.existsSync(localEnv)) {
-            process.loadEnvFile(localEnv);
+            contracts_1.runtimeProcess.loadEnvFile(localEnv);
         }
         else if (fs.existsSync(rootEnv)) {
-            process.loadEnvFile(rootEnv);
+            contracts_1.runtimeProcess.loadEnvFile(rootEnv);
         }
     }
 }
-catch (e) { }
+catch { /* Optional source unavailable; retain the existing fallback. */ }
 // ─── Firebase Initialization ───
 function loadServiceAccount() {
     // 1. Base64 encoded JSON
@@ -69,7 +70,7 @@ function loadServiceAccount() {
             if (parsed && parsed.project_id)
                 return parsed;
         }
-        catch (e) { }
+        catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
     // 2. Direct string or file path in FIREBASE_SERVICE_ACCOUNT
     if (process.env.FIREBASE_SERVICE_ACCOUNT) {
@@ -78,7 +79,7 @@ function loadServiceAccount() {
             try {
                 raw = JSON.parse(raw);
             }
-            catch (e) { }
+            catch { /* Optional source unavailable; retain the existing fallback. */ }
         }
         if (typeof raw === 'string' && raw.startsWith('{')) {
             try {
@@ -86,7 +87,7 @@ function loadServiceAccount() {
                 if (parsed && parsed.project_id)
                     return parsed;
             }
-            catch (e) { }
+            catch { /* Optional source unavailable; retain the existing fallback. */ }
         }
         else if (typeof raw === 'string' && fs.existsSync(raw)) {
             try {
@@ -94,7 +95,7 @@ function loadServiceAccount() {
                 if (parsed && parsed.project_id)
                     return parsed;
             }
-            catch (e) { }
+            catch { /* Optional source unavailable; retain the existing fallback. */ }
         }
     }
     // 3. Known file paths
@@ -116,7 +117,7 @@ function loadServiceAccount() {
                     return parsed;
                 }
             }
-            catch (e) { }
+            catch { /* Optional source unavailable; retain the existing fallback. */ }
         }
     }
     return null;
@@ -253,10 +254,10 @@ async function runAgent() {
     }
     // 2. Check interval or an explicit queued/manual trigger.
     let lastRun = new Date(0);
-    if (config.lastRunAt && typeof config.lastRunAt.toDate === 'function') {
+    if (config.lastRunAt && typeof config.lastRunAt === 'object') {
         lastRun = config.lastRunAt.toDate();
     }
-    else if (config.lastRunAt) {
+    else if (typeof config.lastRunAt === "string") {
         lastRun = new Date(config.lastRunAt);
     }
     const now = new Date();

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   Captions, Check, Copy, ExternalLink, Film, Hand, LayoutGrid, Lock, Maximize2,
   MessageSquare, Mic, MicOff, MonitorUp, PenTool, PhoneOff, Radio, Shield,
@@ -54,7 +54,11 @@ function loadParasitoEngine(domain: string): Promise<void> {
   return promise;
 }
 
-export function ParasitoMeetRoom({
+export function ParasitoMeetRoom(props: ParasitoMeetRoomProps) {
+  return <ParasitoMeetRoomSession key={props.domain + '/' + props.roomName} {...props} />;
+}
+
+function ParasitoMeetRoomSession({
   roomName,
   title,
   channelType = "meeting",
@@ -93,10 +97,9 @@ export function ParasitoMeetRoom({
   const cleanDomain = domain.replace(/^https?:\/\//, "").replace(/\/+$/, "") || "meet.jit.si";
   const directUrl = `https://${cleanDomain}/${encodeURIComponent(roomName)}`;
 
+  const leaveMeeting = useEffectEvent(onLeave);
   useEffect(() => {
     let disposed = false;
-    setStatus("loading");
-    setErrorMsg("");
 
     loadParasitoEngine(cleanDomain)
       .then(() => {
@@ -159,7 +162,7 @@ export function ParasitoMeetRoom({
         api.addListener("tileViewChanged", (p) => setTileView(Boolean(p.enabled)));
         api.addListener("raiseHandUpdated", (p) => setHandRaised(Boolean(p.handRaised)));
         api.addListener("recordingStatusChanged", (p) => setRecording(Boolean(p.on)));
-        api.addListener("readyToClose", () => onLeave());
+        api.addListener("readyToClose", () => leaveMeeting());
       })
       .catch((err) => {
         if (!disposed) {
@@ -177,7 +180,7 @@ export function ParasitoMeetRoom({
       }
       apiRef.current = null;
     };
-  }, [cleanDomain, roomName, channelType, displayName, email, avatarUrl, jwt, onLeave]);
+  }, [cleanDomain, roomName, channelType, displayName, email, avatarUrl, jwt]);
 
   useEffect(() => {
     if (status !== "ready") return;

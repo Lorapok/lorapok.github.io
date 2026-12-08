@@ -2,7 +2,6 @@
 // Intelligent Multi-Account API Key Rotator & Quota Manager for LoLaBo
 // Supports rotating across multiple free-tier accounts with instant failover on 429 / Quota limits
 
-declare const process: any;
 
 export interface KeyProfile {
   id: string;
@@ -214,7 +213,7 @@ class KeyManager {
    * Returns complete diagnostics of the multi-account key pool
    */
   public getStatus() {
-    const summary: Record<string, any> = {};
+    const summary: Record<string, {totalAccounts: number; activeAccounts: number; accounts: Array<{label:string; maskedKey:string; isExhausted:boolean; cooldownRemainingSeconds:number; requests:number}>}> = {};
     for (const [provider, pool] of this.keys.entries()) {
       summary[provider] = {
         totalAccounts: pool.length,
@@ -232,7 +231,7 @@ class KeyManager {
   }
 
   public getAccountCount(provider: string = 'gemini'): number {
-    const pool = this.keys.get(provider as any);
+    const pool = this.keys.get(provider);
     return pool ? pool.length : 0;
   }
 }

@@ -19,11 +19,13 @@ import { SearchBar } from "../components/ui/SearchBar";
 import { SEOHead } from "../components/SEOHead";
 import SceneHero from "../components/layout/SceneHero";
 import { generatedVisuals } from "../data/generatedVisuals";
+import { useDialogFocus } from "../hooks/useDialogFocus";
 
 export default function AgentsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFormation, setActiveFormation] = useState("all");
   const [selectedAgent, setSelectedAgent] = useState<AgentItem | null>(null);
+  const dialogRef = useDialogFocus(Boolean(selectedAgent), () => setSelectedAgent(null));
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [displayLimit, setDisplayLimit] = useState(48);
 
@@ -52,7 +54,7 @@ export default function AgentsPage() {
       all: agentsAndSkills.length,
     };
     for (const item of agentsAndSkills) {
-      if (item.type === "skill") {
+      if (item.type === "skill" && item.formation !== "skill") {
         counts["skill"] = (counts["skill"] || 0) + 1;
       }
       counts[item.formation] = (counts[item.formation] || 0) + 1;
@@ -195,7 +197,6 @@ export default function AgentsPage() {
                 return (
                   <motion.div
                     key={`${item.type}:${item.id}:${itemIndex}`}
-                    onClick={() => setSelectedAgent(item)}
                     whileHover={{ y: -4 }}
                     className="agent-card p-6 rounded-2xl flex flex-col justify-between h-full bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 hover:border-[#67ff8f]/40 transition-all cursor-pointer group"
                   >
@@ -212,7 +213,7 @@ export default function AgentsPage() {
                       </div>
 
                       <h3 className="text-lg font-bold text-white group-hover:text-[#67ff8f] transition-colors mb-1">
-                        {item.name}
+                        <button type="button" onClick={() => setSelectedAgent(item)} aria-haspopup="dialog">{item.name}</button>
                       </h3>
                       <p className="text-xs font-mono text-gray-500 mb-3">
                         {item.slug}
@@ -306,12 +307,19 @@ export default function AgentsPage() {
           {selectedAgent && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
               <motion.div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="agent-dialog-title"
+                tabIndex={-1}
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 className="relative w-full max-w-2xl bg-[#0a0a0f] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
               >
                 <button
+                  type="button"
+                  aria-label="Close agent details"
                   onClick={() => setSelectedAgent(null)}
                   className="absolute top-5 right-5 p-2 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
                 >
@@ -339,7 +347,7 @@ export default function AgentsPage() {
                   </span>
                 </div>
 
-                <h3 className="text-2xl font-bold text-white mb-1">
+                <h3 id="agent-dialog-title" className="text-2xl font-bold text-white mb-1">
                   {selectedAgent.name}
                 </h3>
                 <code className="text-xs font-mono text-[#67ff8f] mb-4">

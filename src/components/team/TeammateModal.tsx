@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
@@ -17,6 +17,7 @@ import {
 import type { TeammateProfile } from "../../data/team";
 import { Badge } from "../ui/Badge";
 import { Link } from "react-router-dom";
+import { portraitSource } from "../../lib/portraitSource";
 
 interface TeammateModalProps {
   member: TeammateProfile | null;
@@ -24,21 +25,7 @@ interface TeammateModalProps {
 }
 
 export function TeammateModal({ member, onClose }: TeammateModalProps) {
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-    if (member) {
-      window.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
-    }
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "unset";
-    };
-  }, [member, onClose]);
+  const dialogRef = useDialogFocus(Boolean(member), onClose);
 
   if (!member) return null;
 
@@ -56,6 +43,11 @@ export function TeammateModal({ member, onClose }: TeammateModalProps) {
 
         {/* Modal Window */}
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${member.name} profile`}
+          tabIndex={-1}
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
@@ -86,7 +78,7 @@ export function TeammateModal({ member, onClose }: TeammateModalProps) {
               <div className="relative shrink-0">
                 <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-[#67ff8f]/30 p-1 bg-white/5">
                   <img
-                    src={member.avatar}
+                    src={portraitSource(member.avatar, 512)}
                     alt={member.name}
                     className="w-full h-full object-cover rounded-xl"
                     onError={(e) => {

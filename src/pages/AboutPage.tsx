@@ -30,7 +30,10 @@ export default function AboutPage() {
             <div className="about-identity-card__planet"><LarvaePlanetSystem variant="feature" /></div>
             <div className="about-identity-card__portrait">
               <img
-                src="/assets/founder-avatar.jpg"
+                src="/assets/founder-avatar-512.webp"
+                width={512}
+                height={512}
+                decoding="async"
                 alt={founder.name}
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
@@ -53,7 +56,7 @@ export default function AboutPage() {
             <div className="about-identity-card__founder">
               <span>FOUNDER PROFILE / OPEN ENGINEERING</span>
               <h1 id="about-founder-title">{founder.name}</h1>
-              <h3>{founder.role} <b>·</b> {founder.location}</h3>
+              <p className="about-founder-role">{founder.role} <b>·</b> {founder.location}</p>
               <p>{founder.bio}</p>
 
               <div className="about-identity-card__links">

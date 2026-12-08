@@ -255,8 +255,6 @@ export function formatComprehensiveReport(): string {
   return r;
 }
 
-declare const require: any;
-declare const module: any;
 
 if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module) {
   console.log(formatComprehensiveReport());

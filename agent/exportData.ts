@@ -1,9 +1,10 @@
+import { runtimeProcess, AgentPost } from './contracts';
 // agent/exportData.ts
 // Static Data Export Module for LoLaBo
 // Fetches published posts from Firestore, merges with existing catalog, and writes to public/blog/posts.json
 // This improves SEO, guarantees zero data-loss, and speeds up initial blog loads.
 
-import { cert, getApps, initializeApp } from 'firebase-admin/app';
+import { cert, getApps, initializeApp, type ServiceAccount } from 'firebase-admin/app';
 import { Firestore, getFirestore } from 'firebase-admin/firestore';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -13,42 +14,42 @@ import { isPublicPost } from './catalogPolicy';
 try {
   const rootEnv = path.resolve(__dirname, '../.env');
   const localEnv = path.resolve(__dirname, '.env');
-  if (typeof (process as any).loadEnvFile === 'function') {
+  if (typeof runtimeProcess.loadEnvFile === 'function') {
     if (fs.existsSync(localEnv)) {
-      (process as any).loadEnvFile(localEnv);
+      runtimeProcess.loadEnvFile(localEnv);
     } else if (fs.existsSync(rootEnv)) {
-      (process as any).loadEnvFile(rootEnv);
+      runtimeProcess.loadEnvFile(rootEnv);
     }
   }
-} catch (e) {}
+} catch { /* Optional source unavailable; retain the existing fallback. */ }
 
 // ─── Robust Firebase Initialization ───
-function loadServiceAccount(): any {
+function loadServiceAccount(): (ServiceAccount & { project_id?: string }) | null {
   // 1. Base64 encoded JSON
   if (process.env.FIREBASE_SERVICE_ACCOUNT_BASE64) {
     try {
       const decoded = Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_BASE64.trim(), 'base64').toString('utf8');
       const parsed = JSON.parse(decoded);
       if (parsed && parsed.project_id) return parsed;
-    } catch (e) {}
+    } catch { /* Optional source unavailable; retain the existing fallback. */ }
   }
 
   // 2. Direct string or file path in FIREBASE_SERVICE_ACCOUNT
   if (process.env.FIREBASE_SERVICE_ACCOUNT) {
     let raw = process.env.FIREBASE_SERVICE_ACCOUNT.trim();
     if (raw.startsWith('"') && raw.endsWith('"')) {
-      try { raw = JSON.parse(raw); } catch (e) {}
+      try { raw = JSON.parse(raw); } catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
     if (typeof raw === 'string' && raw.startsWith('{')) {
       try {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.project_id) return parsed;
-      } catch (e) {}
+      } catch { /* Optional source unavailable; retain the existing fallback. */ }
     } else if (typeof raw === 'string' && fs.existsSync(raw)) {
       try {
         const parsed = JSON.parse(fs.readFileSync(raw, 'utf8'));
         if (parsed && parsed.project_id) return parsed;
-      } catch (e) {}
+      } catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
   }
 
@@ -71,7 +72,7 @@ function loadServiceAccount(): any {
           console.log(`🔐 [Export] Loaded Firebase Service Account from: ${cp}`);
           return parsed;
         }
-      } catch (e) {}
+      } catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
   }
   return null;
@@ -109,7 +110,7 @@ async function exportBlogData() {
   const outputPath = process.env.POSTS_JSON_PATH || path.join(__dirname, '../public/blog/posts.json');
 
   // 1. Load existing local posts baseline
-  const postMap = new Map<string, any>();
+  const postMap = new Map<string, AgentPost>();
   if (fs.existsSync(outputPath)) {
     try {
       const existing = JSON.parse(fs.readFileSync(outputPath, 'utf8'));
@@ -158,7 +159,7 @@ async function exportBlogData() {
           publishedAtStr = new Date(data.publishedAt).toISOString();
         }
 
-        const postObj: any = {
+        const postObj: AgentPost = {
           id: doc.id,
           ...data,
           status: data.status || 'published',
@@ -186,12 +187,12 @@ async function exportBlogData() {
   }
 
   // 3. Public index = manual notes + generated posts that passed the quality gate. Everything else stays in the archive.
-  const isPublicManualPost = (p: any) => isPublicPost(p);
+  const isPublicManualPost = (p: AgentPost) => isPublicPost(p);
   const allMerged = Array.from(postMap.values());
   const archiveDir = path.join(__dirname, '../public/blog/archive');
   const archivePath = path.join(archiveDir, 'ai-posts.json');
   if (!fs.existsSync(archiveDir)) fs.mkdirSync(archiveDir, { recursive: true });
-  let archived: any[] = [];
+  let archived: AgentPost[] = [];
   if (fs.existsSync(archivePath)) {
     try {
       const prior = JSON.parse(fs.readFileSync(archivePath, 'utf8'));
@@ -200,15 +201,15 @@ async function exportBlogData() {
       archived = [];
     }
   }
-  const archiveMap = new Map<string, any>();
-  for (const p of archived.concat(allMerged.filter((p: any) => !isPublicManualPost(p)))) {
+  const archiveMap = new Map<string, AgentPost>();
+  for (const p of archived.concat(allMerged.filter((p: AgentPost) => !isPublicManualPost(p)))) {
     const key = p.slug || p.id;
     if (key) archiveMap.set(key, p);
   }
   fs.writeFileSync(archivePath, JSON.stringify(Array.from(archiveMap.values()), null, 2), 'utf8');
-  let mergedPosts = allMerged
+  const mergedPosts = allMerged
     .filter(isPublicManualPost)
-    .sort((a: any, b: any) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+    .sort((a: AgentPost, b: AgentPost) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
 
   // Manual notes keep their repository covers. Do not replace them with generated images.
   const updatedCount = 0;
@@ -270,7 +271,7 @@ function escapeXml(unsafe: string): string {
   });
 }
 
-function updateSitemapsAndRss(posts: any[]) {
+function updateSitemapsAndRss(posts: AgentPost[]) {
   const domain = 'https://lorapok.tech';
   const blogBaseUrl = `${domain}/blog`;
   const today = new Date().toISOString().split('T')[0];

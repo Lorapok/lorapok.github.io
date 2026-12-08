@@ -1,10 +1,11 @@
+import { runtimeProcess, AgentPost, AgentConfig } from './contracts';
 // agent/index.ts
 // LoLaBo Orchestrator Script
 // Designed to run in GitHub Actions environment or local standalone microservice mode
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { cert, getApps, initializeApp } from 'firebase-admin/app';
+import { cert, getApps, initializeApp, type ServiceAccount } from 'firebase-admin/app';
 import { Firestore, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { collectNews } from './collector';
 import { writeBlogPost } from './writer';
@@ -16,42 +17,42 @@ import { loadAllForDedup, loadPublicPosts, persistDraft } from './catalogPolicy'
 try {
   const rootEnv = path.resolve(__dirname, '../.env');
   const localEnv = path.resolve(__dirname, '.env');
-  if (typeof (process as any).loadEnvFile === 'function') {
+  if (typeof runtimeProcess.loadEnvFile === 'function') {
     if (fs.existsSync(localEnv)) {
-      (process as any).loadEnvFile(localEnv);
+      runtimeProcess.loadEnvFile(localEnv);
     } else if (fs.existsSync(rootEnv)) {
-      (process as any).loadEnvFile(rootEnv);
+      runtimeProcess.loadEnvFile(rootEnv);
     }
   }
-} catch (e) {}
+} catch { /* Optional source unavailable; retain the existing fallback. */ }
 
 // ─── Firebase Initialization ───
-function loadServiceAccount(): any {
+function loadServiceAccount(): (ServiceAccount & { project_id?: string }) | null {
   // 1. Base64 encoded JSON
   if (process.env.FIREBASE_SERVICE_ACCOUNT_BASE64) {
     try {
       const decoded = Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_BASE64.trim(), 'base64').toString('utf8');
       const parsed = JSON.parse(decoded);
       if (parsed && parsed.project_id) return parsed;
-    } catch (e) {}
+    } catch { /* Optional source unavailable; retain the existing fallback. */ }
   }
 
   // 2. Direct string or file path in FIREBASE_SERVICE_ACCOUNT
   if (process.env.FIREBASE_SERVICE_ACCOUNT) {
     let raw = process.env.FIREBASE_SERVICE_ACCOUNT.trim();
     if (raw.startsWith('"') && raw.endsWith('"')) {
-      try { raw = JSON.parse(raw); } catch (e) {}
+      try { raw = JSON.parse(raw); } catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
     if (typeof raw === 'string' && raw.startsWith('{')) {
       try {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.project_id) return parsed;
-      } catch (e) {}
+      } catch { /* Optional source unavailable; retain the existing fallback. */ }
     } else if (typeof raw === 'string' && fs.existsSync(raw)) {
       try {
         const parsed = JSON.parse(fs.readFileSync(raw, 'utf8'));
         if (parsed && parsed.project_id) return parsed;
-      } catch (e) {}
+      } catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
   }
 
@@ -74,7 +75,7 @@ function loadServiceAccount(): any {
           console.log(`🔐 Loaded Firebase Service Account from: ${cp}`);
           return parsed;
         }
-      } catch (e) {}
+      } catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
   }
   return null;
@@ -108,7 +109,7 @@ if (serviceAccount && serviceAccount.project_id) {
   }
 }
 
-function updateFeedsLocally(posts: any[], baseDir: string) {
+function updateFeedsLocally(posts: AgentPost[], baseDir: string) {
   try {
     const domain = 'https://lorapok.tech';
     const blogBaseUrl = `${domain}/blog`;
@@ -172,7 +173,7 @@ function updateFeedsLocally(posts: any[], baseDir: string) {
 async function runAgent() {
   console.log("🚀 Starting LoLaBo Agent...");
 
-  let config: any = {
+  let config: AgentConfig = {
     isEnabled: true,
     intervalHours: 1,
     lastRunAt: null,
@@ -213,9 +214,9 @@ async function runAgent() {
 
   // 2. Check interval or an explicit queued/manual trigger.
   let lastRun = new Date(0);
-  if (config.lastRunAt && typeof config.lastRunAt.toDate === 'function') {
+  if (config.lastRunAt && typeof config.lastRunAt === 'object') {
     lastRun = config.lastRunAt.toDate();
-  } else if (config.lastRunAt) {
+  } else if (typeof config.lastRunAt === "string") {
     lastRun = new Date(config.lastRunAt);
   }
   const now = new Date();
@@ -333,7 +334,7 @@ async function runAgent() {
     console.log(`📝 [Local Catalog] Archiving draft: ${blogPost.title}`);
     persistDraft(newPost, { autoPublishPassed: config.autoPublishPassed !== false });
     // Mirror the quality-gate verdict into Firestore so the live blog and exports agree with the repo.
-    const verdict = loadAllForDedup().find((p: any) => (p.slug || p.id) === docId);
+    const verdict = loadAllForDedup().find((p: AgentPost) => (p.slug || p.id) === docId);
     if (db && verdict) {
       await db.collection('blog_posts').doc(docId).set(
         { status: verdict.status, gate: verdict.gate, gateReasons: verdict.gateReasons || [] },

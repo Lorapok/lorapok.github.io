@@ -1,3 +1,4 @@
+import { ProviderResponse } from './contracts';
 // agent/modelValidator.ts
 // Intelligent Model Health, Real-Time Validation & Automated Deprecation Pruning Engine
 // Continuously audits candidate models against Google Gemini API metadata and runtime telemetry.
@@ -28,7 +29,7 @@ export class ModelValidator {
       if (!fs.existsSync(debugDir)) {
         fs.mkdirSync(debugDir, { recursive: true });
       }
-    } catch {}
+    } catch { /* Optional source unavailable; retain the existing fallback. */ }
     this.cacheFilePath = path.join(debugDir, 'deprecated-models.json');
     this.loadState();
   }
@@ -55,7 +56,7 @@ export class ModelValidator {
           data.active.forEach((m: string) => this.verifiedActiveModels.add(m));
         }
       }
-    } catch {}
+    } catch { /* Optional source unavailable; retain the existing fallback. */ }
   }
 
   /**
@@ -69,13 +70,13 @@ export class ModelValidator {
         active: Array.from(this.verifiedActiveModels)
       };
       fs.writeFileSync(this.cacheFilePath, JSON.stringify(data, null, 2), 'utf8');
-    } catch {}
+    } catch { /* Optional source unavailable; retain the existing fallback. */ }
   }
 
   /**
    * Checks if an API response indicates that the model is deprecated, not found, or unsupported
    */
-  public isDeprecatedOrNotFound(status: number, data: any): { isDeprecated: boolean; reason: string } {
+  public isDeprecatedOrNotFound(status: number, data: ProviderResponse): { isDeprecated: boolean; reason: string } {
     const errMsg = (data?.error?.message || '').toLowerCase();
     const errStatus = (data?.error?.status || '').toLowerCase();
     const code = data?.error?.code || status;
@@ -149,7 +150,7 @@ export class ModelValidator {
       const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
       if (!res.ok) return;
 
-      const data: any = await res.json();
+      const data: { models?: Array<{name?:string; supportedGenerationMethods?:string[]}> } = await res.json();
       if (Array.isArray(data?.models)) {
         const remoteSupported = new Set<string>();
         for (const m of data.models) {

@@ -1,7 +1,4 @@
 "use strict";
-// agent/broadcastLivePost.ts
-// Live Deployment Verifier and Synchronized Social Broadcaster for LoLaBo
-// Guarantees that Discord notifications are ONLY sent AFTER the website is built and live (HTTP 200)
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     var desc = Object.getOwnPropertyDescriptor(m, k);
@@ -37,6 +34,10 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.broadcastLivePost = main;
+const contracts_1 = require("./contracts");
+// agent/broadcastLivePost.ts
+// Live Deployment Verifier and Synchronized Social Broadcaster for LoLaBo
+// Guarantees that Discord notifications are ONLY sent AFTER the website is built and live (HTTP 200)
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const distributor_1 = require("./distributor");
@@ -44,16 +45,16 @@ const distributor_1 = require("./distributor");
 try {
     const rootEnv = path.resolve(__dirname, '../.env');
     const localEnv = path.resolve(__dirname, '.env');
-    if (typeof process.loadEnvFile === 'function') {
+    if (typeof contracts_1.runtimeProcess.loadEnvFile === 'function') {
         if (fs.existsSync(localEnv)) {
-            process.loadEnvFile(localEnv);
+            contracts_1.runtimeProcess.loadEnvFile(localEnv);
         }
         else if (fs.existsSync(rootEnv)) {
-            process.loadEnvFile(rootEnv);
+            contracts_1.runtimeProcess.loadEnvFile(rootEnv);
         }
     }
 }
-catch (e) { }
+catch { /* Optional source unavailable; retain the existing fallback. */ }
 const PENDING_FILE = path.resolve(__dirname, '.pending-broadcast.json');
 async function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
@@ -74,7 +75,7 @@ async function verifyUrlLive(url) {
                 return true;
             }
         }
-        catch { }
+        catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
     return false;
 }
@@ -139,7 +140,7 @@ async function main() {
                 console.log("🧹 Cleaned up .pending-broadcast.json");
             }
         }
-        catch { }
+        catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
 }
 if (require.main === module) {

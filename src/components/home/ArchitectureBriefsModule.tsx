@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { 
@@ -27,25 +27,12 @@ export const ArchitectureBriefsModule: React.FC = () => {
   const [email, setEmail] = useState('');
   const [selectedTopics, setSelectedTopics] = useState<string[]>(['distributed', 'agents']);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubscribed, setIsSubscribed] = useState(false);
+  const [savedSubscription] = useState(() => {
+    try { const value = JSON.parse(localStorage.getItem('lorapok_briefs_subscriber') || 'null'); return value?.email && !value.offline ? String(value.email) : ''; } catch { return ''; }
+  });
+  const [isSubscribed, setIsSubscribed] = useState(Boolean(savedSubscription));
   const [errorMessage, setErrorMessage] = useState('');
-  const [subscribedEmail, setSubscribedEmail] = useState('');
-
-  // Check localStorage for existing subscription
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('lorapok_briefs_subscriber');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed?.email) {
-          setIsSubscribed(true);
-          setSubscribedEmail(parsed.email);
-        }
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
+  const [subscribedEmail, setSubscribedEmail] = useState(savedSubscription);
 
   const toggleTopic = (id: string) => {
     setSelectedTopics(prev => 
@@ -70,7 +57,8 @@ export const ArchitectureBriefsModule: React.FC = () => {
 
     try {
       // 1. Sync to Cloud Firestore if configured
-      if (isFirebaseConfigured) {
+      if (!isFirebaseConfigured) throw new Error('Subscriptions are temporarily unavailable.');
+      {
         await setDoc(doc(db, 'newsletter_subscribers', cleanEmail), {
           email: cleanEmail,
           topics: selectedTopics,
@@ -87,24 +75,13 @@ export const ArchitectureBriefsModule: React.FC = () => {
         topics: selectedTopics,
         subscribedAt: new Date().toISOString()
       };
-      localStorage.setItem('lorapok_briefs_subscriber', JSON.stringify(payload));
+      try { localStorage.setItem('lorapok_briefs_subscriber', JSON.stringify(payload)); } catch { /* The remote subscription succeeded. */ }
 
       setIsSubscribed(true);
       setSubscribedEmail(cleanEmail);
       setEmail('');
-    } catch (err: any) {
-      console.warn('Subscription remote sync fallback:', err);
-      // Still persist locally so the user experience is never blocked
-      const payload = {
-        email: cleanEmail,
-        topics: selectedTopics,
-        subscribedAt: new Date().toISOString(),
-        offline: true
-      };
-      localStorage.setItem('lorapok_briefs_subscriber', JSON.stringify(payload));
-      setIsSubscribed(true);
-      setSubscribedEmail(cleanEmail);
-      setEmail('');
+    } catch {
+      setErrorMessage('We could not save your subscription. Please try again later.');
     } finally {
       setIsSubmitting(false);
     }

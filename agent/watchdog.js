@@ -1,9 +1,4 @@
 "use strict";
-// agent/watchdog.ts
-// LoLaBo Watchdog & High-Availability Supervisor Agent
-// 1. Monitors backend microservice health on port 8080 with automatic restart
-// 2. Detects missed publication windows (e.g. from previous day downtime) and triggers catch-up dispatches
-// 3. Persists orchestration state to .loragent-debug/orchestration-graph.json
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     var desc = Object.getOwnPropertyDescriptor(m, k);
@@ -39,6 +34,12 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.runWatchdog = runWatchdog;
+const contracts_1 = require("./contracts");
+// agent/watchdog.ts
+// LoLaBo Watchdog & High-Availability Supervisor Agent
+// 1. Monitors backend microservice health on port 8080 with automatic restart
+// 2. Detects missed publication windows (e.g. from previous day downtime) and triggers catch-up dispatches
+// 3. Persists orchestration state to .loragent-debug/orchestration-graph.json
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const http = __importStar(require("http"));
@@ -119,7 +120,7 @@ function triggerDispatch() {
             });
         });
         req.on('error', (err) => {
-            console.error("❌ [Watchdog] Dispatch trigger error:", err.message);
+            console.error("❌ [Watchdog] Dispatch trigger error:", (0, contracts_1.errorMessage)(err));
             resolve(false);
         });
         req.write(postData);
@@ -131,7 +132,7 @@ function startBackendServer() {
         try {
             serverProcess.kill('SIGTERM');
         }
-        catch { }
+        catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
     console.log("🚀 [Watchdog Agent] Spawning backend microservice (server.js --daemon)...");
     const serverPath = path.resolve(__dirname, 'server.js');
@@ -182,7 +183,7 @@ async function auditCadenceAndCatchUp() {
         }
     }
     catch (err) {
-        console.warn("⚠️ [Watchdog Agent] Cadence audit notice:", err.message);
+        console.warn("⚠️ [Watchdog Agent] Cadence audit notice:", (0, contracts_1.errorMessage)(err));
     }
     finally {
         isCatchingUp = false;

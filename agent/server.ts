@@ -1,14 +1,14 @@
+import { runtimeProcess, errorMessage, AgentPost, AgentConfig, ServiceRequest, ServiceInputError, parseServiceRequest } from './contracts';
 // agent/server.ts
 // LoLaBo Autonomous Content & Intelligence Microservice
 // High-performance, self-contained HTTP microservice with RESTful API & daemon scheduler
 
 import * as http from 'http';
-import * as url from 'url';
 import * as fs from 'fs';
 import * as path from 'path';
-import { cert, getApps, initializeApp } from 'firebase-admin/app';
+import { cert, getApps, initializeApp, type ServiceAccount } from 'firebase-admin/app';
 import { Firestore, getFirestore, Timestamp } from 'firebase-admin/firestore';
-import { collectNews } from './collector';
+import { collectNews, type NewsItem } from './collector';
 import { writeBlogPost } from './writer';
 import { generateCoverImage } from './imageGen';
 import { distributeSocially } from './distributor';
@@ -20,14 +20,14 @@ import { hasValidServiceToken } from './security';
 try {
   const rootEnv = path.resolve(__dirname, '../.env');
   const localEnv = path.resolve(__dirname, '.env');
-  if (typeof (process as any).loadEnvFile === 'function') {
+  if (typeof runtimeProcess.loadEnvFile === 'function') {
     if (fs.existsSync(localEnv)) {
-      (process as any).loadEnvFile(localEnv);
+      runtimeProcess.loadEnvFile(localEnv);
     } else if (fs.existsSync(rootEnv)) {
-      (process as any).loadEnvFile(rootEnv);
+      runtimeProcess.loadEnvFile(rootEnv);
     }
   }
-} catch (e) {}
+} catch { /* Optional source unavailable; retain the existing fallback. */ }
 
 // ─── Environment & Config ───
 const PORT = parseInt(process.env.PORT || '8080', 10);
@@ -37,32 +37,32 @@ const CORS_ORIGIN = process.env.CORS_ORIGIN || 'https://lorapok.tech';
 const POSTS_JSON_PATH = process.env.POSTS_JSON_PATH || path.resolve(__dirname, '../public/blog/posts.json');
 
 // ─── Firebase Initialization ───
-function loadServiceAccount(): any {
+function loadServiceAccount(): (ServiceAccount & { project_id?: string }) | null {
   // 1. Base64 encoded JSON
   if (process.env.FIREBASE_SERVICE_ACCOUNT_BASE64) {
     try {
       const decoded = Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_BASE64.trim(), 'base64').toString('utf8');
       const parsed = JSON.parse(decoded);
       if (parsed && parsed.project_id) return parsed;
-    } catch (e) {}
+    } catch { /* Optional source unavailable; retain the existing fallback. */ }
   }
 
   // 2. Direct string or file path in FIREBASE_SERVICE_ACCOUNT
   if (process.env.FIREBASE_SERVICE_ACCOUNT) {
     let raw = process.env.FIREBASE_SERVICE_ACCOUNT.trim();
     if (raw.startsWith('"') && raw.endsWith('"')) {
-      try { raw = JSON.parse(raw); } catch (e) {}
+      try { raw = JSON.parse(raw); } catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
     if (typeof raw === 'string' && raw.startsWith('{')) {
       try {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.project_id) return parsed;
-      } catch (e) {}
+      } catch { /* Optional source unavailable; retain the existing fallback. */ }
     } else if (typeof raw === 'string' && fs.existsSync(raw)) {
       try {
         const parsed = JSON.parse(fs.readFileSync(raw, 'utf8'));
         if (parsed && parsed.project_id) return parsed;
-      } catch (e) {}
+      } catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
   }
 
@@ -85,7 +85,7 @@ function loadServiceAccount(): any {
           console.log(`🔐 Loaded Firebase Service Account from: ${cp}`);
           return parsed;
         }
-      } catch (e) {}
+      } catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
   }
   return null;
@@ -143,8 +143,8 @@ async function syncDatabaseOnStartup() {
     } else {
       console.log("🔥 Cloud Firestore collection 'blog_posts' is active and synchronized.");
     }
-  } catch (err: any) {
-    console.warn("⚠️ Cloud Firestore startup sync notice:", err.message);
+  } catch (err: unknown) {
+    console.warn("⚠️ Cloud Firestore startup sync notice:", errorMessage(err));
   }
 }
 
@@ -178,7 +178,7 @@ const telemetry: MicroserviceTelemetry = {
 };
 
 // ─── Helper Functions ───
-function sendJson(res: http.ServerResponse, statusCode: number, data: any) {
+function sendJson(res: http.ServerResponse, statusCode: number, data: unknown) {
   const body = JSON.stringify(data, null, 2);
   res.writeHead(statusCode, {
     'Content-Type': 'application/json',
@@ -196,7 +196,7 @@ function sendJson(res: http.ServerResponse, statusCode: number, data: any) {
   res.end(body);
 }
 
-function parseJsonBody(req: http.IncomingMessage): Promise<any> {
+function parseJsonBody(req: http.IncomingMessage): Promise<ServiceRequest> {
   return new Promise((resolve, reject) => {
     let raw = '';
     let tooLarge = false;
@@ -209,12 +209,12 @@ function parseJsonBody(req: http.IncomingMessage): Promise<any> {
       }
     });
     req.on('end', () => {
-      if (tooLarge) return reject(new Error('Payload too large'));
+      if (tooLarge) return reject(new ServiceInputError('Payload too large', 413));
       if (!raw) return resolve({});
       try {
-        resolve(JSON.parse(raw));
-      } catch (err) {
-        reject(err);
+        resolve(parseServiceRequest(JSON.parse(raw)));
+      } catch {
+        reject(new ServiceInputError("Invalid JSON request body"));
       }
     });
     req.on('error', reject);
@@ -228,11 +228,11 @@ function checkAuth(req: http.IncomingMessage): boolean {
   return hasValidServiceToken(SERVICE_TOKEN, bearerToken, apiKey);
 }
 
-function getCachedPosts(): any[] {
+function getCachedPosts(): AgentPost[] {
   return loadAllForDedup();
 }
 
-async function getActivePosts(): Promise<any[]> {
+async function getActivePosts(): Promise<AgentPost[]> {
   if (db) {
     try {
       const snap = await db.collection('blog_posts').orderBy('publishedAt', 'desc').limit(100).get();
@@ -257,7 +257,7 @@ async function getActivePosts(): Promise<any[]> {
 
 // ─── Export Data Helper ───
 async function exportStaticData(options: { autoPublishPassed?: boolean } = {}): Promise<number> {
-  let posts: any[] = [];
+  let posts: AgentPost[] = [];
 
   if (db) {
     try {
@@ -274,8 +274,8 @@ async function exportStaticData(options: { autoPublishPassed?: boolean } = {}): 
           return { id: d.id, ...data, publishedAt: publishedAtStr };
         });
 
-        posts = posts.sort((a: any, b: any) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
-        for (const post of posts.filter((p: any) => !isPublicManualPost(p))) {
+        posts = posts.sort((a: AgentPost, b: AgentPost) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+        for (const post of posts.filter((p: AgentPost) => !isPublicManualPost(p))) {
           persistDraft(
             { ...post, source: post.source || 'ai-agent', status: 'draft' },
             { autoPublishPassed: options.autoPublishPassed },
@@ -302,7 +302,7 @@ async function exportStaticData(options: { autoPublishPassed?: boolean } = {}): 
   const nowIso = new Date().toISOString().split('T')[0];
   let sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
   sitemapXml += `  <url>\n    <loc>https://lorapok.tech/blog</loc>\n    <lastmod>${nowIso}</lastmod>\n    <changefreq>hourly</changefreq>\n    <priority>0.9</priority>\n  </url>\n`;
-  for (const p of (posts as any[])) {
+  for (const p of (posts as AgentPost[])) {
     if (!p.slug) continue;
     const pDate = p.publishedAt ? String(p.publishedAt).split('T')[0] : nowIso;
     sitemapXml += `  <url>\n    <loc>https://lorapok.tech/blog/${p.slug}</loc>\n    <lastmod>${pDate}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
@@ -312,7 +312,7 @@ async function exportStaticData(options: { autoPublishPassed?: boolean } = {}): 
 
   let rssXml = `<?xml version="1.0" encoding="UTF-8" ?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n`;
   rssXml += `  <title>LoLaBo — Lorapok Labs Research</title>\n  <link>https://lorapok.tech/blog</link>\n  <description>Peer-reviewed systems research from the autonomous LoLaBo research engine.</description>\n  <language>en-us</language>\n  <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n`;
-  for (const p of (posts as any[]).slice(0, 20)) {
+  for (const p of (posts as AgentPost[]).slice(0, 20)) {
     if (!p.slug) continue;
     rssXml += `  <item>\n    <title><![CDATA[${p.title}]]></title>\n    <link>https://lorapok.tech/blog/${p.slug}</link>\n    <guid>https://lorapok.tech/blog/${p.slug}</guid>\n    <pubDate>${new Date(p.publishedAt || Date.now()).toUTCString()}</pubDate>\n    <description><![CDATA[${p.excerpt}]]></description>\n  </item>\n`;
   }
@@ -323,7 +323,7 @@ async function exportStaticData(options: { autoPublishPassed?: boolean } = {}): 
 }
 
 // ─── Autonomous Dispatch Pipeline ───
-export async function executeDispatch(options: { force?: boolean; customTopic?: string } = {}): Promise<any> {
+export async function executeDispatch(options: { force?: boolean; customTopic?: string } = {}): Promise<Record<string, unknown>> {
   if (telemetry.isDispatching) {
     throw new Error("Dispatch pipeline is currently active. Try again shortly.");
   }
@@ -333,7 +333,7 @@ export async function executeDispatch(options: { force?: boolean; customTopic?: 
   console.log("⚡ [LoLaBo Microservice] Executing autonomous dispatch cycle...");
 
   try {
-    let config: any = {
+    let config: AgentConfig = {
       isEnabled: true,
       writingProvider: 'gemini',
       targetAudience: 'Developers & Systems Architects',
@@ -354,7 +354,7 @@ export async function executeDispatch(options: { force?: boolean; customTopic?: 
         if (configDoc.exists) {
           config = { ...config, ...configDoc.data() };
         }
-      } catch (e) {
+      } catch {
         console.warn("⚠️ Could not fetch remote Firestore config; using environment fallback.");
       }
     }
@@ -363,12 +363,13 @@ export async function executeDispatch(options: { force?: boolean; customTopic?: 
     const currentPosts = await getActivePosts();
 
     // 1. Ingest News or use custom topic
-    let news: any[] = [];
+    let news: NewsItem[] = [];
     if (options.customTopic) {
       news = [{
         title: options.customTopic,
         content: `In-depth architectural investigation into ${options.customTopic}`,
-        url: 'https://lorapok.tech/blog',
+        link: 'https://lorapok.tech/blog',
+        pubDate: new Date().toISOString(),
         source: 'Microservice Trigger'
       }];
     } else {
@@ -469,7 +470,7 @@ export async function executeDispatch(options: { force?: boolean; customTopic?: 
 
     console.log(`💾 [Local Microservice] Archiving draft: ${blogPost.title}`);
     persistDraft(newPostEntry, { autoPublishPassed: config.autoPublishPassed !== false });
-    const verdict = loadAllForDedup().find((post: any) => (post.slug || post.id) === postId);
+    const verdict = loadAllForDedup().find((post: AgentPost) => (post.slug || post.id) === postId);
     if (db && verdict) {
       await db.collection('blog_posts').doc(postId).set({
         status: verdict.status,
@@ -503,9 +504,9 @@ export async function executeDispatch(options: { force?: boolean; customTopic?: 
       publishedAt: telemetry.lastDispatchAt
     };
 
-  } catch (err: any) {
+  } catch (err: unknown) {
     telemetry.lastDispatchStatus = "failed";
-    telemetry.lastError = err.message || String(err);
+    telemetry.lastError = errorMessage(err) || String(err);
     console.error("💥 [LoLaBo Microservice] Dispatch failed:", err);
     throw err;
   } finally {
@@ -543,8 +544,8 @@ function startAutonomousDaemon(intervalHours = 1) {
         console.log(`🚀 [LoLaBo Daemon Startup] Catalog empty. Executing initial post dispatch...`);
         await executeDispatch();
       }
-    } catch (startupErr: any) {
-      console.warn("⚠️ [LoLaBo Daemon Startup Catch-up] Notice:", startupErr.message);
+    } catch (startupErr: unknown) {
+      console.warn("⚠️ [LoLaBo Daemon Startup Catch-up] Notice:", errorMessage(startupErr));
     }
   }, 3000);
 
@@ -629,7 +630,7 @@ const server = http.createServer(async (req, res) => {
             return { id: d.id, ...data, publishedAt: pDate };
           });
         }
-      } catch (err) {
+      } catch {
         // Fall back to local posts cache smoothly
       }
     }
@@ -673,8 +674,8 @@ const server = http.createServer(async (req, res) => {
       const forceFlag = body.force === true || body.force === 'true';
       const result = await executeDispatch({ force: forceFlag, customTopic: body.topic });
       return sendJson(res, 200, result);
-    } catch (err: any) {
-      return sendJson(res, 500, { error: err.message || 'Dispatch failed' });
+    } catch (err: unknown) {
+      return sendJson(res, err instanceof ServiceInputError ? err.status : 500, { error: errorMessage(err) || 'Dispatch failed' });
     }
   }
 
@@ -692,8 +693,8 @@ const server = http.createServer(async (req, res) => {
       const forceFlag = body.force === true || body.force === 'true';
       const result = await executeDispatch({ force: forceFlag, customTopic: body.topic });
       return sendJson(res, 200, result);
-    } catch (err: any) {
-      return sendJson(res, 500, { error: err.message || 'Generation failed' });
+    } catch (err: unknown) {
+      return sendJson(res, err instanceof ServiceInputError ? err.status : 500, { error: errorMessage(err) || 'Generation failed' });
     }
   }
 
@@ -740,8 +741,8 @@ const server = http.createServer(async (req, res) => {
         },
         distributionResults: results
       });
-    } catch (err: any) {
-      return sendJson(res, 500, { error: err.message || 'Failed to dispatch Discord test notification' });
+    } catch (err: unknown) {
+      return sendJson(res, err instanceof ServiceInputError ? err.status : 500, { error: errorMessage(err) || 'Failed to dispatch Discord test notification' });
     }
   }
 
@@ -759,15 +760,15 @@ const server = http.createServer(async (req, res) => {
       const validation = validateDuplicatePost({
         title: body.title,
         slug: body.slug
-      }, posts, body.threshold ? parseFloat(body.threshold) : 0.55);
+      }, posts, body.threshold ? Number(body.threshold) : 0.55);
 
       return sendJson(res, 200, {
         candidateTitle: body.title,
         validation,
         catalogSize: posts.length
       });
-    } catch (err: any) {
-      return sendJson(res, 500, { error: err.message || 'Validation failed' });
+    } catch (err: unknown) {
+      return sendJson(res, err instanceof ServiceInputError ? err.status : 500, { error: errorMessage(err) || 'Validation failed' });
     }
   }
 
@@ -779,8 +780,8 @@ const server = http.createServer(async (req, res) => {
     try {
       const count = await exportStaticData();
       return sendJson(res, 200, { success: true, exportedPosts: count });
-    } catch (err: any) {
-      return sendJson(res, 500, { error: err.message || 'Export failed' });
+    } catch (err: unknown) {
+      return sendJson(res, err instanceof ServiceInputError ? err.status : 500, { error: errorMessage(err) || 'Export failed' });
     }
   }
 

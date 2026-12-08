@@ -1,3 +1,4 @@
+import { detectFileKind } from "../../lib/filePreview";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
@@ -7,7 +8,7 @@ import {
 import { db, storage } from "../../lib/firebase";
 import { useDevAuth } from "../DevAuth";
 import {
-  detectFileKind, FileKindIcon, UniversalFileViewer, type UniversalFileKind,
+  FileKindIcon, UniversalFileViewer, type UniversalFileKind,
 } from "../components/UniversalFileViewer";
 
 type DocCategory = "SOP" | "Architecture" | "Runbook" | "Legal" | "Meeting Notes" | "Media & Files";
@@ -118,6 +119,10 @@ export default function DocumentsPanel() {
             pinned: Boolean(data.pinned),
             authorEmail: String(data.authorEmail || "office@lorapok.tech"),
             updatedAt: String(data.updatedAt || new Date().toISOString().slice(0, 10)),
+            fileKind: data.fileKind as UniversalFileKind | undefined,
+            fileUrl: typeof data.fileUrl === "string" ? data.fileUrl : undefined,
+            mimeType: typeof data.mimeType === "string" ? data.mimeType : undefined,
+            fileSize: typeof data.fileSize === "number" ? data.fileSize : undefined,
           };
         });
         setDocs(remote);
@@ -212,8 +217,8 @@ export default function DocumentsPanel() {
         await uploadBytes(storageRef, file, { contentType: file.type || "application/octet-stream" });
         fileUrl = await getDownloadURL(storageRef);
       } catch {
-        // Fallback to local Object URL / Data URL when Storage rules or offline mode restrict bucket writes
-        fileUrl = URL.createObjectURL(file);
+        setSyncMsg(`Upload failed for ${file.name}. No shared document was created. Please retry when storage is available.`);
+        continue;
       }
 
       const nextDoc: OfficeDocument = {

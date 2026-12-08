@@ -1,7 +1,4 @@
 "use strict";
-// agent/writer.ts
-// AI Writer Module for LoLaBo
-// Transforms raw news items into professional, SEO-optimized blog posts
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.extractCitationsFromMarkdown = extractCitationsFromMarkdown;
 exports.writeBlogPost = writeBlogPost;
@@ -9,6 +6,7 @@ exports.validateContentCompleteness = validateContentCompleteness;
 exports.spliceConclusionCleanly = spliceConclusionCleanly;
 exports.ensureDraftIntegrity = ensureDraftIntegrity;
 exports.getModelEditorialProfile = getModelEditorialProfile;
+const contracts_1 = require("./contracts");
 const keyManager_1 = require("./keyManager");
 const reviewer_1 = require("./reviewer");
 const imageAgent_1 = require("./imageAgent");
@@ -36,10 +34,10 @@ function extractCitationsFromMarkdown(content) {
             continue;
         if (!trimmed.startsWith('-') && !trimmed.startsWith('*') && !/^\d+\./.test(trimmed) && !/^\[\^?\d+\]/.test(trimmed))
             continue;
-        const urlMatch = trimmed.match(/\[([^\]]+)\]\((https?:\/\/[^\s\)]+)\)/);
-        const bareUrlMatch = trimmed.match(/(https?:\/\/[^\s\)]+)/);
+        const urlMatch = trimmed.match(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/);
+        const bareUrlMatch = trimmed.match(/(https?:\/\/[^\s)]+)/);
         const cleanText = trimmed
-            .replace(/^[-*\d\.]+\s*/, '')
+            .replace(/^[-*\d.]+\s*/, '')
             .replace(/^\[\^?\d+\]:?\s*/, '')
             .trim();
         if (urlMatch) {
@@ -205,8 +203,8 @@ TRENDING NEWS CONTEXT:\n${newsContext}\n\nPlease write an authoritative, long-fo
         blogData.editorialTier = typeof aiResult === 'object' ? aiResult.editorialTier : (isResearchMode ? 'FLAGSHIP RESEARCH TREATISE' : 'ARCHITECTURAL DEEP DIVE');
     }
     catch (aiErr) {
-        console.error("❌ Online AI generation failed:", aiErr.message);
-        throw new Error(`LoLaBo Online AI generation failed: ${aiErr.message}. Offline fallback is disabled per 100% online policy.`);
+        console.error("❌ Online AI generation failed:", (0, contracts_1.errorMessage)(aiErr));
+        throw new Error(`LoLaBo Online AI generation failed: ${(0, contracts_1.errorMessage)(aiErr)}. Offline fallback is disabled per 100% online policy.`);
     }
     // Completeness & Conclusion Validation Barrier
     blogData = await ensureDraftIntegrity(blogData, apiKey, config.provider, isResearchMode);
@@ -255,7 +253,7 @@ Revise, expand, and perfect the entire paper to directly resolve each critique p
             }
         }
         catch (refineErr) {
-            console.warn("⚠️ Refinement pass encountered error, proceeding with best current draft:", refineErr.message);
+            console.warn("⚠️ Refinement pass encountered error, proceeding with best current draft:", (0, contracts_1.errorMessage)(refineErr));
             break;
         }
     }
@@ -281,7 +279,7 @@ Revise, expand, and perfect the entire paper to directly resolve each critique p
     ]));
     blogData.tags = finalTags;
     // Process citations
-    let citations = Array.isArray(blogData.citations) ? blogData.citations : [];
+    let citations = Array.isArray(blogData.citations) ? blogData.citations.filter((citation) => typeof citation.title === "string" && typeof citation.source === "string") : [];
     if (citations.length === 0) {
         citations = extractCitationsFromMarkdown(blogData.content);
     }
@@ -412,7 +410,7 @@ async function ensureDraftIntegrity(draft, apiKey, provider, isResearchMode) {
             }
         }
         catch (compErr) {
-            console.warn("⚠️ Completion pass encountered error:", compErr.message);
+            console.warn("⚠️ Completion pass encountered error:", (0, contracts_1.errorMessage)(compErr));
         }
     }
     // Re-verify code fences
@@ -591,7 +589,7 @@ async function callAIProvider(provider, fallbackKey, system, user, jsonMode = tr
                 }
                 catch (err) {
                     lastError = err;
-                    console.warn(`⚠️ Exception calling ${model}:`, err.message);
+                    console.warn(`⚠️ Exception calling ${model}:`, (0, contracts_1.errorMessage)(err));
                     await new Promise((resolve) => setTimeout(resolve, 800));
                 }
             }
@@ -686,13 +684,13 @@ function parseLLMJson(raw) {
     try {
         return JSON.parse(cleaned);
     }
-    catch { }
+    catch { /* Optional source unavailable; retain the existing fallback. */ }
     // 2. Try with Truncation Repair
     try {
         const repaired = repairTruncatedJson(cleaned);
         return JSON.parse(repaired);
     }
-    catch { }
+    catch { /* Optional source unavailable; retain the existing fallback. */ }
     // 3. String literal escape normalization
     try {
         let inString = false;
@@ -738,7 +736,7 @@ function parseLLMJson(raw) {
         }
         return JSON.parse(repairTruncatedJson(result));
     }
-    catch { }
+    catch { /* Optional source unavailable; retain the existing fallback. */ }
     // 4. Regex-based field extraction fallback
     try {
         const extractString = (field) => {
@@ -786,7 +784,7 @@ function parseLLMJson(raw) {
             };
         }
     }
-    catch { }
+    catch { /* Optional source unavailable; retain the existing fallback. */ }
     console.error("Failed to parse LLM JSON output:", raw.slice(0, 500));
     throw new Error("Could not parse LLM JSON response");
 }

@@ -19,7 +19,9 @@ export default function Layout({ children }: LayoutProps) {
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       if (hash) {
-        const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+        let targetId = hash.slice(1);
+        try { targetId = decodeURIComponent(targetId); } catch { /* Malformed URL escapes remain literal anchors. */ }
+        const target = document.getElementById(targetId);
         if (target) {
           target.scrollIntoView({ block: 'start', behavior: 'auto' });
           return;

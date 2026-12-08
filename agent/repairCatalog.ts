@@ -1,3 +1,4 @@
+import { runtimeProcess, errorMessage } from './contracts';
 // agent/repairCatalog.ts
 // Autonomous Catalog Repair & Completion Engine for LoLaBo
 // Repairs truncated articles, completes missing conclusions/references via online AI,
@@ -13,11 +14,11 @@ import { modelValidator } from './modelValidator';
 try {
   const localEnv = path.resolve(__dirname, '.env');
   const rootEnv = path.resolve(__dirname, '../.env');
-  if (typeof (process as any).loadEnvFile === 'function') {
-    if (fs.existsSync(localEnv)) (process as any).loadEnvFile(localEnv);
-    else if (fs.existsSync(rootEnv)) (process as any).loadEnvFile(rootEnv);
+  if (typeof runtimeProcess.loadEnvFile === 'function') {
+    if (fs.existsSync(localEnv)) runtimeProcess.loadEnvFile(localEnv);
+    else if (fs.existsSync(rootEnv)) runtimeProcess.loadEnvFile(rootEnv);
   }
-} catch (e) {}
+} catch { /* Optional source unavailable; retain the existing fallback. */ }
 
 keyManager.initializeKeys();
 
@@ -94,9 +95,9 @@ Return ONLY the markdown text for these completing sections. Do not include intr
         }
       // If 503 or 429, continue to next model in waterfall
       await new Promise(r => setTimeout(r, 1000));
-    } catch (err: any) {
+    } catch (err: unknown) {
       lastError = err;
-      console.warn(`   ⚠️ Network error with ${model}:`, err.message);
+      console.warn(`   ⚠️ Network error with ${model}:`, errorMessage(err));
     }
   }
 
@@ -147,7 +148,7 @@ async function main() {
 
     // Check if code block is cut off
     const fences = (rawContent.match(/```/g) || []).length;
-    let isUnclosed = fences % 2 !== 0;
+    const isUnclosed = fences % 2 !== 0;
 
     const lower = rawContent.toLowerCase();
     const hasConclusion = lower.includes('## conclusion') || 
@@ -187,8 +188,8 @@ async function main() {
           p.citations = extractCitationsFromMarkdown(merged);
           console.log(`🎉 Post #${i + 1} repaired and completed successfully.`);
         }
-      } catch (err: any) {
-        console.error(`❌ Failed to complete Post #${i + 1}:`, err.message);
+      } catch (err: unknown) {
+        console.error(`❌ Failed to complete Post #${i + 1}:`, errorMessage(err));
       }
     } else {
       console.log(`✅ Post #${i + 1} already has conclusion and balanced fences.`);

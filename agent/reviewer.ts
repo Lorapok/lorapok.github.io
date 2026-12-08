@@ -1,3 +1,4 @@
+import { errorMessage, AgentCitation } from './contracts';
 // agent/reviewer.ts
 // Autonomous Research Review Unit & Peer-Review Subagent for LoLaBo
 // Audits technical depth, mathematical models, code soundness, and citation validity before publication
@@ -77,7 +78,7 @@ OUTPUT FORMAT (Valid JSON only):
 /**
  * Heuristic fallback evaluation when offline or during API rate limit cooldown
  */
-export function heuristicAudit(title: string, content: string, citations: any[] = []): ReviewVerdict {
+export function heuristicAudit(title: string, content: string, citations: AgentCitation[] = []): ReviewVerdict {
   const words = (content || '').split(/\s+/).filter(Boolean);
   const wordCount = words.length;
   const lower = (content || '').toLowerCase();
@@ -197,7 +198,7 @@ export function heuristicAudit(title: string, content: string, citations: any[] 
  * Executes a full AI Peer-Review on an article draft
  */
 export async function auditArticle(
-  article: { title: string; content: string; citations?: any[]; category?: string; type?: string }
+  article: { title: string; content: string; citations?: AgentCitation[]; category?: string; type?: string }
 ): Promise<ReviewVerdict> {
   console.log(`🧐 [Research Review Unit] Auditing draft: "${article.title}"...`);
 
@@ -282,12 +283,12 @@ Please peer-review this technical draft against the 100-point academic standard 
           console.warn(`⏳ [Research Review Unit] Review model ${reviewModel} unavailable (${res.status}), trying next candidate in ladder...`);
           continue;
         }
-      } catch (subErr: any) {
-        console.warn(`⚠️ [Research Review Unit] Review model ${reviewModel} failed:`, subErr.message);
+      } catch (subErr: unknown) {
+        console.warn(`⚠️ [Research Review Unit] Review model ${reviewModel} failed:`, errorMessage(subErr));
       }
     }
-  } catch (err: any) {
-    console.warn("⚠️ AI Peer-Review request encountered error; falling back to heuristic audit:", err.message);
+  } catch (err: unknown) {
+    console.warn("⚠️ AI Peer-Review request encountered error; falling back to heuristic audit:", errorMessage(err));
   }
 
   return localVerdict;

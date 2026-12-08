@@ -1,3 +1,4 @@
+import { AgentPost } from './contracts';
 // agent/collector.ts
 // News Collector Module for LoLaBo
 // Fetches trending tech news from curated RSS feeds and filters duplicates
@@ -6,8 +7,7 @@ import Parser from 'rss-parser';
 import { validateDuplicatePost } from './validator';
 
 // Support both ES default import and CommonJS export shapes
-const RSSParser: any = typeof Parser === 'function' ? Parser : ((Parser as any)?.default || Parser);
-const parser = new RSSParser();
+const parser = new Parser();
 
 const FEEDS = [
   { name: 'TechCrunch', url: 'https://techcrunch.com/feed/' },
@@ -39,7 +39,7 @@ function focusScore(item: NewsItem, options: CollectionOptions): number {
   return tokens.reduce((score, token) => score + (haystack.includes(token) ? 1 : 0), 0);
 }
 
-export async function collectNews(existingPosts: any[] = [], options: CollectionOptions = {}): Promise<NewsItem[]> {
+export async function collectNews(existingPosts: AgentPost[] = [], options: CollectionOptions = {}): Promise<NewsItem[]> {
   console.log("📡 Collecting news from RSS feeds...");
   const allItems: NewsItem[] = [];
 

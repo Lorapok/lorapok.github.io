@@ -1,3 +1,4 @@
+import { AgentPost } from './contracts';
 // agent/validator.ts
 // Intelligent Duplicate Post & Topic Validation Engine for LoLaBo
 
@@ -9,7 +10,7 @@ export interface PostIdentifier {
 
 export interface DuplicateValidationResult {
   isDuplicate: boolean;
-  matchedPost?: any;
+  matchedPost?: Partial<PostIdentifier>;
   reason?: string;
   similarityScore?: number;
 }
@@ -108,7 +109,7 @@ export function extractTopicPrefix(title: string): string {
  */
 export function validateDuplicatePost(
   candidate: PostIdentifier,
-  existingPosts: any[],
+  existingPosts: AgentPost[],
   similarityThreshold = 0.50
 ): DuplicateValidationResult {
   if (!candidate || !candidate.title) {

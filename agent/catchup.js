@@ -1,7 +1,4 @@
 "use strict";
-// agent/catchup.ts
-// Autonomous Catch-Up Engine for LoLaBo
-// Generates missing articles for elapsed hours using the adaptive Gemini waterfall & multi-image suite
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     var desc = Object.getOwnPropertyDescriptor(m, k);
@@ -36,6 +33,10 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
+const contracts_1 = require("./contracts");
+// agent/catchup.ts
+// Autonomous Catch-Up Engine for LoLaBo
+// Generates missing articles for elapsed hours using the adaptive Gemini waterfall & multi-image suite
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const collector_1 = require("./collector");
@@ -47,14 +48,14 @@ const catalogPolicy_1 = require("./catalogPolicy");
 try {
     const localEnv = path.resolve(__dirname, '.env');
     const rootEnv = path.resolve(__dirname, '../.env');
-    if (typeof process.loadEnvFile === 'function') {
+    if (typeof contracts_1.runtimeProcess.loadEnvFile === 'function') {
         if (fs.existsSync(localEnv))
-            process.loadEnvFile(localEnv);
+            contracts_1.runtimeProcess.loadEnvFile(localEnv);
         else if (fs.existsSync(rootEnv))
-            process.loadEnvFile(rootEnv);
+            contracts_1.runtimeProcess.loadEnvFile(rootEnv);
     }
 }
-catch (e) { }
+catch { /* Optional source unavailable; retain the existing fallback. */ }
 keyManager_1.keyManager.initializeKeys();
 const POSTS_JSON_PATH = path.resolve(__dirname, '../public/blog/posts.json');
 const NOVEL_RESEARCH_TOPICS = [
@@ -131,7 +132,6 @@ async function runCatchUp(targetPostCount = 2) {
         }
         // Alternate between Flagship Research Treatise and Architectural Deep-Dive
         const isResearchMode = (i % 2 === 0);
-        const category = isResearchMode ? 'AI & Machine Learning' : 'Backend & Infrastructure';
         const provider = isResearchMode ? 'gemini-pro' : 'gemini';
         console.log(`🧠 Writing article ${i + 1} (Mode: ${isResearchMode ? 'PRO RESEARCH TREATISE' : 'ARCHITECTURAL DEEP DIVE'})...`);
         const blogPost = await (0, writer_1.writeBlogPost)(news, {

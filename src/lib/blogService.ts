@@ -14,7 +14,7 @@ import {
   setDoc
 } from "firebase/firestore";
 import { db } from "./firebase";
-import type { BlogPost } from "../blog/BlogApp";
+import type { BlogPost } from "../blog/blogModel";
 
 const POSTS_COLLECTION = "blog_posts";
 const CONFIG_COLLECTION = "agent_config";

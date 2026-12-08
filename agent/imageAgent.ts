@@ -1,3 +1,4 @@
+import { AgentPost } from './contracts';
 // agent/imageAgent.ts
 // LoLaBo Tier-1 Engineering & Editorial Visual Synthesizer
 // Produces three authoritative, publication-grade visual tiers:
@@ -196,13 +197,13 @@ export function synthesizeMermaidArchitecture(
 }
 
 /**
- * Generates an authentic, publication-grade SVG chart illustrating empirical performance
+ * Generates an illustrative SVG chart using synthetic demonstration data
  * (CDF Latency distribution, Throughput scaling, and resource utilization bounds).
  */
 export function generateBenchmarkSvg(title: string, category: string = 'Systems Engineering'): string {
   const cleanTitle = title.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 68);
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="100%" height="100%">
+  return `<svg xmlns="http://www.w3.org/2000/svg" aria-label="${sanitizePromptText(category)} illustrative benchmark" viewBox="0 0 900 480" width="100%" height="100%">
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#080c14"/>
@@ -300,7 +301,7 @@ export async function synthesizePostVisualSuite(
   tags: string[] = [],
   imageKeywords: string[] = [],
   imagePrompt?: string,
-  existingPosts: any[] = []
+  existingPosts: AgentPost[] = []
 ): Promise<PostVisualSuite> {
   const theme = resolveTechnicalTheme(title, category, tags, imageKeywords);
   const cleanTitle = sanitizePromptText(title);
@@ -313,7 +314,7 @@ export async function synthesizePostVisualSuite(
     if (p.architectureImage) usedUrls.add(p.architectureImage.trim());
     if (p.benchmarkImage) usedUrls.add(p.benchmarkImage.trim());
     if (Array.isArray(p.figures)) {
-      p.figures.forEach((f: any) => f.url && usedUrls.add(f.url.trim()));
+      p.figures.forEach((f: { url?: string }) => f.url && usedUrls.add(f.url.trim()));
     }
   }
 
@@ -377,7 +378,7 @@ export async function synthesizePostVisualSuite(
     },
     {
       id: 'fig-telemetry',
-      caption: `Figure 2: Empirical throughput, latency CDF distribution, and resource utilization invariants.`,
+      caption: `Figure 2: Illustrative throughput and latency curves using synthetic data; not measured product performance.`,
       url: benchUrl,
       type: 'benchmark' as const
     }
@@ -396,7 +397,7 @@ export async function synthesizePostVisualSuite(
 /**
  * Injects contextual figures seamlessly into the markdown body at optimal section boundaries.
  * Injects Figure 1 as a native Mermaid code block (rendering crisp vector diagrams),
- * and Figure 2 as the publication-grade SVG empirical benchmark plot.
+ * and Figure 2 as the publication-grade SVG illustrative benchmark plot.
  */
 export function injectVisualsIntoMarkdown(content: string, visuals: PostVisualSuite): string {
   if (!visuals || !visuals.architectureMermaid || !visuals.benchmarkImage) {
