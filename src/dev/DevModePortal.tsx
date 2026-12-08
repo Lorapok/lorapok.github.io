@@ -454,10 +454,10 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
                     setInstallOpen(true);
                   }
                 }}
-                title="Install Lorapok Office as a native app on Ubuntu, macOS, Windows, iOS, or Android"
+                title="Install LoraPokkers as a native app on Ubuntu, macOS, Windows, iOS, or Android"
                 style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.74rem" }}
               >
-                <Download size={13} /> Install Lorapok
+                <Download size={13} /> Install LoraPokkers
               </button>
             )}
             {configuredProviders.length > 0 && (
@@ -535,7 +535,7 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
                   setSidebarOpen(false);
                 }}
               >
-                <Download size={14} /> Install Lorapok App
+                <Download size={14} /> Install LoraPokkers
               </button>
             )}
             <div className="dev-system-status">
@@ -582,14 +582,14 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
           <div className="lpk-cmd-palette" style={{ maxWidth: 520, padding: "1.25rem" }} onClick={(e) => e.stopPropagation()}>
             <div className="lpk-cmd-head" style={{ marginBottom: "0.75rem" }}>
               <Download size={16} />
-              <strong style={{ flex: 1 }}>Install Lorapok Office (Native App)</strong>
+              <strong style={{ flex: 1 }}>Install LoraPokkers (Native App)</strong>
               <button type="button" onClick={() => setInstallOpen(false)}><X size={15} /></button>
             </div>
             <p style={{ fontSize: "0.84rem", opacity: 0.85, marginBottom: "0.85rem" }}>
-              Run Lorapok Office as a standalone desktop or mobile app with Parasito calls, E2EE Mailbox, Documents, and Team Chat:
+              Run LoraPokkers as a standalone desktop or mobile app with Parasito calls, E2EE Mailbox, Documents, and Team Chat:
             </p>
             <div style={{ display: "grid", gap: "0.6rem", fontSize: "0.82rem" }}>
-              <div className="dev-card" style={{ padding: "0.65rem 0.8rem" }}><strong>Ubuntu / Windows / macOS (Chrome or Edge)</strong><div style={{ opacity: 0.8 }}>Click the install icon in the browser address bar or Menu → <em>Install Lorapok Office</em>.</div></div>
+              <div className="dev-card" style={{ padding: "0.65rem 0.8rem" }}><strong>Ubuntu / Windows / macOS (Chrome or Edge)</strong><div style={{ opacity: 0.8 }}>Click the install icon in the browser address bar or Menu → <em>Install LoraPokkers</em>.</div></div>
               <div className="dev-card" style={{ padding: "0.65rem 0.8rem" }}><strong>macOS (Safari)</strong><div style={{ opacity: 0.8 }}>File → <em>Add to Dock</em>.</div></div>
               <div className="dev-card" style={{ padding: "0.65rem 0.8rem" }}><strong>iPhone / iPad (iOS Safari)</strong><div style={{ opacity: 0.8 }}>Tap <em>Share</em> → <em>Add to Home Screen</em>.</div></div>
               <div className="dev-card" style={{ padding: "0.65rem 0.8rem" }}><strong>Android (Chrome)</strong><div style={{ opacity: 0.8 }}>Menu (⋮) → <em>Install app</em> or <em>Add to Home screen</em>.</div></div>
