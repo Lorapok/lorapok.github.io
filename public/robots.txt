@@ -1,6 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /dev
+Disallow: /dev/
+Disallow: /office
+Disallow: /office/
 Disallow: /blog/archive/
 
 Sitemap: https://lorapok.tech/sitemap.xml
