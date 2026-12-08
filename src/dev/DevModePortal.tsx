@@ -181,6 +181,17 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
   const [cmdQuery, setCmdQuery] = useState("");
   const [installOpen, setInstallOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<Event & { prompt: () => Promise<void> } | null>(null);
+  const [isAppInstalled, setIsAppInstalled] = useState<boolean>(() => {
+    try {
+      const standalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: window-controls-overlay)").matches ||
+        Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+      return standalone || localStorage.getItem("lpk_office_installed") === "1";
+    } catch {
+      return false;
+    }
+  });
   const [mailFocusTarget, setMailFocusTarget] = useState<{ mailbox?: string; threadId?: string } | null>(null);
   const mainRef = useRef<HTMLElement>(null);
 
@@ -191,11 +202,46 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
   }, []);
 
   useEffect(() => {
+    const checkStandalone = () =>
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: window-controls-overlay)").matches ||
+      Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+
     const onInstallPrompt = (e: Event) => {
       e.preventDefault();
       setInstallPrompt(e as Event & { prompt: () => Promise<void> });
+      if (!checkStandalone()) {
+        setIsAppInstalled(false);
+        try { localStorage.removeItem("lpk_office_installed"); } catch { /* ignore */ }
+      }
     };
+    const onAppInstalled = () => {
+      setIsAppInstalled(true);
+      setInstallPrompt(null);
+      setInstallOpen(false);
+      try { localStorage.setItem("lpk_office_installed", "1"); } catch { /* ignore */ }
+    };
+    const mqStandalone = window.matchMedia("(display-mode: standalone)");
+    const onDisplayChange = () => {
+      if (checkStandalone()) setIsAppInstalled(true);
+    };
+
+    const navWithApps = navigator as Navigator & { getInstalledRelatedApps?: () => Promise<Array<{ platform?: string; url?: string }>> };
+    if (typeof navWithApps.getInstalledRelatedApps === "function") {
+      navWithApps.getInstalledRelatedApps().then((apps) => {
+        if (apps.length > 0 || checkStandalone()) {
+          setIsAppInstalled(true);
+          try { localStorage.setItem("lpk_office_installed", "1"); } catch { /* ignore */ }
+        } else {
+          setIsAppInstalled(false);
+          try { localStorage.removeItem("lpk_office_installed"); } catch { /* ignore */ }
+        }
+      }).catch(() => {});
+    }
+
     window.addEventListener("beforeinstallprompt", onInstallPrompt);
+    window.addEventListener("appinstalled", onAppInstalled);
+    mqStandalone.addEventListener?.("change", onDisplayChange);
     const manifestLink = document.querySelector('link[rel="manifest"]') as HTMLLinkElement | null;
     const prevHref = manifestLink?.getAttribute("href") || "/manifest.json";
     if (manifestLink) manifestLink.setAttribute("href", "/office.webmanifest");
@@ -204,6 +250,8 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
     }
     return () => {
       window.removeEventListener("beforeinstallprompt", onInstallPrompt);
+      window.removeEventListener("appinstalled", onAppInstalled);
+      mqStandalone.removeEventListener?.("change", onDisplayChange);
       if (manifestLink) manifestLink.setAttribute("href", prevHref);
     };
   }, []);
@@ -395,21 +443,23 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
             >
               <Search size={13} /> <span>Search</span> <kbd style={{ opacity: 0.65, fontSize: "0.68rem" }}>⌘K</kbd>
             </button>
-            <button
-              type="button"
-              className="dev-btn dev-btn-primary dev-btn-sm dev-install-btn"
-              onClick={() => {
-                if (installPrompt) {
-                  void installPrompt.prompt();
-                } else {
-                  setInstallOpen(true);
-                }
-              }}
-              title="Install Lorapok Office as a native app on Ubuntu, macOS, Windows, iOS, or Android"
-              style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.74rem" }}
-            >
-              <Download size={13} /> Install Lorapok
-            </button>
+            {!isAppInstalled && (
+              <button
+                type="button"
+                className="dev-btn dev-btn-primary dev-btn-sm dev-install-btn"
+                onClick={() => {
+                  if (installPrompt) {
+                    void installPrompt.prompt();
+                  } else {
+                    setInstallOpen(true);
+                  }
+                }}
+                title="Install Lorapok Office as a native app on Ubuntu, macOS, Windows, iOS, or Android"
+                style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.74rem" }}
+              >
+                <Download size={13} /> Install Lorapok
+              </button>
+            )}
             {configuredProviders.length > 0 && (
               <button className="dev-nav-provider" onClick={() => switchPanel("ai-labs")} style={{ padding: '0 10px', minWidth: 'auto' }}>
                 <span className="dev-provider-dot" />
@@ -471,21 +521,23 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
 
           {/* System Status */}
           <div style={{ marginTop: "auto", paddingTop: "1.5rem", display: "grid", gap: "0.65rem" }}>
-            <button
-              type="button"
-              className="dev-btn dev-btn-primary dev-btn-sm"
-              style={{ width: "100%", justifyContent: "center" }}
-              onClick={() => {
-                if (installPrompt) {
-                  void installPrompt.prompt();
-                } else {
-                  setInstallOpen(true);
-                }
-                setSidebarOpen(false);
-              }}
-            >
-              <Download size={14} /> Install Lorapok App
-            </button>
+            {!isAppInstalled && (
+              <button
+                type="button"
+                className="dev-btn dev-btn-primary dev-btn-sm"
+                style={{ width: "100%", justifyContent: "center" }}
+                onClick={() => {
+                  if (installPrompt) {
+                    void installPrompt.prompt();
+                  } else {
+                    setInstallOpen(true);
+                  }
+                  setSidebarOpen(false);
+                }}
+              >
+                <Download size={14} /> Install Lorapok App
+              </button>
+            )}
             <div className="dev-system-status">
               <div className="status-heading"><span /> Workspace status</div>
               <div>Public catalog · live</div>
