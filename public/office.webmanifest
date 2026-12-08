@@ -1,7 +1,7 @@
 {
   "id": "/office/",
-  "name": "Lorapok Labs Office",
-  "short_name": "Lorapok Office",
+  "name": "LoraPokkers",
+  "short_name": "LoraPokkers",
   "description": "Cross-platform native Office for Ubuntu, macOS, Windows, iOS, and Android: Parasito Comms, Office Documents, E2EE Mailbox, Team Chat, Microservices, and LoLaBo.",
   "start_url": "/office/",
   "scope": "/",

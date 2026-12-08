@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
+import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import {
-  BookOpen, Download, Edit3, Eye, FileText, Pin, Plus, Printer, Search, Trash2,
+  BookOpen, Download, Edit3, Eye, FileText, Pin, Plus, Printer, Search, Trash2, UploadCloud,
 } from "lucide-react";
-import { db } from "../../lib/firebase";
+import { db, storage } from "../../lib/firebase";
 import { useDevAuth } from "../DevAuth";
+import {
+  detectFileKind, FileKindIcon, UniversalFileViewer, type UniversalFileKind,
+} from "../components/UniversalFileViewer";
 
-type DocCategory = "SOP" | "Architecture" | "Runbook" | "Legal" | "Meeting Notes";
+type DocCategory = "SOP" | "Architecture" | "Runbook" | "Legal" | "Meeting Notes" | "Media & Files";
 
 interface OfficeDocument {
   id: string;
@@ -19,9 +21,13 @@ interface OfficeDocument {
   pinned: boolean;
   authorEmail: string;
   updatedAt: string;
+  fileKind?: UniversalFileKind;
+  fileUrl?: string;
+  mimeType?: string;
+  fileSize?: number;
 }
 
-const CATEGORIES: DocCategory[] = ["SOP", "Architecture", "Runbook", "Legal", "Meeting Notes"];
+const CATEGORIES: DocCategory[] = ["SOP", "Architecture", "Runbook", "Legal", "Meeting Notes", "Media & Files"];
 const STORAGE_KEY = "lorapok-office-documents-v1";
 
 const SEED_DOCS: OfficeDocument[] = [
@@ -83,6 +89,9 @@ export default function DocumentsPanel() {
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState<"preview" | "edit">("preview");
   const [syncMsg, setSyncMsg] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
@@ -184,20 +193,118 @@ export default function DocumentsPanel() {
     URL.revokeObjectURL(url);
   };
 
+  const handleUploadFiles = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    setUploading(true);
+    setSyncMsg("Uploading files…");
+    for (const file of Array.from(fileList)) {
+      const id = `file-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const kind = detectFileKind(file.type, file.name);
+      let fileUrl = "";
+      let textContent = "";
+
+      if (kind === "markdown" || kind === "code") {
+        try { textContent = await file.text(); } catch { /* ignore */ }
+      }
+
+      try {
+        const storageRef = ref(storage, `office_files/${user?.uid || "shared"}/${id}-${file.name}`);
+        await uploadBytes(storageRef, file, { contentType: file.type || "application/octet-stream" });
+        fileUrl = await getDownloadURL(storageRef);
+      } catch {
+        // Fallback to local Object URL / Data URL when Storage rules or offline mode restrict bucket writes
+        fileUrl = URL.createObjectURL(file);
+      }
+
+      const nextDoc: OfficeDocument = {
+        id,
+        title: file.name,
+        category: "Media & Files",
+        content: textContent,
+        tags: [kind, "upload"],
+        pinned: false,
+        authorEmail: user?.email || "office@lorapok.tech",
+        updatedAt: new Date().toISOString().slice(0, 10),
+        fileKind: kind,
+        fileUrl,
+        mimeType: file.type || "application/octet-stream",
+        fileSize: file.size,
+      };
+      await persistDoc(nextDoc);
+      setSelectedId(id);
+      setMode("preview");
+    }
+    setUploading(false);
+  };
+
+  const onFileInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+    void handleUploadFiles(e.target.files);
+    e.target.value = "";
+  };
+
+  const onDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragActive(false);
+    void handleUploadFiles(e.dataTransfer.files);
+  };
+
   return (
     <div className="dev-panel-content">
       <div className="dev-panel-header">
         <div>
-          <div className="dev-kicker"><BookOpen size={13} /> OFFICE KNOWLEDGE BASE</div>
-          <div className="dev-panel-title">Office <span>Documents</span></div>
-          <div className="dev-panel-sub">Store SOPs, system architectures, runbooks, legal agreements, and meeting notes in one searchable repository.</div>
+          <div className="dev-kicker"><BookOpen size={13} /> OFFICE KNOWLEDGE BASE &amp; UNIVERSAL VIEWER</div>
+          <div className="dev-panel-title">Office <span>Documents &amp; Media</span></div>
+          <div className="dev-panel-sub">Upload and preview PDFs, Images, Videos, Audio, Markdown, Code, and SOPs with animated motion controls.</div>
         </div>
-        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
           {syncMsg && <span className="dev-pill">{syncMsg}</span>}
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept="image/*,application/pdf,video/*,audio/*,.md,.txt,.json,.csv,.ts,.tsx,.js,.py,.yml,.yaml"
+            style={{ display: "none" }}
+            onChange={onFileInputChange}
+          />
+          <button
+            type="button"
+            className="dev-btn dev-btn-ghost"
+            disabled={uploading}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <UploadCloud size={15} /> {uploading ? "Uploading…" : "Upload PDF / Image / Video"}
+          </button>
           <button type="button" className="dev-btn dev-btn-primary" onClick={createNew}>
             <Plus size={15} /> New Document
           </button>
         </div>
+      </div>
+
+      {/* Drag & Drop Universal File Zone */}
+      <div
+        onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
+        onDragLeave={() => setDragActive(false)}
+        onDrop={onDrop}
+        onClick={() => fileInputRef.current?.click()}
+        style={{
+          marginBottom: "1rem",
+          padding: "0.85rem 1rem",
+          borderRadius: 12,
+          border: dragActive ? "1.5px dashed var(--dev-green)" : "1px dashed rgba(255,255,255,0.16)",
+          background: dragActive ? "rgba(103,245,187,0.08)" : "rgba(255,255,255,0.02)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "0.75rem",
+          cursor: "pointer",
+          fontSize: "0.82rem",
+        }}
+      >
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+          <UploadCloud size={16} />
+          <span>Drag &amp; drop or click to upload <strong>PDF, Images, Video, Audio, Markdown, JSON, CSV, or Code</strong></span>
+        </span>
+        <span className="dev-pill">Motion Viewer Ready</span>
       </div>
 
       <div className="lpk-docs-grid">
@@ -239,7 +346,10 @@ export default function DocumentsPanel() {
                   <span>{item.category}</span>
                   <span>{item.pinned ? "📌 " : ""}{item.updatedAt}</span>
                 </div>
-                <div style={{ fontWeight: 600, fontSize: "0.88rem", marginTop: 3 }}>{item.title}</div>
+                <div style={{ fontWeight: 600, fontSize: "0.88rem", marginTop: 3, display: "flex", alignItems: "center", gap: 6 }}>
+                  <FileKindIcon kind={item.fileKind} size={13} />
+                  <span>{item.title}</span>
+                </div>
               </button>
             ))}
           </div>
@@ -310,9 +420,7 @@ export default function DocumentsPanel() {
                 />
               </div>
             ) : (
-              <div className="markdown-body" style={{ lineHeight: 1.65 }}>
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>{activeDoc.content}</ReactMarkdown>
-              </div>
+              <UniversalFileViewer item={activeDoc} />
             )}
           </section>
         ) : (
