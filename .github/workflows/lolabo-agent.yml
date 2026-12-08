@@ -101,7 +101,17 @@ jobs:
             git commit -m "$MSG"
             git push --force-with-lease origin automation/lolabo
             if ! gh pr list --head automation/lolabo --base main --state open --json number --jq 'length > 0' | grep -q true; then
-              gh pr create --base main --head automation/lolabo --title "chore(blog): review LoLaBo research dispatch" --body "Automated LoLaBo hourly research update. Public posts remain quality-gated; drafts remain private until approved. Merge publishes the reviewed update and triggers the post-deployment broadcaster."
+              if ! gh pr create --base main --head automation/lolabo --title "chore(blog): review LoLaBo research dispatch" --body "Automated LoLaBo hourly research update. Public posts remain quality-gated; drafts remain private until approved. Merge publishes the reviewed update and triggers the post-deployment broadcaster." > pr-result.txt 2>&1; then
+                cat pr-result.txt
+                if grep -Fq 'GitHub Actions is not permitted to create or approve pull requests' pr-result.txt; then
+                  echo "::notice::Organization policy requires a maintainer to open the LoLaBo review PR."
+                  echo "Inventory and drafts are saved on automation/lolabo. [Open the review PR](https://github.com/$GITHUB_REPOSITORY/compare/main...automation/lolabo?expand=1). Organization policy prevents automatic PR creation; no publication was approved." >> "$GITHUB_STEP_SUMMARY"
+                else
+                  exit 1
+                fi
+              else
+                cat pr-result.txt
+              fi
             fi
             if [ "$PUBLIC_POSTS_CHANGED" = "true" ]; then
               PR_NUM=$(gh pr list --head automation/lolabo --base main --state open --json number --jq '.[0].number')

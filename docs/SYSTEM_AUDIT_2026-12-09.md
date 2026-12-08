@@ -39,6 +39,14 @@ surfaces and do not claim that every possible defect has been discovered.
 - Rendered About page has zero axe violations in the tested viewport. This is
   a sampled accessibility check, not a whole-site certification.
 - Original user files `card` and `keep` remain untouched and excluded from Git.
+- PR #69 deployed successfully at commit `4bbe18186a81d5b9bb5258a49e61439712485f26`;
+  the release pipeline verified the existing matching Firestore ruleset.
+- Live SSO, social publisher, mailbox `/api/health`, and Office observability
+  health endpoints all return HTTP 200.
+- Inventory-only LoLaBo verification confirmed the branch lease repair and exposed
+  an organization policy prohibiting Actions-created PRs. Preserve that policy:
+  save the branch and surface the maintainer review link in the workflow summary;
+  other PR creation errors remain failures. AI generation and messaging were skipped.
 
 ## Release procedure
 
