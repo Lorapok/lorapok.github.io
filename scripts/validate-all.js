@@ -231,7 +231,7 @@ if (fs.existsSync(writerPath)) {
 logSection('4. TypeScript Compilation & Type Safety');
 
 try {
-  execSync('npx tsc --noEmit', { stdio: 'pipe' });
+  execSync('npm run typecheck', { stdio: 'pipe', cwd: rootDir });
   logPass('Client TypeScript typecheck passed (0 errors)');
 } catch (err) {
   logFail(`Client TypeScript compilation failed:\n${err.stdout?.toString() || err.message}`);
@@ -309,11 +309,27 @@ try {
   logFail(`Production build failed:\n${err.stdout?.toString() || err.message}`);
 }
 
+logSection('6. Security and data-integrity regression tests');
+try {
+  execSync('npm test', { stdio: 'pipe', cwd: rootDir });
+  logPass('Local worker, consent, mailbox encryption and SEO regression tests passed');
+} catch (err) {
+  logFail(`Regression tests failed:\n${err.stdout?.toString() || err.message}`);
+}
+
+logSection('7. Lint');
+try {
+  execSync('npm run lint', { stdio: 'pipe', cwd: rootDir });
+  logPass('Repository lint passed');
+} catch (err) {
+  logFail('Repository lint failed. Run npm run lint for the complete findings; this gate must pass before release.');
+}
+
 // ─── Summary ───
 logSection('Validation Summary');
 if (totalErrors === 0) {
   console.log(`\n\x1b[1m\x1b[32m✔ ALL PRE-FLIGHT CHECKS PASSED (${totalWarnings} warnings, 0 errors)!\x1b[0m`);
-  console.log(`\x1b[32mCodebase is 100% verified, validated, and safe to push to live / main.\x1b[0m\n`);
+  console.log(`\x1b[32mConfigured checks passed. Review warnings and complete browser and deployment checks separately.\x1b[0m\n`);
   process.exit(0);
 } else {
   console.error(`\n\x1b[1m\x1b[31m✖ PRE-FLIGHT VALIDATION FAILED with ${totalErrors} errors (${totalWarnings} warnings)!\x1b[0m`);

@@ -1,8 +1,4 @@
 "use strict";
-// agent/exportData.ts
-// Static Data Export Module for LoLaBo
-// Fetches published posts from Firestore, merges with existing catalog, and writes to public/blog/posts.json
-// This improves SEO, guarantees zero data-loss, and speeds up initial blog loads.
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     var desc = Object.getOwnPropertyDescriptor(m, k);
@@ -37,6 +33,11 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
+const contracts_1 = require("./contracts");
+// agent/exportData.ts
+// Static Data Export Module for LoLaBo
+// Fetches published posts from Firestore, merges with existing catalog, and writes to public/blog/posts.json
+// This improves SEO, guarantees zero data-loss, and speeds up initial blog loads.
 const app_1 = require("firebase-admin/app");
 const firestore_1 = require("firebase-admin/firestore");
 const fs = __importStar(require("fs"));
@@ -46,16 +47,16 @@ const catalogPolicy_1 = require("./catalogPolicy");
 try {
     const rootEnv = path.resolve(__dirname, '../.env');
     const localEnv = path.resolve(__dirname, '.env');
-    if (typeof process.loadEnvFile === 'function') {
+    if (typeof contracts_1.runtimeProcess.loadEnvFile === 'function') {
         if (fs.existsSync(localEnv)) {
-            process.loadEnvFile(localEnv);
+            contracts_1.runtimeProcess.loadEnvFile(localEnv);
         }
         else if (fs.existsSync(rootEnv)) {
-            process.loadEnvFile(rootEnv);
+            contracts_1.runtimeProcess.loadEnvFile(rootEnv);
         }
     }
 }
-catch (e) { }
+catch { /* Optional source unavailable; retain the existing fallback. */ }
 // ─── Robust Firebase Initialization ───
 function loadServiceAccount() {
     // 1. Base64 encoded JSON
@@ -66,7 +67,7 @@ function loadServiceAccount() {
             if (parsed && parsed.project_id)
                 return parsed;
         }
-        catch (e) { }
+        catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
     // 2. Direct string or file path in FIREBASE_SERVICE_ACCOUNT
     if (process.env.FIREBASE_SERVICE_ACCOUNT) {
@@ -75,7 +76,7 @@ function loadServiceAccount() {
             try {
                 raw = JSON.parse(raw);
             }
-            catch (e) { }
+            catch { /* Optional source unavailable; retain the existing fallback. */ }
         }
         if (typeof raw === 'string' && raw.startsWith('{')) {
             try {
@@ -83,7 +84,7 @@ function loadServiceAccount() {
                 if (parsed && parsed.project_id)
                     return parsed;
             }
-            catch (e) { }
+            catch { /* Optional source unavailable; retain the existing fallback. */ }
         }
         else if (typeof raw === 'string' && fs.existsSync(raw)) {
             try {
@@ -91,7 +92,7 @@ function loadServiceAccount() {
                 if (parsed && parsed.project_id)
                     return parsed;
             }
-            catch (e) { }
+            catch { /* Optional source unavailable; retain the existing fallback. */ }
         }
     }
     // 3. Known file paths
@@ -113,7 +114,7 @@ function loadServiceAccount() {
                     return parsed;
                 }
             }
-            catch (e) { }
+            catch { /* Optional source unavailable; retain the existing fallback. */ }
         }
     }
     return null;
@@ -248,7 +249,7 @@ async function exportBlogData() {
             archiveMap.set(key, p);
     }
     fs.writeFileSync(archivePath, JSON.stringify(Array.from(archiveMap.values()), null, 2), 'utf8');
-    let mergedPosts = allMerged
+    const mergedPosts = allMerged
         .filter(isPublicManualPost)
         .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
     // Manual notes keep their repository covers. Do not replace them with generated images.

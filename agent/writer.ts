@@ -1,3 +1,4 @@
+import { errorMessage, AgentPost, ProviderResponse } from './contracts';
 // agent/writer.ts
 // AI Writer Module for LoLaBo
 // Transforms raw news items into professional, SEO-optimized blog posts
@@ -54,10 +55,10 @@ export function extractCitationsFromMarkdown(content: string): Citation[] {
     if (!trimmed || trimmed.startsWith('#')) continue;
     if (!trimmed.startsWith('-') && !trimmed.startsWith('*') && !/^\d+\./.test(trimmed) && !/^\[\^?\d+\]/.test(trimmed)) continue;
 
-    const urlMatch = trimmed.match(/\[([^\]]+)\]\((https?:\/\/[^\s\)]+)\)/);
-    const bareUrlMatch = trimmed.match(/(https?:\/\/[^\s\)]+)/);
+    const urlMatch = trimmed.match(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/);
+    const bareUrlMatch = trimmed.match(/(https?:\/\/[^\s)]+)/);
     const cleanText = trimmed
-      .replace(/^[-*\d\.]+\s*/, '')
+      .replace(/^[-*\d.]+\s*/, '')
       .replace(/^\[\^?\d+\]:?\s*/, '')
       .trim();
 
@@ -94,7 +95,7 @@ export function extractCitationsFromMarkdown(content: string): Citation[] {
 export async function writeBlogPost(
   newsItems: NewsItem[], 
   config: { provider: string, targetAudience: string, tone: string, isResearch?: boolean, researchFocus?: string, categoryFocus?: string, maxRefinementPasses?: number },
-  existingPosts: any[] = []
+  existingPosts: AgentPost[] = []
 ) {
   // Strict Model Tiering Policy:
   // Blogs & Quick Dispatches -> Gemini 3.8 Flash
@@ -226,16 +227,16 @@ TRENDING NEWS CONTEXT:\n${newsContext}\n\nPlease write an authoritative, long-fo
   let aiResult: AIProviderResult | string;
   const apiKey = process.env.AI_API_KEY || process.env.GEMINI_API_KEY || '';
 
-  let blogData: any;
+  let blogData: AgentPost;
   try {
     aiResult = await callAIProvider(config.provider, apiKey, systemPrompt, userPrompt, true, isResearchMode);
     const rawText = typeof aiResult === 'string' ? aiResult : aiResult.text;
     blogData = parseLLMJson(rawText);
     blogData.modelUsed = typeof aiResult === 'object' ? aiResult.modelUsed : config.provider;
     blogData.editorialTier = typeof aiResult === 'object' ? aiResult.editorialTier : (isResearchMode ? 'FLAGSHIP RESEARCH TREATISE' : 'ARCHITECTURAL DEEP DIVE');
-  } catch (aiErr: any) {
-    console.error("❌ Online AI generation failed:", aiErr.message);
-    throw new Error(`LoLaBo Online AI generation failed: ${aiErr.message}. Offline fallback is disabled per 100% online policy.`);
+  } catch (aiErr: unknown) {
+    console.error("❌ Online AI generation failed:", errorMessage(aiErr));
+    throw new Error(`LoLaBo Online AI generation failed: ${errorMessage(aiErr)}. Offline fallback is disabled per 100% online policy.`);
   }
 
   // Completeness & Conclusion Validation Barrier
@@ -288,8 +289,8 @@ Revise, expand, and perfect the entire paper to directly resolve each critique p
           break;
         }
       }
-    } catch (refineErr: any) {
-      console.warn("⚠️ Refinement pass encountered error, proceeding with best current draft:", refineErr.message);
+    } catch (refineErr: unknown) {
+      console.warn("⚠️ Refinement pass encountered error, proceeding with best current draft:", errorMessage(refineErr));
       break;
     }
   }
@@ -319,7 +320,7 @@ Revise, expand, and perfect the entire paper to directly resolve each critique p
   blogData.tags = finalTags;
 
   // Process citations
-  let citations: Citation[] = Array.isArray(blogData.citations) ? blogData.citations : [];
+  let citations: Citation[] = Array.isArray(blogData.citations) ? blogData.citations.filter((citation): citation is Citation => typeof citation.title === "string" && typeof citation.source === "string") : [];
   if (citations.length === 0) {
     citations = extractCitationsFromMarkdown(blogData.content);
   }
@@ -454,11 +455,11 @@ export function spliceConclusionCleanly(content: string, completionSuffix: strin
 }
 
 export async function ensureDraftIntegrity(
-  draft: any,
+  draft: AgentPost,
   apiKey: string,
   provider: string,
   isResearchMode: boolean
-): Promise<any> {
+): Promise<AgentPost> {
   if (!draft || !draft.content) return draft;
 
   // Clean trailing premature footers
@@ -482,8 +483,8 @@ export async function ensureDraftIntegrity(
         draft.content = spliceConclusionCleanly(draft.content, completionSuffix);
         console.log("✅ Concluding sections synthesized and attached successfully.");
       }
-    } catch (compErr: any) {
-      console.warn("⚠️ Completion pass encountered error:", compErr.message);
+    } catch (compErr: unknown) {
+      console.warn("⚠️ Completion pass encountered error:", errorMessage(compErr));
     }
   }
 
@@ -605,7 +606,7 @@ async function callAIProvider(
           'gemini-2.0-flash-lite',
           'gemini-1.5-flash'
         ];
-    let lastError: any = null;
+    let lastError: unknown = null;
 
     const poolAccounts = Math.max(1, keyManager.getAccountCount('gemini'));
     const discoveryKey = keyManager.getKey('gemini')?.key || fallbackKey;
@@ -627,7 +628,7 @@ async function callAIProvider(
         try {
           console.log(`Attempting Gemini generation with ${model} [Tier: ${profile.editorialTier}] via ${accountLabel}...`);
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeKey}`;
-          const generationConfig: any = {
+          const generationConfig: { maxOutputTokens: number; temperature: number; responseMimeType?: string } = {
             maxOutputTokens: profile.maxOutputTokens,
             temperature: profile.temperature
           };
@@ -645,7 +646,7 @@ async function callAIProvider(
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body)
           });
-          const data: any = await res.json();
+          const data: ProviderResponse = await res.json();
 
           // 1. Real-Time Deprecation & Model Not Found Auto-Pruning
           const deprecationCheck = modelValidator.isDeprecatedOrNotFound(res.status, data);
@@ -688,9 +689,9 @@ async function callAIProvider(
           console.warn(`⚠️ Model ${model} returned non-text status (${data?.error?.code || 'status'}): ${errMsg || 'Empty'}. Trying next candidate in ladder...`);
           lastError = new Error(errMsg || `Model ${model} returned empty response`);
           await new Promise((resolve) => setTimeout(resolve, 800));
-        } catch (err: any) {
+        } catch (err: unknown) {
           lastError = err;
-          console.warn(`⚠️ Exception calling ${model}:`, err.message);
+          console.warn(`⚠️ Exception calling ${model}:`, errorMessage(err));
           await new Promise((resolve) => setTimeout(resolve, 800));
         }
       }
@@ -699,7 +700,7 @@ async function callAIProvider(
   }
 
   let url = '';
-  let body: any = {};
+  let body: Record<string, unknown> = {};
   const authKey = keyManager.getKey(provider)?.key || fallbackKey;
 
   if (provider === 'groq') {
@@ -727,7 +728,7 @@ async function callAIProvider(
     body: JSON.stringify(body)
   });
 
-  const data: any = await res.json();
+  const data: ProviderResponse = await res.json();
   const content = data?.choices?.[0]?.message?.content;
   if (!content) {
     console.error("AI API Error details:", JSON.stringify(data));
@@ -766,7 +767,7 @@ function repairTruncatedJson(str: string): string {
   return repaired;
 }
 
-function parseLLMJson(raw: string): any {
+function parseLLMJson(raw: string): AgentPost {
   let cleaned = raw.trim();
   if (cleaned.startsWith('```json')) {
     cleaned = cleaned.replace(/^```json\s*/i, '').replace(/\s*```$/, '');
@@ -783,13 +784,13 @@ function parseLLMJson(raw: string): any {
   // 1. Direct JSON.parse
   try {
     return JSON.parse(cleaned);
-  } catch {}
+  } catch { /* Optional source unavailable; retain the existing fallback. */ }
 
   // 2. Try with Truncation Repair
   try {
     const repaired = repairTruncatedJson(cleaned);
     return JSON.parse(repaired);
-  } catch {}
+  } catch { /* Optional source unavailable; retain the existing fallback. */ }
 
   // 3. String literal escape normalization
   try {
@@ -831,7 +832,7 @@ function parseLLMJson(raw: string): any {
       }
     }
     return JSON.parse(repairTruncatedJson(result));
-  } catch {}
+  } catch { /* Optional source unavailable; retain the existing fallback. */ }
 
   // 4. Regex-based field extraction fallback
   try {
@@ -877,7 +878,7 @@ function parseLLMJson(raw: string): any {
         }
       };
     }
-  } catch {}
+  } catch { /* Optional source unavailable; retain the existing fallback. */ }
 
   console.error("Failed to parse LLM JSON output:", raw.slice(0, 500));
   throw new Error("Could not parse LLM JSON response");

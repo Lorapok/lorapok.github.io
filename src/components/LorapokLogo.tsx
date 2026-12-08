@@ -2,7 +2,6 @@
 // High-fidelity Master Brand Mark for Lorapok Labs
 // Vector bio-shield architecture with biomorphic metamorphosis core
 
-import React from "react";
 
 interface LorapokLogoProps {
   className?: string;

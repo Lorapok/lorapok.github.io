@@ -143,7 +143,7 @@ export const MailboxPanel: React.FC<MailboxPanelProps> = ({ initialFocus, onUnre
   const [mailboxes, setMailboxes] = useState<MailboxRecord[]>([]);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [vapidPublicKey, setVapidPublicKey] = useState<string | null>(null);
-  const [selectedAddress, setSelectedAddress] = useState<string>("");
+  const [selectedAddress, setSelectedAddress] = useState<string>(initialFocus?.mailbox || "");
   const [folder, setFolder] = useState<MailboxFolder>("inbox");
   const [viewMode, setViewMode] = useState<"mail" | "settings" | "admin">("mail");
   const [fullscreen, setFullscreen] = useState(false);
@@ -160,8 +160,14 @@ export const MailboxPanel: React.FC<MailboxPanelProps> = ({ initialFocus, onUnre
   const [passphraseConfirm, setPassphraseConfirm] = useState("");
   const [keyBusy, setKeyBusy] = useState(false);
 
-  const [messages, setMessages] = useState<DecryptedMailMessage[]>([]);
-  const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
+  const messageKey = selectedAddress + ':' + folder;
+  const [mailData, setMailData] = useState<{ key: string; messages: DecryptedMailMessage[] }>({ key: '', messages: [] });
+  const messages = useMemo(() => mailData.key === messageKey ? mailData.messages : [], [mailData, messageKey]);
+  const requestSerial = useRef(0);
+  const setMessages = useCallback((value: DecryptedMailMessage[] | ((items: DecryptedMailMessage[]) => DecryptedMailMessage[])) => {
+    setMailData((previous) => ({ key: messageKey, messages: typeof value === 'function' ? value(previous.key === messageKey ? previous.messages : []) : value }));
+  }, [messageKey]);
+  const [selectedThreadId, setSelectedThreadId] = useState<string | null>(initialFocus?.threadId || null);
   const [selectedMessageIds, setSelectedMessageIds] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
   const [filterChip, setFilterChip] = useState<"all" | "unread" | "starred" | "attachments">("all");
@@ -182,9 +188,7 @@ export const MailboxPanel: React.FC<MailboxPanelProps> = ({ initialFocus, onUnre
   const [sending, setSending] = useState(false);
 
   // Profile / Push state
-  const [profileName, setProfileName] = useState("");
-  const [profileAvatar, setProfileAvatar] = useState("");
-  const [profileSignature, setProfileSignature] = useState("");
+  const [profileDraft, setProfileDraft] = useState<{ address: string; name?: string; avatar?: string; signature?: string }>({ address: '' });
   const [pushEnabled, setPushEnabled] = useState(
     typeof Notification !== "undefined" && Notification.permission === "granted"
   );
@@ -202,49 +206,43 @@ export const MailboxPanel: React.FC<MailboxPanelProps> = ({ initialFocus, onUnre
   );
 
   const isUnlocked = selectedMailbox ? unlockedAddresses.has(selectedMailbox.address) : false;
+  const draft: Partial<typeof profileDraft> = profileDraft.address === selectedAddress ? profileDraft : {};
+  const profileName = draft.name ?? selectedMailbox?.displayName ?? '';
+  const profileAvatar = draft.avatar ?? selectedMailbox?.avatarUrl ?? '';
+  const profileSignature = draft.signature ?? selectedMailbox?.signature ?? '';
+  const setProfileField = (field: 'name' | 'avatar' | 'signature', value: string) => setProfileDraft((previous) => ({ ...(previous.address === selectedAddress ? previous : {}), address: selectedAddress, [field]: value }));
+  const setProfileName = (value: string) => setProfileField('name', value);
+  const setProfileAvatar = (value: string) => setProfileField('avatar', value);
+  const setProfileSignature = (value: string) => setProfileField('signature', value);
+  const isLoading = loading || (isUnlocked && viewMode === 'mail' && mailData.key !== messageKey);
 
-  const loadMailboxes = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await listMailboxes();
+  const loadMailboxes = useCallback(() => listMailboxes().then((res) => {
       setMailboxes(res.mailboxes);
       setIsSuperAdmin(res.isSuperAdmin);
       setVapidPublicKey(res.vapidPublicKey);
-      if (res.mailboxes.length > 0 && !selectedAddress) {
-        setSelectedAddress(res.mailboxes[0].address);
-      }
+      setSelectedAddress((current) => res.mailboxes.some((mailbox) => mailbox.address === current) ? current : res.mailboxes[0]?.address || '');
       if (res.isSuperAdmin) {
         listMailboxAudit().then(setAuditEntries).catch(() => {});
       }
-    } catch (err) {
+    }).catch((err: unknown) => {
       setStatusMsg({ type: "err", text: err instanceof Error ? err.message : "Failed to load mailboxes." });
-    } finally {
+    }).finally(() => {
       setLoading(false);
-    }
-  }, [selectedAddress]);
+    }), []);
 
   useEffect(() => {
     loadMailboxes();
   }, [loadMailboxes]);
 
-  useEffect(() => {
-    if (selectedMailbox) {
-      setProfileName(selectedMailbox.displayName || "");
-      setProfileAvatar(selectedMailbox.avatarUrl || "");
-      setProfileSignature(selectedMailbox.signature || "");
-    }
-  }, [selectedMailbox]);
-
-  const loadAndDecryptMessages = useCallback(async () => {
+  const loadAndDecryptMessages = useCallback(() => {
     if (!selectedMailbox) return;
+    const requestId = ++requestSerial.current;
     const privKey = unlockedKeysRef.current.get(selectedMailbox.address);
     if (!privKey) {
-      setMessages([]);
       return;
     }
     setLoading(true);
-    try {
-      const envelopes = await listMessages(selectedMailbox.address, folder);
+    return listMessages(selectedMailbox.address, folder).then(async (envelopes) => {
       const decrypted: DecryptedMailMessage[] = [];
       for (const env of envelopes) {
         try {
@@ -264,30 +262,30 @@ export const MailboxPanel: React.FC<MailboxPanelProps> = ({ initialFocus, onUnre
           });
         }
       }
-      setMessages(decrypted);
-    } catch (err) {
-      setStatusMsg({ type: "err", text: err instanceof Error ? err.message : "Failed to load messages." });
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedMailbox, folder]);
+      return decrypted;
+    }).then((decrypted) => {
+      if (requestId === requestSerial.current) setMessages(decrypted);
+    }).catch((err: unknown) => {
+      if (requestId === requestSerial.current) { setMessages([]); setStatusMsg({ type: "err", text: err instanceof Error ? err.message : "Failed to load messages." }); }
+    }).finally(() => {
+      if (requestId === requestSerial.current) setLoading(false);
+    });
+  }, [selectedMailbox, folder, setMessages]);
 
   useEffect(() => {
     if (isUnlocked && viewMode === "mail") {
-      loadAndDecryptMessages();
+      void loadAndDecryptMessages();
     }
+    return () => { requestSerial.current += 1; };
   }, [isUnlocked, viewMode, folder, selectedAddress, loadAndDecryptMessages]);
 
-  useEffect(() => {
-    if (!initialFocus) return;
-    if (initialFocus.mailbox && mailboxes.some((m) => m.address === initialFocus.mailbox)) {
-      setSelectedAddress(initialFocus.mailbox);
-    }
-    if (initialFocus.threadId) {
-      setSelectedThreadId(initialFocus.threadId);
-    }
-    setViewMode("mail");
-  }, [initialFocus, mailboxes]);
+  const [previousFocus, setPreviousFocus] = useState(initialFocus);
+  if (initialFocus !== previousFocus) {
+    setPreviousFocus(initialFocus);
+    if (initialFocus?.mailbox) setSelectedAddress(initialFocus.mailbox);
+    if (initialFocus?.threadId) setSelectedThreadId(initialFocus.threadId);
+    if (initialFocus) setViewMode('mail');
+  }
 
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
@@ -1073,7 +1071,7 @@ export const MailboxPanel: React.FC<MailboxPanelProps> = ({ initialFocus, onUnre
               )}
             </div>
 
-            {loading ? (
+            {isLoading ? (
               <div className="lpk-mb-list-empty">Decrypting messages...</div>
             ) : threads.length === 0 ? (
               <div className="lpk-mb-list-empty">No messages in {folder}.</div>

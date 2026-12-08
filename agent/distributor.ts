@@ -1,3 +1,4 @@
+import { runtimeProcess, errorMessage, AgentPost } from './contracts';
 // agent/distributor.ts
 // Social Media Distribution Module for LoLaBo
 // Produces executive, professional Discord rich embeds and social notifications
@@ -10,14 +11,14 @@ import { parseAllowedDiscordWebhook } from './security';
 try {
   const rootEnv = path.resolve(__dirname, '../.env');
   const localEnv = path.resolve(__dirname, '.env');
-  if (typeof (process as any).loadEnvFile === 'function') {
+  if (typeof runtimeProcess.loadEnvFile === 'function') {
     if (fs.existsSync(localEnv)) {
-      (process as any).loadEnvFile(localEnv);
+      runtimeProcess.loadEnvFile(localEnv);
     } else if (fs.existsSync(rootEnv)) {
-      (process as any).loadEnvFile(rootEnv);
+      runtimeProcess.loadEnvFile(rootEnv);
     }
   }
-} catch (e) {}
+} catch { /* Optional source unavailable; retain the existing fallback. */ }
 
 export interface DiscordDistributionResult {
   platform: 'discord';
@@ -74,7 +75,7 @@ export function detectEditorialFormat(title: string, content?: string): string {
 /**
  * Builds an enterprise-grade, aesthetic Discord rich embed payload
  */
-export function buildDiscordPayload(post: any) {
+export function buildDiscordPayload(post: AgentPost) {
   const rawTags: string[] = Array.isArray(post.tags) ? post.tags : ['LorapokLabs', 'Lorapok'];
   const hasCitations = (Array.isArray(post.citations) && post.citations.length > 0) || rawTags.includes('CitationsAvailable');
   const hashtags = Array.from(new Set([
@@ -261,12 +262,12 @@ export async function postProjectVisualToDiscord(
     return {
       platform: 'discord',
       status: 'error',
-      error: error instanceof Error ? error.message : 'Unknown Discord delivery error',
+      error: error instanceof Error ? errorMessage(error) : 'Unknown Discord delivery error',
     };
   }
 }
 
-export async function postToDiscord(post: any, customWebhook?: string): Promise<DiscordDistributionResult> {
+export async function postToDiscord(post: AgentPost, customWebhook?: string): Promise<DiscordDistributionResult> {
   const webhookUrl = customWebhook || process.env.DISCORD_WEBHOOK_URL;
   if (!webhookUrl || !webhookUrl.trim()) {
     console.log("ℹ️ [Discord Broadcast] No DISCORD_WEBHOOK_URL configured. (Set DISCORD_WEBHOOK_URL in .env or Firestore to enable live broadcast).");
@@ -302,13 +303,13 @@ export async function postToDiscord(post: any, customWebhook?: string): Promise<
       console.error(`❌ [Discord Broadcast] Webhook failed (HTTP ${res.status}): ${errText}`);
       return { platform: 'discord', status: 'failed', statusCode: res.status, error: errText };
     }
-  } catch (err: any) {
-    console.error(`💥 [Discord Broadcast] Exception sending to webhook:`, err.message);
-    return { platform: 'discord', status: 'error', error: err.message };
+  } catch (err: unknown) {
+    console.error(`💥 [Discord Broadcast] Exception sending to webhook:`, errorMessage(err));
+    return { platform: 'discord', status: 'error', error: errorMessage(err) };
   }
 }
 
-export async function distributeSocially(post: any, enabledSocials: string[], customDiscordWebhook?: string) {
+export async function distributeSocially(post: AgentPost, enabledSocials: string[], customDiscordWebhook?: string) {
   console.log(`📢 Distributing post socially: ${enabledSocials.join(', ')}`);
 
   const results = [];
@@ -318,20 +319,20 @@ export async function distributeSocially(post: any, enabledSocials: string[], cu
   }
   
   if (enabledSocials.includes('twitter')) {
-    results.push(await postToTwitter(post));
+    results.push(await postToTwitter());
   }
 
   if (enabledSocials.includes('linkedin')) {
-    results.push(await postToLinkedIn(post));
+    results.push(await postToLinkedIn());
   }
 
   return results;
 }
 
-async function postToTwitter(post: any) {
+async function postToTwitter() {
   return { platform: 'twitter', status: 'pending_setup' };
 }
 
-async function postToLinkedIn(post: any) {
+async function postToLinkedIn() {
   return { platform: 'linkedin', status: 'pending_setup' };
 }

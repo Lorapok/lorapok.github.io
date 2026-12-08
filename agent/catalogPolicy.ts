@@ -1,3 +1,4 @@
+import { AgentPost } from './contracts';
 import * as fs from 'fs';
 import * as path from 'path';
 import { evaluateGate } from './qualityGate';
@@ -5,18 +6,18 @@ import { evaluateGate } from './qualityGate';
 export const PUBLIC_POSTS = path.resolve(__dirname, '../public/blog/posts.json');
 export const ARCHIVE_POSTS = path.resolve(__dirname, '../public/blog/archive/ai-posts.json');
 
-export function isPublicManualPost(post: any): boolean {
+export function isPublicManualPost(post: AgentPost): boolean {
   return Boolean(post && post.source === 'manual' && (post.status || 'published') === 'published');
 }
 
 /** Public = hand-written notes, or generated posts that were promoted by the quality gate. */
-export function isPublicPost(post: any): boolean {
+export function isPublicPost(post: AgentPost): boolean {
   if (!post || (post.status || 'published') !== 'published') return false;
   if (post.source === 'manual') return true;
   return post.source === 'ai-agent' && post.gate === 'passed';
 }
 
-function readJsonArray(file: string): any[] {
+function readJsonArray(file: string): AgentPost[] {
   if (!fs.existsSync(file)) return [];
   try {
     const data = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -26,13 +27,13 @@ function readJsonArray(file: string): any[] {
   }
 }
 
-function writeJson(file: string, data: any[]) {
+function writeJson(file: string, data: AgentPost[]) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf8');
 }
 
-export function loadPublicPosts(): any[] {
-  const map = new Map<string, any>();
+export function loadPublicPosts(): AgentPost[] {
+  const map = new Map<string, AgentPost>();
   for (const post of readJsonArray(PUBLIC_POSTS).concat(readJsonArray(ARCHIVE_POSTS))) {
     const key = post.slug || post.id;
     if (key && isPublicPost(post)) map.set(key, post);
@@ -41,12 +42,12 @@ export function loadPublicPosts(): any[] {
     .sort((a, b) => new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime());
 }
 
-export function loadArchivePosts(): any[] {
+export function loadArchivePosts(): AgentPost[] {
   return readJsonArray(ARCHIVE_POSTS);
 }
 
-export function loadAllForDedup(): any[] {
-  const map = new Map<string, any>();
+export function loadAllForDedup(): AgentPost[] {
+  const map = new Map<string, AgentPost>();
   for (const post of loadArchivePosts().concat(readJsonArray(PUBLIC_POSTS))) {
     const key = post.slug || post.id;
     if (key) map.set(key, post);
@@ -54,7 +55,7 @@ export function loadAllForDedup(): any[] {
   return Array.from(map.values());
 }
 
-export function persistDraft(post: any, options: { autoPublishPassed?: boolean } = {}): string {
+export function persistDraft(post: AgentPost, options: { autoPublishPassed?: boolean } = {}): string {
   const key = post.slug || post.id;
   if (!key) throw new Error('Draft post is missing slug/id');
   const verdict = post.source === 'manual' ? { pass: false, reasons: [] } : evaluateGate(post, loadPublicPosts());
@@ -67,7 +68,7 @@ export function persistDraft(post: any, options: { autoPublishPassed?: boolean }
     gate: shouldPublish ? 'passed' : (verdict.pass ? 'approved' : 'held'),
     gateReasons: verdict.pass && !shouldPublish ? ['quality gate passed; awaiting Office approval'] : verdict.reasons,
   };
-  const map = new Map<string, any>();
+  const map = new Map<string, AgentPost>();
   for (const item of loadArchivePosts()) {
     const itemKey = item.slug || item.id;
     if (itemKey) map.set(itemKey, item);

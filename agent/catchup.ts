@@ -1,3 +1,4 @@
+import { runtimeProcess, AgentPost } from './contracts';
 // agent/catchup.ts
 // Autonomous Catch-Up Engine for LoLaBo
 // Generates missing articles for elapsed hours using the adaptive Gemini waterfall & multi-image suite
@@ -14,11 +15,11 @@ import { loadAllForDedup, loadPublicPosts, persistDraft } from './catalogPolicy'
 try {
   const localEnv = path.resolve(__dirname, '.env');
   const rootEnv = path.resolve(__dirname, '../.env');
-  if (typeof (process as any).loadEnvFile === 'function') {
-    if (fs.existsSync(localEnv)) (process as any).loadEnvFile(localEnv);
-    else if (fs.existsSync(rootEnv)) (process as any).loadEnvFile(rootEnv);
+  if (typeof runtimeProcess.loadEnvFile === 'function') {
+    if (fs.existsSync(localEnv)) runtimeProcess.loadEnvFile(localEnv);
+    else if (fs.existsSync(rootEnv)) runtimeProcess.loadEnvFile(rootEnv);
   }
-} catch (e) {}
+} catch { /* Optional source unavailable; retain the existing fallback. */ }
 
 keyManager.initializeKeys();
 
@@ -51,7 +52,7 @@ const NOVEL_RESEARCH_TOPICS = [
   }
 ];
 
-function updateSitemapsAndRss(posts: any[]) {
+function updateSitemapsAndRss(posts: AgentPost[]) {
   const sitemapDir = path.dirname(POSTS_JSON_PATH);
   const nowIso = new Date().toISOString().split('T')[0];
   let sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
@@ -103,7 +104,6 @@ async function runCatchUp(targetPostCount = 2) {
 
     // Alternate between Flagship Research Treatise and Architectural Deep-Dive
     const isResearchMode = (i % 2 === 0);
-    const category = isResearchMode ? 'AI & Machine Learning' : 'Backend & Infrastructure';
     const provider = isResearchMode ? 'gemini-pro' : 'gemini';
 
     console.log(`🧠 Writing article ${i + 1} (Mode: ${isResearchMode ? 'PRO RESEARCH TREATISE' : 'ARCHITECTURAL DEEP DIVE'})...`);

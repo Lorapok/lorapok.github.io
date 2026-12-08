@@ -1,10 +1,4 @@
 "use strict";
-// agent/imageAgent.ts
-// LoLaBo Tier-1 Engineering & Editorial Visual Synthesizer
-// Produces three authoritative, publication-grade visual tiers:
-// 1. Hero Cover Visual (1200x630): Swiss / Bauhaus minimalist technical illustration
-// 2. Figure 1 (Architecture Blueprint): Authentic Code-to-Diagram Mermaid.js schematic
-// 3. Figure 2 (Benchmark & Telemetry): Crisp 100% Vector SVG statistical plot (CDF latency / IOPS)
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.buildPollinationsUrl = buildPollinationsUrl;
 exports.synthesizeMermaidArchitecture = synthesizeMermaidArchitecture;
@@ -12,6 +6,12 @@ exports.generateBenchmarkSvg = generateBenchmarkSvg;
 exports.generateBenchmarkSvgDataUri = generateBenchmarkSvgDataUri;
 exports.synthesizePostVisualSuite = synthesizePostVisualSuite;
 exports.injectVisualsIntoMarkdown = injectVisualsIntoMarkdown;
+// agent/imageAgent.ts
+// LoLaBo Tier-1 Engineering & Editorial Visual Synthesizer
+// Produces three authoritative, publication-grade visual tiers:
+// 1. Hero Cover Visual (1200x630): Swiss / Bauhaus minimalist technical illustration
+// 2. Figure 1 (Architecture Blueprint): Authentic Code-to-Diagram Mermaid.js schematic
+// 3. Figure 2 (Benchmark & Telemetry): Crisp 100% Vector SVG statistical plot (CDF latency / IOPS)
 const imageGen_1 = require("./imageGen");
 /**
  * Deterministic integer hash for seed generation
@@ -168,12 +168,12 @@ function synthesizeMermaidArchitecture(title, category = 'Backend & Infrastructu
     end`;
 }
 /**
- * Generates an authentic, publication-grade SVG chart illustrating empirical performance
+ * Generates an illustrative SVG chart using synthetic demonstration data
  * (CDF Latency distribution, Throughput scaling, and resource utilization bounds).
  */
 function generateBenchmarkSvg(title, category = 'Systems Engineering') {
     const cleanTitle = title.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 68);
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="100%" height="100%">
+    return `<svg xmlns="http://www.w3.org/2000/svg" aria-label="${sanitizePromptText(category)} illustrative benchmark" viewBox="0 0 900 480" width="100%" height="100%">
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#080c14"/>
@@ -336,7 +336,7 @@ async function synthesizePostVisualSuite(title, category, tags = [], imageKeywor
         },
         {
             id: 'fig-telemetry',
-            caption: `Figure 2: Empirical throughput, latency CDF distribution, and resource utilization invariants.`,
+            caption: `Figure 2: Illustrative throughput and latency curves using synthetic data; not measured product performance.`,
             url: benchUrl,
             type: 'benchmark'
         }
@@ -353,7 +353,7 @@ async function synthesizePostVisualSuite(title, category, tags = [], imageKeywor
 /**
  * Injects contextual figures seamlessly into the markdown body at optimal section boundaries.
  * Injects Figure 1 as a native Mermaid code block (rendering crisp vector diagrams),
- * and Figure 2 as the publication-grade SVG empirical benchmark plot.
+ * and Figure 2 as the publication-grade SVG illustrative benchmark plot.
  */
 function injectVisualsIntoMarkdown(content, visuals) {
     if (!visuals || !visuals.architectureMermaid || !visuals.benchmarkImage) {

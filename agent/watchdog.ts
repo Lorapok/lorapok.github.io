@@ -1,3 +1,4 @@
+import { errorMessage, AgentPost } from './contracts';
 // agent/watchdog.ts
 // LoLaBo Watchdog & High-Availability Supervisor Agent
 // 1. Monitors backend microservice health on port 8080 with automatic restart
@@ -55,7 +56,7 @@ function saveOrchestrationState() {
   }
 }
 
-function probeHealth(): Promise<{ ok: boolean; data?: any }> {
+function probeHealth(): Promise<{ ok: boolean; data?: Record<string, unknown> }> {
   return new Promise((resolve) => {
     const req = http.get(HEALTH_URL, { timeout: 3000 }, (res) => {
       let raw = '';
@@ -99,7 +100,7 @@ function triggerDispatch(): Promise<boolean> {
       });
     });
     req.on('error', (err) => {
-      console.error("❌ [Watchdog] Dispatch trigger error:", err.message);
+      console.error("❌ [Watchdog] Dispatch trigger error:", errorMessage(err));
       resolve(false);
     });
     req.write(postData);
@@ -109,7 +110,7 @@ function triggerDispatch(): Promise<boolean> {
 
 function startBackendServer() {
   if (serverProcess) {
-    try { serverProcess.kill('SIGTERM'); } catch {}
+    try { serverProcess.kill('SIGTERM'); } catch { /* Optional source unavailable; retain the existing fallback. */ }
   }
 
   console.log("🚀 [Watchdog Agent] Spawning backend microservice (server.js --daemon)...");
@@ -144,7 +145,7 @@ async function auditCadenceAndCatchUp() {
 
   try {
     if (!fs.existsSync(POSTS_JSON_PATH)) return;
-    const posts: any[] = JSON.parse(fs.readFileSync(POSTS_JSON_PATH, 'utf8'));
+    const posts: AgentPost[] = JSON.parse(fs.readFileSync(POSTS_JSON_PATH, 'utf8'));
     state.postsInCatalog = posts.length;
 
     if (posts.length === 0) return;
@@ -165,8 +166,8 @@ async function auditCadenceAndCatchUp() {
         console.log("✅ [Watchdog Agent] Catch-up dispatch executed successfully.");
       }
     }
-  } catch (err: any) {
-    console.warn("⚠️ [Watchdog Agent] Cadence audit notice:", err.message);
+  } catch (err: unknown) {
+    console.warn("⚠️ [Watchdog Agent] Cadence audit notice:", errorMessage(err));
   } finally {
     isCatchingUp = false;
   }

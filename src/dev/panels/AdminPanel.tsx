@@ -233,7 +233,7 @@ function AdminContent() {
       }));
     }, (reason) => setError(reason.message));
     return () => { unsubscribeMembers(); unsubscribeInvites(); unsubscribeAudit(); unsubscribeSsoApps(); unsubscribeSsoGrants(); };
-  }, []);
+  }, [user?.email]);
 
   const stats = useMemo(() => ({
     active: members.filter((member) => member.status === "active").length,
@@ -281,7 +281,7 @@ function AdminContent() {
     const email = inviteEmail.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(email)) { setError("Enter a valid Google account email address."); return; }
     const allowedRoles = assignableRolesFor(actorRole).filter((role) => role !== "owner");
-    if (!allowedRoles.includes(inviteRole)) { setError("Your role cannot grant the selected level of access."); return; }
+    if (!allowedRoles.some((role) => role === inviteRole)) { setError("Your role cannot grant the selected level of access."); return; }
     setBusyId(`invite:${email}`); setNotice(""); setError("");
     try {
       const existing = members.find((member) => member.email.toLowerCase() === email);

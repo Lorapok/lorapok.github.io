@@ -27,12 +27,14 @@ import {
   collection,
   deleteDoc,
   doc,
-  limit,
+  limitToLast,
   onSnapshot,
+  or,
   orderBy,
   query,
   setDoc,
   updateDoc,
+  where,
 } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { useDevAuth } from "../DevAuth";
@@ -128,6 +130,11 @@ function Avatar({
 }
 
 export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void }> = ({ onUnreadChange }) => {
+  const [clockMs, setClockMs] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setClockMs(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   const { user, accessProfile } = useDevAuth();
   const myUid = user?.uid || "";
   const myName = accessProfile?.displayName || user?.displayName || user?.email?.split("@")[0] || "Member";
@@ -230,7 +237,11 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
   // Subscribe to rooms & ensure #general exists
   useEffect(() => {
     if (!myUid) return;
-    return onSnapshot(collection(db, "chat_rooms"), (snap) => {
+    const visibleRooms = query(collection(db, "chat_rooms"), or(
+      where("type", "==", "channel"),
+      where("memberUids", "array-contains", myUid),
+    ));
+    return onSnapshot(visibleRooms, (snap) => {
       const list = snap.docs
         .map((d) => ({ id: d.id, ...(d.data() as Omit<ChatRoom, "id">) }))
         .filter((r) => r.type === "channel" || (r.memberUids || []).includes(myUid))
@@ -263,20 +274,25 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
     () => rooms.find((r) => r.id === activeRoomId) || rooms[0] || null,
     [rooms, activeRoomId]
   );
+  const roomId = activeRoom?.id;
+  const myUnreadCount = activeRoom?.unreadBy?.[myUid] || 0;
 
   // Subscribe to messages in active room & clear unread counter
   useEffect(() => {
-    if (!myUid || !activeRoom) return;
-    if ((activeRoom.unreadBy?.[myUid] || 0) > 0) {
-      updateDoc(doc(db, "chat_rooms", activeRoom.id), {
+    if (!myUid || !roomId) return;
+    if (myUnreadCount > 0) {
+      updateDoc(doc(db, "chat_rooms", roomId), {
         [`unreadBy.${myUid}`]: 0,
       }).catch(() => {});
     }
+  }, [myUid, roomId, myUnreadCount]);
 
+  useEffect(() => {
+    if (!myUid || !roomId) return;
     const q = query(
-      collection(db, `chat_rooms/${activeRoom.id}/messages`),
+      collection(db, `chat_rooms/${roomId}/messages`),
       orderBy("createdAtMs", "asc"),
-      limit(150)
+      limitToLast(150)
     );
     return onSnapshot(q, (snap) => {
       const list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ChatMsg, "id">) }));
@@ -285,12 +301,12 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
         .filter((m) => m.senderUid !== myUid && !(m.readBy || []).includes(myUid))
         .slice(-10)
         .forEach((m) => {
-          updateDoc(doc(db, `chat_rooms/${activeRoom.id}/messages`, m.id), {
+          updateDoc(doc(db, `chat_rooms/${roomId}/messages`, m.id), {
             readBy: arrayUnion(myUid),
           }).catch(() => {});
         });
     });
-  }, [myUid, activeRoom?.id]);
+  }, [myUid, roomId]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -309,7 +325,7 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
       const otherUid = (room.memberUids || []).find((id) => id !== myUid) || myUid;
       const pres = presenceMap.get(otherUid);
       const prof = room.memberProfiles?.[otherUid];
-      const online = pres ? pres.state === "online" && Date.now() - pres.lastSeenMs < 90_000 : false;
+      const online = pres ? pres.state === "online" && clockMs - pres.lastSeenMs < 90_000 : false;
       return {
         title: pres?.displayName || prof?.name || prof?.email || "Direct Message",
         subtitle: pres?.email || prof?.email || "Teammate",
@@ -317,7 +333,7 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
         online,
       };
     },
-    [myUid, presenceMap]
+    [myUid, presenceMap, clockMs]
   );
 
   const broadcastTyping = () => {
@@ -417,7 +433,7 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
           [myUid]: { name: myName, email: myEmail, photoURL: myPhoto },
           [target.uid]: { name: target.displayName, email: target.email, photoURL: target.photoURL },
         },
-        lastMessageAtMs: Date.now(),
+        lastMessageAtMs: clockMs,
       },
       { merge: true }
     );
@@ -505,11 +521,11 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
 
   const activeTypers = useMemo(() => {
     if (!activeRoom?.typingBy) return [];
-    const cutoff = Date.now() - 6000;
+    const cutoff = clockMs - 6000;
     return Object.entries(activeRoom.typingBy)
       .filter(([uid, info]) => uid !== myUid && info.atMs > cutoff)
       .map(([, info]) => info.name);
-  }, [activeRoom, myUid]);
+  }, [activeRoom, myUid, clockMs]);
 
   const activeDisp = activeRoom ? getRoomDisplay(activeRoom) : null;
   const teammates = useMemo(() => {
@@ -541,7 +557,7 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
         <div className="lpk-chat-side-head">
           <div>
             <h3>Office Chat</h3>
-            <span>{teammates.filter((t) => Date.now() - t.lastSeenMs < 90_000).length + 1} online</span>
+            <span>{teammates.filter((t) => t.state === "online" && clockMs - t.lastSeenMs < 90_000).length + 1} online</span>
           </div>
           <div style={{ display: "flex", gap: 6 }}>
             <button type="button" className="lpk-chat-pill-action" onClick={() => setNewChatModal("dm")} title="New Direct Message">
@@ -571,7 +587,7 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
             const disp = getRoomDisplay(r);
             const unread = r.unreadBy?.[myUid] || 0;
             const roomTyping = Object.entries(r.typingBy || {}).some(
-              ([uid, info]) => uid !== myUid && info.atMs > Date.now() - 6000
+              ([uid, info]) => uid !== myUid && info.atMs > clockMs - 6000
             );
             return (
               <button
@@ -942,7 +958,7 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
                 ) : (
                   filteredDmTeammates.map((t) => (
                     <button key={t.uid} type="button" className="lpk-chat-room-item" onClick={() => void handleStartDm(t)}>
-                      <Avatar name={t.displayName} photoURL={t.photoURL} size={36} online={t.state === "online" && Date.now() - t.lastSeenMs < 90_000} />
+                      <Avatar name={t.displayName} photoURL={t.photoURL} size={36} online={t.state === "online" && clockMs - t.lastSeenMs < 90_000} />
                       <div style={{ textAlign: "left" }}>
                         <strong style={{ display: "block", fontSize: "0.86rem" }}>{t.displayName}</strong>
                         <small style={{ color: "var(--dev-muted2)" }}>{t.email}</small>

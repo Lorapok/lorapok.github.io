@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -173,23 +174,8 @@ function getProjectArchitecture(project: Project) {
 
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
   const [copiedSlug, setCopiedSlug] = useState('');
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useDialogFocus<HTMLElement>(Boolean(project), onClose);
   const reduceMotion = useReducedMotion();
-
-  useEffect(() => {
-    if (!project) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    closeButtonRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [project, onClose]);
 
   if (typeof document === 'undefined') return null;
 
@@ -238,6 +224,8 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             exit={{ opacity: 0 }}
           >
             <motion.section
+              ref={dialogRef}
+              tabIndex={-1}
               className="project-modal"
               role="dialog"
               aria-modal="true"
@@ -247,7 +235,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               exit={{ opacity: 0, y: 22, scale: 0.985 }}
               transition={{ duration: reduceMotion ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}
             >
-              <button ref={closeButtonRef} type="button" className="project-modal__close" onClick={onClose} aria-label="Close project details">
+              <button type="button" className="project-modal__close" onClick={onClose} aria-label="Close project details">
                 <X size={20} />
               </button>
 

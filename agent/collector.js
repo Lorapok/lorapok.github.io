@@ -1,17 +1,16 @@
 "use strict";
-// agent/collector.ts
-// News Collector Module for LoLaBo
-// Fetches trending tech news from curated RSS feeds and filters duplicates
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.collectNews = collectNews;
+// agent/collector.ts
+// News Collector Module for LoLaBo
+// Fetches trending tech news from curated RSS feeds and filters duplicates
 const rss_parser_1 = __importDefault(require("rss-parser"));
 const validator_1 = require("./validator");
 // Support both ES default import and CommonJS export shapes
-const RSSParser = typeof rss_parser_1.default === 'function' ? rss_parser_1.default : (rss_parser_1.default?.default || rss_parser_1.default);
-const parser = new RSSParser();
+const parser = new rss_parser_1.default();
 const FEEDS = [
     { name: 'TechCrunch', url: 'https://techcrunch.com/feed/' },
     { name: 'The Verge', url: 'https://www.theverge.com/rss/index.xml' },

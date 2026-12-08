@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Code2, BriefcaseBusiness, Globe, MessageSquare, ArrowUpRight, MapPin } from "lucide-react";
 import type { TeammateProfile } from "../../data/team";
 import { Badge } from "../ui/Badge";
+import { portraitSource } from "../../lib/portraitSource";
 
 interface TeammateCardProps {
   member: TeammateProfile;
@@ -13,7 +14,6 @@ export function TeammateCard({ member, onSelect }: TeammateCardProps) {
     <motion.div
       whileHover={{ y: -6 }}
       transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-      onClick={() => onSelect(member)}
       className="teammate-card group relative flex flex-col justify-between p-6 rounded-2xl bg-[rgba(255,255,255,0.03)] hover:bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.06)] hover:border-[#67ff8f]/40 transition-all duration-300 backdrop-blur-md cursor-pointer shadow-lg hover:shadow-[0_0_30px_rgba(103,255,143,0.12)]"
     >
       {/* Top Header */}
@@ -22,11 +22,15 @@ export function TeammateCard({ member, onSelect }: TeammateCardProps) {
           <div className="relative">
             <div className="w-16 h-16 rounded-2xl overflow-hidden border border-white/10 bg-white/5 p-0.5 group-hover:border-[#67ff8f]/50 transition-colors">
               <img
-                src={member.avatar}
+                src={portraitSource(member.avatar)}
                 alt={member.name}
+                loading="lazy"
+                decoding="async"
+                width={128}
+                height={128}
                 className="w-full h-full object-cover rounded-[14px]"
                 onError={(e) => {
-                  const target = e.target as HTMLImageElement;
+                      const target = e.target as HTMLImageElement;
                   target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(
                     member.name
                   )}&background=0a0a0f&color=67ff8f&size=128`;
@@ -54,7 +58,7 @@ export function TeammateCard({ member, onSelect }: TeammateCardProps) {
         <div className="mb-3">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold text-white group-hover:text-[#67ff8f] transition-colors line-clamp-1">
-              {member.name}
+              <button type="button" onClick={() => onSelect(member)} aria-haspopup="dialog">{member.name}</button>
             </h3>
             <ArrowUpRight
               size={18}

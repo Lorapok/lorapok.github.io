@@ -2,8 +2,9 @@
 // Dynamic Client-Side SEO, OpenGraph, JSON-LD Schema, and Brand Icon Engine for LoLaBo
 
 import { useEffect } from "react";
-import type { BlogPost } from "../BlogApp";
+import type { BlogPost } from "../blogModel";
 import blogMeta from "../seo.json";
+import { truncateMetadata } from "../../lib/seoMetadata.mjs";
 
 interface SEOHeadProps {
   post?: BlogPost | null;
@@ -54,8 +55,8 @@ export default function SEOHead({ post }: SEOHeadProps) {
     removeMeta("og:image:height", "property");
 
     // Standard Tags
-    document.title = post.seo?.metaTitle || `${post.title} | LoLaBo — Lorapok Labs`;
-    updateMeta("description", post.seo?.metaDescription || post.excerpt);
+    document.title = truncateMetadata(post.seo?.metaTitle || `${post.title} | LoLaBo — Lorapok Labs`, 60);
+    updateMeta("description", truncateMetadata(post.seo?.metaDescription || post.excerpt, 160));
     updateMeta("keywords", allTags.join(", "));
     updateMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
     updateMeta("googlebot", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");

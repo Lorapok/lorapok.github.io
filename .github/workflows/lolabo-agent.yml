@@ -45,6 +45,10 @@ jobs:
           git config --global user.name "LoLaBo Agent"
           git config --global user.email "agent@lorapok.labs"
           git fetch origin main
+          # A lease needs the remote automation tip even in checkout's single-branch clone.
+          if git ls-remote --exit-code --heads origin automation/lolabo >/dev/null; then
+            git fetch origin automation/lolabo:refs/remotes/origin/automation/lolabo
+          fi
           git switch -C automation/lolabo origin/main
 
       - name: Refresh public GitHub project inventory
@@ -91,13 +95,15 @@ jobs:
             echo "Nothing new."
             echo "pushed=false" >> "$GITHUB_OUTPUT"
           else
+            PUBLIC_POSTS_CHANGED=false
+            if ! git diff --cached --quiet -- public/blog/posts.json; then PUBLIC_POSTS_CHANGED=true; fi
             if git diff --cached --quiet -- public/blog/posts.json; then MSG="chore(blog): archive LoLaBo draft (not public)"; else MSG="chore(blog): publish LoLaBo post (quality gate passed)"; fi
             git commit -m "$MSG"
             git push --force-with-lease origin automation/lolabo
             if ! gh pr list --head automation/lolabo --base main --state open --json number --jq 'length > 0' | grep -q true; then
               gh pr create --base main --head automation/lolabo --title "chore(blog): review LoLaBo research dispatch" --body "Automated LoLaBo hourly research update. Public posts remain quality-gated; drafts remain private until approved. Merge publishes the reviewed update and triggers the post-deployment broadcaster."
             fi
-            if ! git diff --cached --quiet -- public/blog/posts.json; then
+            if [ "$PUBLIC_POSTS_CHANGED" = "true" ]; then
               PR_NUM=$(gh pr list --head automation/lolabo --base main --state open --json number --jq '.[0].number')
               if [ -n "$PR_NUM" ]; then
                 gh pr merge "$PR_NUM" --auto --squash || true

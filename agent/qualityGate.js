@@ -1,10 +1,10 @@
 "use strict";
-// agent/qualityGate.ts
-// Publication gate for LoLaBo posts. A generated post becomes public only when
-// every check passes; otherwise it stays in the private draft archive.
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GATE = void 0;
 exports.evaluateGate = evaluateGate;
+// agent/qualityGate.ts
+// Publication gate for LoLaBo posts. A generated post becomes public only when
+// every check passes; otherwise it stays in the private draft archive.
 exports.GATE = {
     minScore: 85,
     minWords: 1200,

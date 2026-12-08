@@ -13,11 +13,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   placeholder = 'Search projects...'
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [isMac, setIsMac] = useState(false);
+  const [isMac] = useState(() => typeof navigator !== 'undefined' && /MAC/i.test(navigator.platform));
 
   useEffect(() => {
-    setIsMac(navigator.platform.toUpperCase().indexOf('MAC') >= 0);
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
@@ -38,6 +36,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       <input
         ref={inputRef}
         type="text"
+        aria-label={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
@@ -47,6 +46,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
         {value ? (
           <button
+            type="button"
+            aria-label="Clear search"
             onClick={() => {
               onChange('');
               inputRef.current?.focus();

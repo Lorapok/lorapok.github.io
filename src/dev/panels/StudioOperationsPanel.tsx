@@ -342,9 +342,9 @@ function MeetingDesk({
 
   const extractRoomName = (url: string) => {
     try {
-      return decodeURIComponent(new URL(url).pathname.replace(/^\/+/, "")) || `parasito-room-${Date.now().toString(36)}`;
+      return decodeURIComponent(new URL(url).pathname.replace(/^\/+/, "")) || `parasito-room-${Array.from(url).reduce((hash, char) => (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0, 0).toString(36)}`;
     } catch {
-      return `parasito-room-${Date.now().toString(36)}`;
+      return `parasito-room-${Array.from(url).reduce((hash, char) => (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0, 0).toString(36)}`;
     }
   };
 

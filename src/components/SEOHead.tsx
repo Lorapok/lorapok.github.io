@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { truncateMetadata } from "../lib/seoMetadata.mjs";
 
 type SEOHeadProps = {
   title?: string;
@@ -18,7 +19,7 @@ const BASE_TITLE = "Lorapok Labs";
 const BASE_DESCRIPTION =
   "Open-source products that feel alive. Sensory computing, biological UI, and practical engineering.";
 const BASE_URL = "https://lorapok.tech";
-const BASE_IMAGE = "/assets/lorapok-hero.png";
+const BASE_IMAGE = "/assets/lorapok-labs-logo.png";
 
 export function SEOHead({
   title,
@@ -33,7 +34,8 @@ export function SEOHead({
   type = "website",
   jsonLd,
 }: SEOHeadProps) {
-  const fullTitle = title ? `${title} — ${BASE_TITLE}` : BASE_TITLE;
+  const fullTitle = truncateMetadata(title ? `${title} — ${BASE_TITLE}` : BASE_TITLE, 60);
+  description = truncateMetadata(description, 160);
   const canonicalUrl = new URL(path, `${BASE_URL}/`).toString();
   const imageUrl = new URL(image, `${BASE_URL}/`).toString();
   const socialImageAlt = imageAlt || `${fullTitle} social preview`;

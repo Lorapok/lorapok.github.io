@@ -1,8 +1,4 @@
 "use strict";
-// agent/repairCatalog.ts
-// Autonomous Catalog Repair & Completion Engine for LoLaBo
-// Repairs truncated articles, completes missing conclusions/references via online AI,
-// balances code fences, and guarantees zero broken markdown rendering across all 15 posts.
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     var desc = Object.getOwnPropertyDescriptor(m, k);
@@ -37,6 +33,11 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
+const contracts_1 = require("./contracts");
+// agent/repairCatalog.ts
+// Autonomous Catalog Repair & Completion Engine for LoLaBo
+// Repairs truncated articles, completes missing conclusions/references via online AI,
+// balances code fences, and guarantees zero broken markdown rendering across all 15 posts.
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const keyManager_1 = require("./keyManager");
@@ -46,14 +47,14 @@ const modelValidator_1 = require("./modelValidator");
 try {
     const localEnv = path.resolve(__dirname, '.env');
     const rootEnv = path.resolve(__dirname, '../.env');
-    if (typeof process.loadEnvFile === 'function') {
+    if (typeof contracts_1.runtimeProcess.loadEnvFile === 'function') {
         if (fs.existsSync(localEnv))
-            process.loadEnvFile(localEnv);
+            contracts_1.runtimeProcess.loadEnvFile(localEnv);
         else if (fs.existsSync(rootEnv))
-            process.loadEnvFile(rootEnv);
+            contracts_1.runtimeProcess.loadEnvFile(rootEnv);
     }
 }
-catch (e) { }
+catch { /* Optional source unavailable; retain the existing fallback. */ }
 keyManager_1.keyManager.initializeKeys();
 async function completeViaOnlineAI(title, tailContent) {
     const models = [
@@ -122,7 +123,7 @@ Return ONLY the markdown text for these completing sections. Do not include intr
         }
         catch (err) {
             lastError = err;
-            console.warn(`   ⚠️ Network error with ${model}:`, err.message);
+            console.warn(`   ⚠️ Network error with ${model}:`, (0, contracts_1.errorMessage)(err));
         }
     }
     throw lastError || new Error("Failed online completion across all waterfall models");
@@ -164,7 +165,7 @@ async function main() {
         }
         // Check if code block is cut off
         const fences = (rawContent.match(/```/g) || []).length;
-        let isUnclosed = fences % 2 !== 0;
+        const isUnclosed = fences % 2 !== 0;
         const lower = rawContent.toLowerCase();
         const hasConclusion = lower.includes('## conclusion') ||
             lower.includes('## key takeaways') ||
@@ -200,7 +201,7 @@ async function main() {
                 }
             }
             catch (err) {
-                console.error(`❌ Failed to complete Post #${i + 1}:`, err.message);
+                console.error(`❌ Failed to complete Post #${i + 1}:`, (0, contracts_1.errorMessage)(err));
             }
         }
         else {

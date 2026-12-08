@@ -1,6 +1,4 @@
 "use strict";
-// agent/validator.ts
-// Intelligent Duplicate Post & Topic Validation Engine for LoLaBo
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.normalizeText = normalizeText;
 exports.extractKeywords = extractKeywords;

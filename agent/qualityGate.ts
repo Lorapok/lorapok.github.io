@@ -1,3 +1,4 @@
+import { AgentPost } from './contracts';
 // agent/qualityGate.ts
 // Publication gate for LoLaBo posts. A generated post becomes public only when
 // every check passes; otherwise it stays in the private draft archive.
@@ -35,7 +36,7 @@ function similarity(a: string, b: string): number {
   return shared / (A.size + B.size - shared);
 }
 
-function parseList(value: any): any[] {
+function parseList(value: unknown): unknown[] {
   if (Array.isArray(value)) return value;
   return [];
 }
@@ -44,7 +45,7 @@ function parseList(value: any): any[] {
  * @param post     candidate post
  * @param published posts that are already public (used for duplicate-topic check)
  */
-export function evaluateGate(post: any, published: any[] = []): GateResult {
+export function evaluateGate(post: AgentPost, published: AgentPost[] = []): GateResult {
   const reasons: string[] = [];
   const review = post?.peerReview || {};
   const content = String(post?.content || '');

@@ -20,7 +20,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { blogService } from "../../lib/blogService";
-import type { BlogPost as LivePost } from "../../blog/BlogApp";
+import type { BlogPost as LivePost } from "../../blog/blogModel";
+import { toDateValue } from "../../lib/dateValue";
 import { Timestamp } from "firebase/firestore";
 
 const AUDIENCE_OPTIONS = ["Developers", "Open-source contributors", "Tech community", "General public"];
@@ -76,7 +77,7 @@ export default function BlogPanel() {
   };
 
   const formatPostDate = (value: LivePost["publishedAt"]) => {
-    const date = typeof value?.toDate === "function" ? value.toDate() : new Date(value);
+    const date = toDateValue(value);
     return Number.isNaN(date.getTime()) ? "Recent" : date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   };
 
@@ -306,7 +307,7 @@ Write the full blog post now. Output only the Markdown.`;
             <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', fontSize: '0.85rem', opacity: 0.5 }}>
               <span className={`dev-badge ${BADGE_MAP[selectedPost.status] || 'dev-badge-muted'}`} style={{ textTransform: 'uppercase', letterSpacing: '0.05em' }}>{selectedPost.status}</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}><Clock size={14} /> {selectedPost.readTime} min read</span>
-              <span>{selectedPost.publishedAt?.toDate?.().toLocaleDateString()}</span>
+              <span>{toDateValue(selectedPost.publishedAt).toLocaleDateString()}</span>
             </div>
           </div>
           

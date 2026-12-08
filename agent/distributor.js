@@ -1,7 +1,4 @@
 "use strict";
-// agent/distributor.ts
-// Social Media Distribution Module for LoLaBo
-// Produces executive, professional Discord rich embeds and social notifications
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     var desc = Object.getOwnPropertyDescriptor(m, k);
@@ -42,6 +39,10 @@ exports.buildProjectVisualPayload = buildProjectVisualPayload;
 exports.postProjectVisualToDiscord = postProjectVisualToDiscord;
 exports.postToDiscord = postToDiscord;
 exports.distributeSocially = distributeSocially;
+const contracts_1 = require("./contracts");
+// agent/distributor.ts
+// Social Media Distribution Module for LoLaBo
+// Produces executive, professional Discord rich embeds and social notifications
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const security_1 = require("./security");
@@ -49,16 +50,16 @@ const security_1 = require("./security");
 try {
     const rootEnv = path.resolve(__dirname, '../.env');
     const localEnv = path.resolve(__dirname, '.env');
-    if (typeof process.loadEnvFile === 'function') {
+    if (typeof contracts_1.runtimeProcess.loadEnvFile === 'function') {
         if (fs.existsSync(localEnv)) {
-            process.loadEnvFile(localEnv);
+            contracts_1.runtimeProcess.loadEnvFile(localEnv);
         }
         else if (fs.existsSync(rootEnv)) {
-            process.loadEnvFile(rootEnv);
+            contracts_1.runtimeProcess.loadEnvFile(rootEnv);
         }
     }
 }
-catch (e) { }
+catch { /* Optional source unavailable; retain the existing fallback. */ }
 const CATEGORY_COLORS = {
     'AI & Machine Learning': 0xc084fc, // Neon Orchid
     'Backend & Infrastructure': 0x67ff8f, // Emerald Cyber Green
@@ -267,7 +268,7 @@ async function postProjectVisualToDiscord(project, customWebhook) {
         return {
             platform: 'discord',
             status: 'error',
-            error: error instanceof Error ? error.message : 'Unknown Discord delivery error',
+            error: error instanceof Error ? (0, contracts_1.errorMessage)(error) : 'Unknown Discord delivery error',
         };
     }
 }
@@ -305,8 +306,8 @@ async function postToDiscord(post, customWebhook) {
         }
     }
     catch (err) {
-        console.error(`💥 [Discord Broadcast] Exception sending to webhook:`, err.message);
-        return { platform: 'discord', status: 'error', error: err.message };
+        console.error(`💥 [Discord Broadcast] Exception sending to webhook:`, (0, contracts_1.errorMessage)(err));
+        return { platform: 'discord', status: 'error', error: (0, contracts_1.errorMessage)(err) };
     }
 }
 async function distributeSocially(post, enabledSocials, customDiscordWebhook) {
@@ -316,16 +317,16 @@ async function distributeSocially(post, enabledSocials, customDiscordWebhook) {
         results.push(await postToDiscord(post, customDiscordWebhook));
     }
     if (enabledSocials.includes('twitter')) {
-        results.push(await postToTwitter(post));
+        results.push(await postToTwitter());
     }
     if (enabledSocials.includes('linkedin')) {
-        results.push(await postToLinkedIn(post));
+        results.push(await postToLinkedIn());
     }
     return results;
 }
-async function postToTwitter(post) {
+async function postToTwitter() {
     return { platform: 'twitter', status: 'pending_setup' };
 }
-async function postToLinkedIn(post) {
+async function postToLinkedIn() {
     return { platform: 'linkedin', status: 'pending_setup' };
 }

@@ -156,9 +156,9 @@ export default function AILabsPanel({ onSwitchPanel }: AILabsPanelProps) {
     const selectedModel = activeModels[activeProvider] || activeP.model;
 
     try {
-      let endpoint = activeP.endpoint;
-      let body: any = {};
-      let headers: Record<string, string> = { "Content-Type": "application/json" };
+      const endpoint = activeP.endpoint;
+      let body: Record<string, unknown> = {};
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
       let fetchUrl = endpoint;
 
       if (activeP.apiType === "anthropic") {
@@ -461,14 +461,14 @@ export default function AILabsPanel({ onSwitchPanel }: AILabsPanelProps) {
                     {m.role === "ai" ? (
                       <ReactMarkdown
                         components={{
-                          code: ({ node, inline, className, children, ...props }: any) => {
+                          code: ({ className, children }) => {
                             const match = /language-(\w+)/.exec(className || "");
-                            return !inline && match ? (
+                            return match ? (
                               <div style={{ background: "rgba(0,0,0,0.5)", padding: "0.5rem", borderRadius: "6px", overflowX: "auto", margin: "0.5rem 0", border: "1px solid var(--dev-border)" }}>
-                                <code className={className} {...props}>{children}</code>
+                                <code className={className}>{children}</code>
                               </div>
                             ) : (
-                              <code style={{ background: "rgba(255,255,255,0.1)", padding: "2px 4px", borderRadius: "4px" }} {...props}>
+                              <code style={{ background: "rgba(255,255,255,0.1)", padding: "2px 4px", borderRadius: "4px" }}>
                                 {children}
                               </code>
                             );

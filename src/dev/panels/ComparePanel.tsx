@@ -47,7 +47,7 @@ export default function ComparePanel() {
       try {
         let endpoint = "";
         let body = {};
-        let headers: Record<string, string> = { "Content-Type": "application/json" };
+        const headers: Record<string, string> = { "Content-Type": "application/json" };
 
         if (p.id === "claude") {
           endpoint = "https://api.anthropic.com/v1/messages";

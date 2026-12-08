@@ -1,6 +1,6 @@
 // src/dev/DevModePortal.tsx
 // The full Lorapok Labs Developer Mode workspace
-import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
+import React, { useState, useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
 import { DevAuthProvider, OfficeGate, useDevAuth } from "./DevAuth";
 import AILabsPanel from "./panels/AILabsPanel";
 import BlogPanel from "./panels/BlogPanel";
@@ -192,7 +192,7 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
       return false;
     }
   });
-  const [mailFocusTarget, setMailFocusTarget] = useState<{ mailbox?: string; threadId?: string } | null>(null);
+  const [mailFocusTarget] = useState<{ mailbox?: string; threadId?: string } | null>(null);
   const mainRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -356,6 +356,7 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
     if (!user) return;
     getUnreadSummary().then(setUnreadSummary).catch(() => {});
   }, [user]);
+  const switchToMailbox = useEffectEvent(() => switchPanel("mail"));
 
   useEffect(() => {
     if (!user) return;
@@ -364,7 +365,7 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
     const onSwMessage = (ev: MessageEvent) => {
       if (ev.data?.type === "LORAPOK_MAILBOX_FOCUS") {
         refreshUnread();
-        switchPanel("mail");
+        switchToMailbox();
       }
     };
     if ("serviceWorker" in navigator) {

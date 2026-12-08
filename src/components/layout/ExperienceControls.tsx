@@ -29,13 +29,17 @@ const MOTION_KEY = 'lorapok-motion-mode-v2';
 const MOOD_KEY = 'lorapok-ribo-mood';
 
 function readMood(): RiboMood {
-  const stored = localStorage.getItem(MOOD_KEY);
-  return MOODS.some((mood) => mood.id === stored) ? (stored as RiboMood) : 'curious';
+  try {
+    const stored = localStorage.getItem(MOOD_KEY);
+    return MOODS.some((mood) => mood.id === stored) ? (stored as RiboMood) : 'curious';
+  } catch { return 'curious'; }
 }
 
 function readMotionMode(): MotionMode {
-  const stored = localStorage.getItem(MOTION_KEY);
-  return stored === 'active' || stored === 'paused' || stored === 'system' ? stored : 'system';
+  try {
+    const stored = localStorage.getItem(MOTION_KEY);
+    return stored === 'active' || stored === 'paused' || stored === 'system' ? stored : 'system';
+  } catch { return 'system'; }
 }
 
 export default function ExperienceControls() {
@@ -62,7 +66,7 @@ export default function ExperienceControls() {
 
   useEffect(() => {
     document.documentElement.dataset.riboMood = mood;
-    localStorage.setItem(MOOD_KEY, mood);
+    try { localStorage.setItem(MOOD_KEY, mood); } catch { /* Use in-memory preferences when storage is unavailable. */ }
   }, [mood]);
 
   useEffect(() => {
@@ -75,7 +79,7 @@ export default function ExperienceControls() {
   useEffect(() => {
     document.documentElement.classList.toggle('lp-motion-paused', motionMode === 'paused');
     document.documentElement.classList.toggle('lp-motion-force', motionMode === 'active');
-    localStorage.setItem(MOTION_KEY, motionMode);
+    try { localStorage.setItem(MOTION_KEY, motionMode); } catch { /* Use in-memory preferences when storage is unavailable. */ }
   }, [motionMode]);
 
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { runtimeProcess, AgentPost } from './contracts';
 // agent/broadcastLivePost.ts
 // Live Deployment Verifier and Synchronized Social Broadcaster for LoLaBo
 // Guarantees that Discord notifications are ONLY sent AFTER the website is built and live (HTTP 200)
@@ -10,14 +11,14 @@ import { distributeSocially } from './distributor';
 try {
   const rootEnv = path.resolve(__dirname, '../.env');
   const localEnv = path.resolve(__dirname, '.env');
-  if (typeof (process as any).loadEnvFile === 'function') {
+  if (typeof runtimeProcess.loadEnvFile === 'function') {
     if (fs.existsSync(localEnv)) {
-      (process as any).loadEnvFile(localEnv);
+      runtimeProcess.loadEnvFile(localEnv);
     } else if (fs.existsSync(rootEnv)) {
-      (process as any).loadEnvFile(rootEnv);
+      runtimeProcess.loadEnvFile(rootEnv);
     }
   }
-} catch (e) {}
+} catch { /* Optional source unavailable; retain the existing fallback. */ }
 
 const PENDING_FILE = path.resolve(__dirname, '.pending-broadcast.json');
 
@@ -41,7 +42,7 @@ async function verifyUrlLive(url: string): Promise<boolean> {
       if (res.status === 200 || res.status === 301 || res.status === 308) {
         return true;
       }
-    } catch {}
+    } catch { /* Optional source unavailable; retain the existing fallback. */ }
   }
   return false;
 }
@@ -54,7 +55,7 @@ async function main() {
     return;
   }
 
-  let broadcastData: any;
+  let broadcastData: { post?: AgentPost; enabledSocials?: string[] };
   try {
     broadcastData = JSON.parse(fs.readFileSync(PENDING_FILE, 'utf8'));
   } catch (err) {
@@ -114,7 +115,7 @@ async function main() {
         fs.unlinkSync(PENDING_FILE);
         console.log("🧹 Cleaned up .pending-broadcast.json");
       }
-    } catch {}
+    } catch { /* Optional source unavailable; retain the existing fallback. */ }
   }
 }
 

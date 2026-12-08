@@ -52,7 +52,7 @@ ${diff}`;
     try {
       let endpoint = "";
       let body = {};
-      let headers: Record<string, string> = { "Content-Type": "application/json" };
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
       
       const systemInstruction = "You are a senior developer who is great at explaining technical changes to product managers and clients. You are concise and focus on impact.";
       

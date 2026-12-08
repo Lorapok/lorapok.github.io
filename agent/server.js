@@ -1,7 +1,4 @@
 "use strict";
-// agent/server.ts
-// LoLaBo Autonomous Content & Intelligence Microservice
-// High-performance, self-contained HTTP microservice with RESTful API & daemon scheduler
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     var desc = Object.getOwnPropertyDescriptor(m, k);
@@ -38,6 +35,10 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.executeDispatch = executeDispatch;
 exports.startServer = startServer;
+const contracts_1 = require("./contracts");
+// agent/server.ts
+// LoLaBo Autonomous Content & Intelligence Microservice
+// High-performance, self-contained HTTP microservice with RESTful API & daemon scheduler
 const http = __importStar(require("http"));
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
@@ -54,16 +55,16 @@ const security_1 = require("./security");
 try {
     const rootEnv = path.resolve(__dirname, '../.env');
     const localEnv = path.resolve(__dirname, '.env');
-    if (typeof process.loadEnvFile === 'function') {
+    if (typeof contracts_1.runtimeProcess.loadEnvFile === 'function') {
         if (fs.existsSync(localEnv)) {
-            process.loadEnvFile(localEnv);
+            contracts_1.runtimeProcess.loadEnvFile(localEnv);
         }
         else if (fs.existsSync(rootEnv)) {
-            process.loadEnvFile(rootEnv);
+            contracts_1.runtimeProcess.loadEnvFile(rootEnv);
         }
     }
 }
-catch (e) { }
+catch { /* Optional source unavailable; retain the existing fallback. */ }
 // ─── Environment & Config ───
 const PORT = parseInt(process.env.PORT || '8080', 10);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -80,7 +81,7 @@ function loadServiceAccount() {
             if (parsed && parsed.project_id)
                 return parsed;
         }
-        catch (e) { }
+        catch { /* Optional source unavailable; retain the existing fallback. */ }
     }
     // 2. Direct string or file path in FIREBASE_SERVICE_ACCOUNT
     if (process.env.FIREBASE_SERVICE_ACCOUNT) {
@@ -89,7 +90,7 @@ function loadServiceAccount() {
             try {
                 raw = JSON.parse(raw);
             }
-            catch (e) { }
+            catch { /* Optional source unavailable; retain the existing fallback. */ }
         }
         if (typeof raw === 'string' && raw.startsWith('{')) {
             try {
@@ -97,7 +98,7 @@ function loadServiceAccount() {
                 if (parsed && parsed.project_id)
                     return parsed;
             }
-            catch (e) { }
+            catch { /* Optional source unavailable; retain the existing fallback. */ }
         }
         else if (typeof raw === 'string' && fs.existsSync(raw)) {
             try {
@@ -105,7 +106,7 @@ function loadServiceAccount() {
                 if (parsed && parsed.project_id)
                     return parsed;
             }
-            catch (e) { }
+            catch { /* Optional source unavailable; retain the existing fallback. */ }
         }
     }
     // 3. Known file paths
@@ -127,7 +128,7 @@ function loadServiceAccount() {
                     return parsed;
                 }
             }
-            catch (e) { }
+            catch { /* Optional source unavailable; retain the existing fallback. */ }
         }
     }
     return null;
@@ -189,7 +190,7 @@ async function syncDatabaseOnStartup() {
         }
     }
     catch (err) {
-        console.warn("⚠️ Cloud Firestore startup sync notice:", err.message);
+        console.warn("⚠️ Cloud Firestore startup sync notice:", (0, contracts_1.errorMessage)(err));
     }
 }
 const telemetry = {
@@ -238,14 +239,14 @@ function parseJsonBody(req) {
         });
         req.on('end', () => {
             if (tooLarge)
-                return reject(new Error('Payload too large'));
+                return reject(new contracts_1.ServiceInputError('Payload too large', 413));
             if (!raw)
                 return resolve({});
             try {
-                resolve(JSON.parse(raw));
+                resolve((0, contracts_1.parseServiceRequest)(JSON.parse(raw)));
             }
-            catch (err) {
-                reject(err);
+            catch {
+                reject(new contracts_1.ServiceInputError("Invalid JSON request body"));
             }
         });
         req.on('error', reject);
@@ -377,7 +378,7 @@ async function executeDispatch(options = {}) {
                     config = { ...config, ...configDoc.data() };
                 }
             }
-            catch (e) {
+            catch {
                 console.warn("⚠️ Could not fetch remote Firestore config; using environment fallback.");
             }
         }
@@ -389,7 +390,8 @@ async function executeDispatch(options = {}) {
             news = [{
                     title: options.customTopic,
                     content: `In-depth architectural investigation into ${options.customTopic}`,
-                    url: 'https://lorapok.tech/blog',
+                    link: 'https://lorapok.tech/blog',
+                    pubDate: new Date().toISOString(),
                     source: 'Microservice Trigger'
                 }];
         }
@@ -508,7 +510,7 @@ async function executeDispatch(options = {}) {
     }
     catch (err) {
         telemetry.lastDispatchStatus = "failed";
-        telemetry.lastError = err.message || String(err);
+        telemetry.lastError = (0, contracts_1.errorMessage)(err) || String(err);
         console.error("💥 [LoLaBo Microservice] Dispatch failed:", err);
         throw err;
     }
@@ -547,7 +549,7 @@ function startAutonomousDaemon(intervalHours = 1) {
             }
         }
         catch (startupErr) {
-            console.warn("⚠️ [LoLaBo Daemon Startup Catch-up] Notice:", startupErr.message);
+            console.warn("⚠️ [LoLaBo Daemon Startup Catch-up] Notice:", (0, contracts_1.errorMessage)(startupErr));
         }
     }, 3000);
     setInterval(async () => {
@@ -628,7 +630,7 @@ const server = http.createServer(async (req, res) => {
                     });
                 }
             }
-            catch (err) {
+            catch {
                 // Fall back to local posts cache smoothly
             }
         }
@@ -670,7 +672,7 @@ const server = http.createServer(async (req, res) => {
             return sendJson(res, 200, result);
         }
         catch (err) {
-            return sendJson(res, 500, { error: err.message || 'Dispatch failed' });
+            return sendJson(res, err instanceof contracts_1.ServiceInputError ? err.status : 500, { error: (0, contracts_1.errorMessage)(err) || 'Dispatch failed' });
         }
     }
     // 6. Generate Custom Article On Demand (POST /api/generate)
@@ -688,7 +690,7 @@ const server = http.createServer(async (req, res) => {
             return sendJson(res, 200, result);
         }
         catch (err) {
-            return sendJson(res, 500, { error: err.message || 'Generation failed' });
+            return sendJson(res, err instanceof contracts_1.ServiceInputError ? err.status : 500, { error: (0, contracts_1.errorMessage)(err) || 'Generation failed' });
         }
     }
     // 7. Test Discord Webhook Notification & Rich Embed Template (POST /api/test-discord)
@@ -734,7 +736,7 @@ const server = http.createServer(async (req, res) => {
             });
         }
         catch (err) {
-            return sendJson(res, 500, { error: err.message || 'Failed to dispatch Discord test notification' });
+            return sendJson(res, err instanceof contracts_1.ServiceInputError ? err.status : 500, { error: (0, contracts_1.errorMessage)(err) || 'Failed to dispatch Discord test notification' });
         }
     }
     // 8. Validate Candidate Post Duplication (POST /api/validate-post)
@@ -751,7 +753,7 @@ const server = http.createServer(async (req, res) => {
             const validation = (0, validator_1.validateDuplicatePost)({
                 title: body.title,
                 slug: body.slug
-            }, posts, body.threshold ? parseFloat(body.threshold) : 0.55);
+            }, posts, body.threshold ? Number(body.threshold) : 0.55);
             return sendJson(res, 200, {
                 candidateTitle: body.title,
                 validation,
@@ -759,7 +761,7 @@ const server = http.createServer(async (req, res) => {
             });
         }
         catch (err) {
-            return sendJson(res, 500, { error: err.message || 'Validation failed' });
+            return sendJson(res, err instanceof contracts_1.ServiceInputError ? err.status : 500, { error: (0, contracts_1.errorMessage)(err) || 'Validation failed' });
         }
     }
     // 9. Refresh Static Data & Sitemaps (POST /api/export)
@@ -772,7 +774,7 @@ const server = http.createServer(async (req, res) => {
             return sendJson(res, 200, { success: true, exportedPosts: count });
         }
         catch (err) {
-            return sendJson(res, 500, { error: err.message || 'Export failed' });
+            return sendJson(res, err instanceof contracts_1.ServiceInputError ? err.status : 500, { error: (0, contracts_1.errorMessage)(err) || 'Export failed' });
         }
     }
     // 10. Prometheus / OpenTelemetry Metrics (GET /metrics)

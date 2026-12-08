@@ -1,35 +1,15 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
+import PdfPreview from './PdfPreview';
 import remarkGfm from "remark-gfm";
 import {
   Download, ExternalLink, FileCode2, FileImage, FileText, Film,
   Maximize2, Minimize2, Music, RotateCw, X, ZoomIn, ZoomOut,
 } from "lucide-react";
 
-export type UniversalFileKind = "markdown" | "image" | "pdf" | "video" | "audio" | "code" | "other";
-
-export interface UniversalFileItem {
-  id: string;
-  title: string;
-  fileKind?: UniversalFileKind;
-  fileUrl?: string;
-  mimeType?: string;
-  fileSize?: number;
-  content?: string;
-}
-
-export function detectFileKind(mimeType = "", name = ""): UniversalFileKind {
-  const m = mimeType.toLowerCase();
-  const ext = name.toLowerCase().split(".").pop() || "";
-  if (m.startsWith("image/") || ["png", "jpg", "jpeg", "webp", "gif", "svg", "avif"].includes(ext)) return "image";
-  if (m === "application/pdf" || ext === "pdf") return "pdf";
-  if (m.startsWith("video/") || ["mp4", "webm", "mov", "mkv", "m4v"].includes(ext)) return "video";
-  if (m.startsWith("audio/") || ["mp3", "wav", "ogg", "m4a", "flac"].includes(ext)) return "audio";
-  if (["md", "markdown"].includes(ext)) return "markdown";
-  if (["json", "csv", "txt", "ts", "tsx", "js", "jsx", "py", "sql", "yml", "yaml", "css", "html"].includes(ext) || m.startsWith("text/")) return "code";
-  return "other";
-}
+import { detectFileKind, type UniversalFileKind, type UniversalFileItem } from "../../lib/filePreview";
+export type { UniversalFileKind, UniversalFileItem } from "../../lib/filePreview";
 
 function formatBytes(bytes?: number): string {
   if (!bytes || bytes <= 0) return "";
@@ -105,11 +85,7 @@ export function UniversalFileViewer({ item }: { item: UniversalFileItem }) {
             height: isFull ? "80vh" : "min(68vh, 620px)",
           }}
         >
-          <iframe
-            src={`${item.fileUrl}#toolbar=1&navpanes=0`}
-            title={item.title}
-            style={{ width: "100%", height: "100%", border: 0 }}
-          />
+          <PdfPreview url={item.fileUrl} title={item.title} />
         </motion.div>
       );
     }

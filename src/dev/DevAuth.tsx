@@ -20,7 +20,7 @@ import {
 } from "firebase/auth";
 import QRCode from "qrcode";
 import { auth, googleProvider, isFirebaseConfigured, db } from "../lib/firebase";
-import { collection, addDoc, serverTimestamp, setDoc, doc, getDoc, onSnapshot, deleteDoc } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, setDoc, doc, getDoc, getDocFromServer, onSnapshot, deleteDoc } from "firebase/firestore";
 import { AI_PROVIDERS, type AIProviderId } from "./constants/providers";
 import {
   hasOfficePermission,
@@ -118,17 +118,6 @@ const TRUSTED_DEVICE_PREFIX = "lpk_trusted_device_v1_";
 const TRUSTED_UNLOCK_LEASE_PREFIX = "lpk_trusted_unlock_v1_";
 const ACCESS_PROFILE_CACHE_PREFIX = "lpk_access_profile_v1_";
 const REMEMBER_DAYS_KEY = "lpk_remember_browser_days";
-
-function readCachedAccessProfile(uid: string): OfficeAccessProfile | null {
-  try {
-    const raw = localStorage.getItem(`${ACCESS_PROFILE_CACHE_PREFIX}${uid}`);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as OfficeAccessProfile;
-    return parsed?.uid === uid ? parsed : null;
-  } catch {
-    return null;
-  }
-}
 
 function writeCachedAccessProfile(uid: string, profile: OfficeAccessProfile | null) {
   try {
@@ -360,6 +349,8 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
   const [secondFactorResolver, setSecondFactorResolver] = useState<MultiFactorResolver | null>(null);
   const [secondFactorSecret, setSecondFactorSecret] = useState<TotpSecret | null>(null);
   const [secondFactorEnrollment, setSecondFactorEnrollment] = useState<SecondFactorEnrollment | null>(null);
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [signingIn, setSigningIn] = useState(false);
   const [currentDeviceId] = useState<string>(() => getOrCreateLocalDeviceId());
   const [trustedDevices, setTrustedDevices] = useState<TrustedDeviceRecord[]>([]);
   const [isCurrentDeviceTrusted, setIsCurrentDeviceTrusted] = useState<boolean>(false);
@@ -395,19 +386,15 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     const userRef = doc(db, "users", user.uid);
 
     const provisionAndSubscribe = async () => {
-      const cached = readCachedAccessProfile(user.uid);
-      if (cached) {
-        setAccessProfile(cached);
-        setAccessLoading(false);
-      } else {
-        setAccessLoading(true);
-      }
+      setAccessProfile(null);
+      setAccessLoading(true);
+      writeCachedAccessProfile(user.uid, null);
       const timeoutId = window.setTimeout(() => {
         if (!disposed) setAccessLoading(false);
       }, 3500);
       try {
         const email = (user.email || "").trim().toLowerCase();
-        const current = await getDoc(userRef);
+        const current = await getDocFromServer(userRef);
         let initialAccess: Pick<OfficeAccessProfile, "role" | "status"> | null = null;
         let shouldAcceptInvitation = false;
 
@@ -438,9 +425,10 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
         }
 
         if (disposed) return;
-        unsubscribe = onSnapshot(userRef, (snapshot) => {
+        unsubscribe = onSnapshot(userRef, { includeMetadataChanges: true }, (snapshot) => {
+          if (disposed) return;
           const data = snapshot.data();
-          if (!data) {
+          if (!data || snapshot.metadata.fromCache) {
             setAccessProfile(null);
             setAccessLoading(false);
             return;
@@ -474,14 +462,14 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
             });
           }
         }, () => {
+          if (disposed) return;
           setAccessProfile(null);
           setAccessLoading(false);
         });
       } catch (err) {
+        if (disposed) return;
         console.error("Failed to initialize Office access:", err);
-        if (!readCachedAccessProfile(user.uid)) {
-          setAccessProfile(null);
-        }
+        setAccessProfile(null);
         setAccessLoading(false);
       } finally {
         window.clearTimeout(timeoutId);
@@ -525,6 +513,8 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
 
       unsub = onAuthStateChanged(auth, async (u) => {
         setUser(u);
+        setTrustedDevices([]);
+        setIsCurrentDeviceTrusted(false);
         setLoading(false);
         if (!u) {
           setAccessProfile(null);
@@ -561,7 +551,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
           if (deviceUnlocked) {
             sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, u.uid);
             sessionStorage.setItem("lpk_mfa_verified_uid", u.uid);
-            writeUnlockLease(u.uid, rememberBrowserDays);
+            writeUnlockLease(u.uid, getStoredRememberDays());
             setSecondFactorState("verified");
           } else {
             setSecondFactorState(hasDevicePin ? "device-pin" : "setup-device-pin");
@@ -626,8 +616,6 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const [loginError, setLoginError] = useState<string | null>(null);
-  const [signingIn, setSigningIn] = useState(false);
 
   const handleSignIn = async () => {
     if (!isFirebaseConfigured) {
@@ -764,12 +752,9 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isFirebaseConfigured || !user) {
-      setTrustedDevices([]);
-      setIsCurrentDeviceTrusted(false);
       return;
     }
     const localTrusted = getLocalTrustedDevice(user.uid);
-    setIsCurrentDeviceTrusted(Boolean(localTrusted && localTrusted.deviceId === currentDeviceId));
     const unsub = onSnapshot(
       collection(db, `users/${user.uid}/trusted_devices`),
       (snapshot) => {
@@ -778,7 +763,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
           .filter((d) => !d.expiresAt || Date.parse(d.expiresAt) > Date.now());
         setTrustedDevices(list);
         const remoteMatch = list.some((d) => d.deviceId === currentDeviceId);
-        if (localTrusted && !remoteMatch && list.length > 0) {
+        if (localTrusted && !remoteMatch) {
           localStorage.removeItem(`${TRUSTED_DEVICE_PREFIX}${user.uid}`);
           setIsCurrentDeviceTrusted(false);
         } else if (remoteMatch) {
@@ -786,7 +771,8 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
         }
       },
       () => {
-        setTrustedDevices(localTrusted ? [localTrusted] : []);
+        setTrustedDevices([]);
+        setIsCurrentDeviceTrusted(false);
       }
     );
     return unsub;
@@ -1077,7 +1063,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
 
   const role = accessProfile?.role || "viewer";
   const accessStatus = accessProfile?.status || "pending";
-  const hasOfficeRoleAccess = Boolean(user && accessProfile && accessStatus === "active" && hasOfficePermission(role, "view_office"));
+  const hasOfficeRoleAccess = Boolean(!accessLoading && user && accessProfile?.uid === user.uid && accessStatus === "active" && hasOfficePermission(role, "view_office"));
   const canAccessOffice = hasOfficeRoleAccess && secondFactorState === "verified";
   const can = (permission: OfficePermission) => canAccessOffice && hasOfficePermission(role, permission);
   const isAdmin = can("manage_users");

@@ -1,11 +1,12 @@
 "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.heuristicAudit = heuristicAudit;
+exports.auditArticle = auditArticle;
+const contracts_1 = require("./contracts");
 // agent/reviewer.ts
 // Autonomous Research Review Unit & Peer-Review Subagent for LoLaBo
 // Audits technical depth, mathematical models, code soundness, and citation validity before publication
 // Orchestrates the iterative critique & refinement loop if defects are detected
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.heuristicAudit = heuristicAudit;
-exports.auditArticle = auditArticle;
 const keyManager_1 = require("./keyManager");
 const modelValidator_1 = require("./modelValidator");
 const REVIEW_SYSTEM_PROMPT = `You are the LoLaBo Principal Academic Peer-Reviewer & Systems Verification Unit.
@@ -248,12 +249,12 @@ Please peer-review this technical draft against the 100-point academic standard 
                 }
             }
             catch (subErr) {
-                console.warn(`⚠️ [Research Review Unit] Review model ${reviewModel} failed:`, subErr.message);
+                console.warn(`⚠️ [Research Review Unit] Review model ${reviewModel} failed:`, (0, contracts_1.errorMessage)(subErr));
             }
         }
     }
     catch (err) {
-        console.warn("⚠️ AI Peer-Review request encountered error; falling back to heuristic audit:", err.message);
+        console.warn("⚠️ AI Peer-Review request encountered error; falling back to heuristic audit:", (0, contracts_1.errorMessage)(err));
     }
     return localVerdict;
 }
