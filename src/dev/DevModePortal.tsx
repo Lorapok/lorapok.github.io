@@ -554,6 +554,26 @@ function DevPortalInner({ onClose }: { onClose: () => void }) {
               {renderPanel()}
             </div>
           </div>
+          <footer className="dev-office-footer" aria-label="Office workspace footer">
+            <div className="dev-office-footer__left">
+              <span className="dev-footer-status"><span className="dev-status-pulse" /> Office Live · {OFFICE_ROLES[role].label}</span>
+              <span className="dev-office-footer__sep">·</span>
+              <span>Lorapok Labs Biological UI</span>
+            </div>
+            <div className="dev-office-footer__links">
+              <button type="button" onClick={() => switchPanel("meetings")}>Parasito</button>
+              <button type="button" onClick={() => switchPanel("mail")}>Mailbox</button>
+              <button type="button" onClick={() => switchPanel("documents")}>Documents</button>
+              <button type="button" onClick={() => switchPanel("microservices")}>Microservices</button>
+              <a href="/privacy/" target="_blank" rel="noreferrer">Privacy</a>
+              <a href="/terms/" target="_blank" rel="noreferrer">Terms</a>
+              <a href="/security/" target="_blank" rel="noreferrer">Security</a>
+              <a href="https://github.com/Lorapok" target="_blank" rel="noreferrer">GitHub</a>
+            </div>
+            <div className="dev-office-footer__right">
+              <span>© {new Date().getFullYear()} Lorapok Labs · Dhaka</span>
+            </div>
+          </footer>
         </main>
       </div>
 
