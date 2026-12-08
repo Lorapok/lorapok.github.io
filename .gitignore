@@ -39,3 +39,4 @@ agent/.credentials/
 agent/.pending-broadcast.json
 *.pending-broadcast.json
 .playwright-mcp/
+.loragent/
