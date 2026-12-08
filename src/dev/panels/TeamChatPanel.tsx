@@ -197,8 +197,12 @@ export const TeamChatPanel: React.FC<{ onUnreadChange?: (count: number) => void 
       setPresenceMap(next);
     }, () => {});
 
-    const unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
-      const isMainAdmin = myEmail.toLowerCase() === "mdshuvo40@gmail.com";
+    const isMainAdmin = myEmail.toLowerCase() === "mdshuvo40@gmail.com";
+    const usersQuery = isMainAdmin
+      ? collection(db, "users")
+      : query(collection(db, "users"), where("email", "!=", "mdshuvo40@gmail.com"));
+
+    const unsubUsers = onSnapshot(usersQuery, (snap) => {
       const list: PresenceUser[] = [];
       snap.docs.forEach((d) => {
         const data = d.data();

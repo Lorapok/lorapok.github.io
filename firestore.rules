@@ -380,7 +380,8 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if signedIn() && (
         request.auth.uid == userId
-        || isAccessAdmin()
+        || isSuperAdmin()
+        || (isAccessAdmin() && resource.data.email != "mdshuvo40@gmail.com")
         || (hasUserRecord() && currentUser().status == "active" && resource.data.email != "mdshuvo40@gmail.com")
       );
       allow create: if signedIn()
