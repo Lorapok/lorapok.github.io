@@ -374,6 +374,8 @@ export default function AgentsPage() {
                         {selectedAgent.command}
                       </code>
                       <button
+                        type="button"
+                        aria-label={copiedSlug === selectedAgent.id ? "Summon command copied" : "Copy summon command"}
                         onClick={() =>
                           handleCopy(selectedAgent.command, selectedAgent.id)
                         }
