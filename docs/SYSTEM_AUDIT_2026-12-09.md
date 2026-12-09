@@ -23,6 +23,7 @@ surfaces and do not claim that every possible defect has been discovered.
 | 13 | Vulnerable transitive dependency | Compatible root and agent dependency updates; audits report zero vulnerabilities. |
 | 14 | LoLaBo CI failed to push its automation branch | Observed `stale info` in the failed run. Fetch the actual automation tip before `--force-with-lease`, and capture publication changes before committing rather than checking an emptied index. |
 | 15 | Frontend deployment omitted rules and quality gates | Add lint/tests/agent build and a verified, idempotent Firebase Rules release. Embed `release.json` with the deployment commit for live verification. |
+| 16 | Private Firestore access did not enforce the Office MFA requirement | Reproduced a single-factor administrator reading private records. Require verified email and Firebase second-factor claim for active-role access, private user data/chat and device writes. Keep own-profile/invitation setup and device-metadata reads available before MFA. Browser leases/PIN/cross-tab unlocks also require the Firebase claim. Expanded RBAC/chat emulator regressions cover valid MFA, absent/invalid claims and onboarding. |
 
 ## Validation
 
