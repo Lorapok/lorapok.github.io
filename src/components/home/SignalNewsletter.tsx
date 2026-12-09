@@ -1,8 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { ArrowRight, CheckCircle2, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
-import { db, isFirebaseConfigured } from "../../lib/firebase";
 
 type SubscribeState = "idle" | "submitting" | "success" | "error";
 
@@ -29,15 +27,11 @@ export default function SignalNewsletter() {
       setMessage("Enter a valid email address.");
       return;
     }
-    if (!isFirebaseConfigured) {
-      setState("error");
-      setMessage("Subscriptions are temporarily unavailable. Please try again shortly.");
-      return;
-    }
-
     setState("submitting");
     setMessage("");
     try {
+      const [{ doc, serverTimestamp, setDoc }, { db, isFirebaseConfigured }] = await Promise.all([import("firebase/firestore"), import("../../lib/firebase")]);
+      if (!isFirebaseConfigured) throw new Error("Subscriptions unavailable");
       await setDoc(doc(db, "newsletter_subscribers", normalizedEmail), {
         email: normalizedEmail,
         source: "home_newsletter",

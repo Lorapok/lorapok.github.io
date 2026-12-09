@@ -5,6 +5,7 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
+    manifest: true,
     chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {

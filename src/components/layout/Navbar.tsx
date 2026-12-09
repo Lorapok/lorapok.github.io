@@ -1,3 +1,4 @@
+import OptimizedImage from "../OptimizedImage";
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 
@@ -63,7 +64,7 @@ export default function Navbar() {
       />
       <nav className="nav" aria-label="Main">
         <Link to="/" className="logo-type" onClick={() => handleNavigation('/')} aria-label="Lorapok Labs home">
-          <img src="/assets/ribo/ribo-curious.webp" alt="" aria-hidden="true" /> lorapok <span>labs.</span>
+          <OptimizedImage src="/assets/ribo/ribo-curious.webp" alt="" aria-hidden="true" sizes="64px" loading="eager" /> lorapok <span>labs.</span>
         </Link>
         <div id="primary-navigation" className={`nav-links${open ? ' open' : ''}`}>
           {navLinks.map((l) => (

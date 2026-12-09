@@ -1,3 +1,4 @@
+import OptimizedImage from "../OptimizedImage";
 import { Bot, Pause, Play, Send, Settings2, Sparkles, X } from 'lucide-react';
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -139,7 +140,7 @@ export default function ExperienceControls() {
         onClick={() => setOpen((value) => !value)}
       >
         <span className="assistant-trigger-visual">
-          <img className="ribo-control-avatar" src="/assets/ribo/collections/system-guide.webp" alt="" aria-hidden="true" />
+          <OptimizedImage sizes="64px" loading="eager" className="ribo-control-avatar" src="/assets/ribo/collections/system-guide.webp" alt="" aria-hidden="true" />
           <i className={configured ? 'connected' : ''} aria-hidden="true" />
         </span>
         <span><strong>Ask Ribo</strong><small>{paused ? 'Motion reduced · open to enable' : (configured ? 'AI assistant ready' : 'System guide')}</small></span>

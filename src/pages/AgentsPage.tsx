@@ -171,6 +171,7 @@ export default function AgentsPage() {
           </div>
         </div>
 
+        <h2 className="sr-only">Agent and skill catalog</h2>
         {/* Result Counter */}
         <div className="max-w-7xl mx-auto flex items-center justify-between text-xs font-mono text-gray-500 mb-6 px-1">
           <span>

@@ -1,0 +1,4278 @@
+{
+  "/assets/generated/scenes/agent-command-deck.webp": {
+    "width": 1752,
+    "height": 897,
+    "candidates": [
+      {
+        "src": "/assets/responsive/agent-command-deck-128-78f9092f62b4.webp",
+        "width": 128,
+        "height": 66,
+        "bytes": 2522
+      },
+      {
+        "src": "/assets/responsive/agent-command-deck-192-6cb9a915bf04.webp",
+        "width": 192,
+        "height": 98,
+        "bytes": 4580
+      },
+      {
+        "src": "/assets/responsive/agent-command-deck-384-1086986641e0.webp",
+        "width": 384,
+        "height": 197,
+        "bytes": 12814
+      },
+      {
+        "src": "/assets/responsive/agent-command-deck-768-8b668f2494f5.webp",
+        "width": 768,
+        "height": 393,
+        "bytes": 33182
+      },
+      {
+        "src": "/assets/responsive/agent-command-deck-1280-e1b87b61cef8.webp",
+        "width": 1280,
+        "height": 655,
+        "bytes": 63268
+      }
+    ],
+    "sourceHash": "e512b3be1c17cfe5c7ffd14d8d74c48d8c3b09bcd73b513c5e484804c8bcba3f",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/generated/scenes/collective-studio.webp": {
+    "width": 1672,
+    "height": 941,
+    "candidates": [
+      {
+        "src": "/assets/responsive/collective-studio-128-527229613a0e.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3712
+      },
+      {
+        "src": "/assets/responsive/collective-studio-192-bea10b8db066.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 7148
+      },
+      {
+        "src": "/assets/responsive/collective-studio-384-6cae3c6fee5e.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 20752
+      },
+      {
+        "src": "/assets/responsive/collective-studio-768-f375dc5c09f7.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 56062
+      },
+      {
+        "src": "/assets/responsive/collective-studio-1280-b4259bb894c5.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 109094
+      }
+    ],
+    "sourceHash": "5914cf616032b9f3289213923019452f1d97d3d87e43c2b77ccdabb56ac27482",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/generated/scenes/lolabo-living-archive.webp": {
+    "width": 1672,
+    "height": 941,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lolabo-living-archive-128-a3ef321c1b2c.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3416
+      },
+      {
+        "src": "/assets/responsive/lolabo-living-archive-192-97b0dc2c2429.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6572
+      },
+      {
+        "src": "/assets/responsive/lolabo-living-archive-384-ad42b8e34a59.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 19830
+      },
+      {
+        "src": "/assets/responsive/lolabo-living-archive-768-b3312368820e.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 55154
+      },
+      {
+        "src": "/assets/responsive/lolabo-living-archive-1280-860940412671.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 107158
+      }
+    ],
+    "sourceHash": "1c128726a05899248dbe32b7c5c53d1075e2a1725618c4efaeab6dde62a97e2a",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/atlas-social.jpg": {
+    "width": 1500,
+    "height": 500,
+    "candidates": [
+      {
+        "src": "/assets/responsive/atlas-social-128-e0999c0e6b14.webp",
+        "width": 128,
+        "height": 42,
+        "bytes": 810
+      },
+      {
+        "src": "/assets/responsive/atlas-social-192-817faa0ce918.webp",
+        "width": 192,
+        "height": 64,
+        "bytes": 1580
+      },
+      {
+        "src": "/assets/responsive/atlas-social-384-dd10e342290f.webp",
+        "width": 384,
+        "height": 128,
+        "bytes": 4946
+      },
+      {
+        "src": "/assets/responsive/atlas-social-768-e69413adf90c.webp",
+        "width": 768,
+        "height": 256,
+        "bytes": 14374
+      },
+      {
+        "src": "/assets/responsive/atlas-social-1280-6bc60490d8ce.webp",
+        "width": 1280,
+        "height": 427,
+        "bytes": 29622
+      }
+    ],
+    "sourceHash": "d69b1a819ac893b3558845743e2be2ef63ecaea6aa91a9e3ffeb01c1cb5baf46",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/cursor-monitor-preview.png": {
+    "width": 1280,
+    "height": 640,
+    "candidates": [
+      {
+        "src": "/assets/responsive/cursor-monitor-preview-128-91d0458d7ee2.webp",
+        "width": 128,
+        "height": 64,
+        "bytes": 1406
+      },
+      {
+        "src": "/assets/responsive/cursor-monitor-preview-192-bceb4a363392.webp",
+        "width": 192,
+        "height": 96,
+        "bytes": 2786
+      },
+      {
+        "src": "/assets/responsive/cursor-monitor-preview-384-43a45c6a77e8.webp",
+        "width": 384,
+        "height": 192,
+        "bytes": 7838
+      },
+      {
+        "src": "/assets/responsive/cursor-monitor-preview-768-39a4cf539ef3.webp",
+        "width": 768,
+        "height": 384,
+        "bytes": 23406
+      },
+      {
+        "src": "/assets/responsive/cursor-monitor-preview-1280-5be6ad9a372b.webp",
+        "width": 1280,
+        "height": 640,
+        "bytes": 48864
+      }
+    ],
+    "sourceHash": "0c95a6f1bbdd51d285525e37623b6b3008f2a879fed27c1048e6aa1b28184878",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/dcursor-logo.png": {
+    "width": 256,
+    "height": 256,
+    "candidates": [
+      {
+        "src": "/assets/responsive/dcursor-logo-128-1abea19631ec.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3216
+      },
+      {
+        "src": "/assets/responsive/dcursor-logo-192-69da383122d1.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 4998
+      },
+      {
+        "src": "/assets/responsive/dcursor-logo-256-074a6c916cec.webp",
+        "width": 256,
+        "height": 256,
+        "bytes": 6112
+      }
+    ],
+    "sourceHash": "e2562ddc5e76ebcd3dff03d0bcffd515aad0b92a17cd6ad54a172e98c5a86eae",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/freqghost-viz.png": {
+    "width": 1500,
+    "height": 400,
+    "candidates": [
+      {
+        "src": "/assets/responsive/freqghost-viz-128-a7646da3a5c9.webp",
+        "width": 128,
+        "height": 34,
+        "bytes": 956
+      },
+      {
+        "src": "/assets/responsive/freqghost-viz-192-7c2434980d17.webp",
+        "width": 192,
+        "height": 51,
+        "bytes": 1688
+      },
+      {
+        "src": "/assets/responsive/freqghost-viz-384-66ed08475866.webp",
+        "width": 384,
+        "height": 102,
+        "bytes": 4850
+      },
+      {
+        "src": "/assets/responsive/freqghost-viz-768-910e542f69ab.webp",
+        "width": 768,
+        "height": 205,
+        "bytes": 12656
+      },
+      {
+        "src": "/assets/responsive/freqghost-viz-1280-1dcece9684c7.webp",
+        "width": 1280,
+        "height": 341,
+        "bytes": 22992
+      }
+    ],
+    "sourceHash": "621a807f44f1398c9b7e2740e524a4eae7afcdf60a310851df4cae64a591e4db",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/airhockey-unity3d-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/airhockey-unity3d-product-v2-128-0dea86047e19.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3010
+      },
+      {
+        "src": "/assets/responsive/airhockey-unity3d-product-v2-192-33a86ac3c60b.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5346
+      },
+      {
+        "src": "/assets/responsive/airhockey-unity3d-product-v2-384-c3e9ef6ac7e7.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 13632
+      },
+      {
+        "src": "/assets/responsive/airhockey-unity3d-product-v2-768-95a8a97f2783.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 34170
+      },
+      {
+        "src": "/assets/responsive/airhockey-unity3d-product-v2-1280-965b68d2c5d4.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 70812
+      }
+    ],
+    "sourceHash": "58fb1dd38346fa38856e322c5d1b90cd1a8b11d4a4c90979117727ea64189775",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/arduino-laser-stop-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/arduino-laser-stop-product-v2-128-bc76f57e569a.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 2648
+      },
+      {
+        "src": "/assets/responsive/arduino-laser-stop-product-v2-192-bcb052fce278.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 4822
+      },
+      {
+        "src": "/assets/responsive/arduino-laser-stop-product-v2-384-4c112b4fb95f.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 13312
+      },
+      {
+        "src": "/assets/responsive/arduino-laser-stop-product-v2-768-a0da100a836d.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 33778
+      },
+      {
+        "src": "/assets/responsive/arduino-laser-stop-product-v2-1280-b5221406d34f.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 69734
+      }
+    ],
+    "sourceHash": "84bb2d27d96cb1689451739aacaee3aaecf3b98b6622ee2c08a58b6679bd496f",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/aswitchi-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/aswitchi-product-v2-128-3aeda6cb0276.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 2736
+      },
+      {
+        "src": "/assets/responsive/aswitchi-product-v2-192-d70da356bfd6.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 4662
+      },
+      {
+        "src": "/assets/responsive/aswitchi-product-v2-384-fcb71488c854.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 11910
+      },
+      {
+        "src": "/assets/responsive/aswitchi-product-v2-768-14ce692c7e6c.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 28792
+      },
+      {
+        "src": "/assets/responsive/aswitchi-product-v2-1280-6fffd7982331.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 58206
+      }
+    ],
+    "sourceHash": "59de631326c71a83b9bb8241e36e78d4fd3908983fc2cb930f51fc6592a8a84b",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/babla-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/babla-product-v2-128-d9d51d1f9b54.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 2804
+      },
+      {
+        "src": "/assets/responsive/babla-product-v2-192-826211d79c5e.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 4964
+      },
+      {
+        "src": "/assets/responsive/babla-product-v2-384-3c68319d7ea0.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 13180
+      },
+      {
+        "src": "/assets/responsive/babla-product-v2-768-8dbe3fc7763c.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 33058
+      },
+      {
+        "src": "/assets/responsive/babla-product-v2-1280-cd1ad9d77db4.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 70168
+      }
+    ],
+    "sourceHash": "e19f778a1253d0b6751f215f0e93613414b8af0824351559c14df8bd15544d7d",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/bangla-character-recognition-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/bangla-character-recognition-product-v2-128-60cf7ba2eebf.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 2556
+      },
+      {
+        "src": "/assets/responsive/bangla-character-recognition-product-v2-192-6bf46136d10e.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 4580
+      },
+      {
+        "src": "/assets/responsive/bangla-character-recognition-product-v2-384-99ca0a875608.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 11500
+      },
+      {
+        "src": "/assets/responsive/bangla-character-recognition-product-v2-768-2cc73900653e.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 30288
+      },
+      {
+        "src": "/assets/responsive/bangla-character-recognition-product-v2-1280-bc657f1e4e6d.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 67706
+      }
+    ],
+    "sourceHash": "4518a006b422a382f422c6bbff85f431b1e2abae59992ef281a5006c60dc7f5f",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/bnp-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/bnp-product-v2-128-667a4b91aaa7.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3026
+      },
+      {
+        "src": "/assets/responsive/bnp-product-v2-192-dcaebc438fb9.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5420
+      },
+      {
+        "src": "/assets/responsive/bnp-product-v2-384-ca155732e9cc.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 14426
+      },
+      {
+        "src": "/assets/responsive/bnp-product-v2-768-9f5fbbe615b5.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 35504
+      },
+      {
+        "src": "/assets/responsive/bnp-product-v2-1280-587c887bc8c1.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 72152
+      }
+    ],
+    "sourceHash": "1c9e51df4bd5ef59b1f021f91fcf34dd4dbb4acb4879599905f9ac9a384a4bcd",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/cloramf-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/cloramf-product-v2-128-eb7768ec82b6.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3352
+      },
+      {
+        "src": "/assets/responsive/cloramf-product-v2-192-48d6e7fa6d6a.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6078
+      },
+      {
+        "src": "/assets/responsive/cloramf-product-v2-384-d6fcfee85b43.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 16784
+      },
+      {
+        "src": "/assets/responsive/cloramf-product-v2-768-5cae960126f1.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 41810
+      },
+      {
+        "src": "/assets/responsive/cloramf-product-v2-1280-8c48f3c7348b.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 86686
+      }
+    ],
+    "sourceHash": "51dc2dc953f133521c720e22c30d13e5f4b0e3c971f3cbe1403e4ce7dcb48e45",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/cursor-curse-monitor-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/cursor-curse-monitor-product-v2-128-078e7bdac2f5.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3112
+      },
+      {
+        "src": "/assets/responsive/cursor-curse-monitor-product-v2-192-f6a2823b28d2.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5600
+      },
+      {
+        "src": "/assets/responsive/cursor-curse-monitor-product-v2-384-cd1161730609.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 14828
+      },
+      {
+        "src": "/assets/responsive/cursor-curse-monitor-product-v2-768-2edc2cb59b1b.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 37326
+      },
+      {
+        "src": "/assets/responsive/cursor-curse-monitor-product-v2-1280-dd24470f6fe0.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 77160
+      }
+    ],
+    "sourceHash": "01267648768cd0aef82c9d6def0ce0d32522720fe8e16f22018035c2794990fe",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/dcursor-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/dcursor-product-v2-128-8938dd0177f6.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3008
+      },
+      {
+        "src": "/assets/responsive/dcursor-product-v2-192-e757251711f6.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5392
+      },
+      {
+        "src": "/assets/responsive/dcursor-product-v2-384-edc29f98a5bd.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 14628
+      },
+      {
+        "src": "/assets/responsive/dcursor-product-v2-768-5ae0918883cf.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 37446
+      },
+      {
+        "src": "/assets/responsive/dcursor-product-v2-1280-a83389ec5ff8.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 77202
+      }
+    ],
+    "sourceHash": "571a47e0fdc059587937ec2cd91db0b7da517a0b8c6735113e0ba86ea98dc754",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/dynamic-ollama-llm-chat-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/dynamic-ollama-llm-chat-product-v2-128-fc7b393288ac.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3128
+      },
+      {
+        "src": "/assets/responsive/dynamic-ollama-llm-chat-product-v2-192-c58e988e93a3.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5568
+      },
+      {
+        "src": "/assets/responsive/dynamic-ollama-llm-chat-product-v2-384-c390d2646bd5.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 14840
+      },
+      {
+        "src": "/assets/responsive/dynamic-ollama-llm-chat-product-v2-768-ad1b41e0df33.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 36738
+      },
+      {
+        "src": "/assets/responsive/dynamic-ollama-llm-chat-product-v2-1280-fe53c3b981d9.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 74196
+      }
+    ],
+    "sourceHash": "23cf4055925c3d2cad1d519736a049faf3ee7204c43deea8f6ccf9788d53a1f6",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/expense-manager-pro-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/expense-manager-pro-product-v2-128-356a6072fc39.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3802
+      },
+      {
+        "src": "/assets/responsive/expense-manager-pro-product-v2-192-9166ad270fa3.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 7210
+      },
+      {
+        "src": "/assets/responsive/expense-manager-pro-product-v2-384-c6526ab0c9c4.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 21088
+      },
+      {
+        "src": "/assets/responsive/expense-manager-pro-product-v2-768-6944e5ddab9a.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 55326
+      },
+      {
+        "src": "/assets/responsive/expense-manager-pro-product-v2-1280-ea5863415829.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 118542
+      }
+    ],
+    "sourceHash": "75809b5ab282a43085b5490cbce5448ded7558142622d99626d12f499882204f",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/freqghost-cover-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/freqghost-cover-v2-128-1f878a95ef80.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 1928
+      },
+      {
+        "src": "/assets/responsive/freqghost-cover-v2-192-44d52cadb0a0.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 3454
+      },
+      {
+        "src": "/assets/responsive/freqghost-cover-v2-384-ca8a71938779.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 10504
+      },
+      {
+        "src": "/assets/responsive/freqghost-cover-v2-768-0b1230115d72.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 33816
+      },
+      {
+        "src": "/assets/responsive/freqghost-cover-v2-1280-f8bf06d2bae3.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 92570
+      }
+    ],
+    "sourceHash": "c8638a35dbedfa64b4712627e1f11f550226472b6e93f6cfe95d3a12dc7fad87",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/hadi-memoriam-cover-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/hadi-memoriam-cover-v2-128-ca4c2dabbda2.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 1750
+      },
+      {
+        "src": "/assets/responsive/hadi-memoriam-cover-v2-192-e568cc7cb3f6.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 3036
+      },
+      {
+        "src": "/assets/responsive/hadi-memoriam-cover-v2-384-54ec4624d14b.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 8476
+      },
+      {
+        "src": "/assets/responsive/hadi-memoriam-cover-v2-768-2ed8622f4338.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 23066
+      },
+      {
+        "src": "/assets/responsive/hadi-memoriam-cover-v2-1280-e2631a039bef.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 49566
+      }
+    ],
+    "sourceHash": "0b87025dd9a5c9ac634de4a9defa451babad556a02b99563332d74d55eb5e7cc",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/hazari-scoreboard-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/hazari-scoreboard-product-v2-128-340244435671.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3544
+      },
+      {
+        "src": "/assets/responsive/hazari-scoreboard-product-v2-192-70a73f9c9f4c.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6840
+      },
+      {
+        "src": "/assets/responsive/hazari-scoreboard-product-v2-384-60a99d4806e7.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 20128
+      },
+      {
+        "src": "/assets/responsive/hazari-scoreboard-product-v2-768-00b442cf38e2.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 51492
+      },
+      {
+        "src": "/assets/responsive/hazari-scoreboard-product-v2-1280-bef79df9bf79.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 107564
+      }
+    ],
+    "sourceHash": "48a93f5e0230af09c2cfaea35ae9bba905d4e25867975a317f3824369d44cd10",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/homedyn-restaurant-system-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/homedyn-restaurant-system-product-v2-128-7ab701ebf9eb.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3750
+      },
+      {
+        "src": "/assets/responsive/homedyn-restaurant-system-product-v2-192-2f690bc50876.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 7040
+      },
+      {
+        "src": "/assets/responsive/homedyn-restaurant-system-product-v2-384-e0d8b4aeb6dd.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 19944
+      },
+      {
+        "src": "/assets/responsive/homedyn-restaurant-system-product-v2-768-4e7d32da7312.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 49182
+      },
+      {
+        "src": "/assets/responsive/homedyn-restaurant-system-product-v2-1280-d712bd78aca9.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 97282
+      }
+    ],
+    "sourceHash": "8a4aa75f117f9be8f02e1fd9d6e33bc0f37f357b1a8820d28a9daff71735e777",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/intellij-lorapok-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/intellij-lorapok-product-v2-128-296ac3a731b2.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 2740
+      },
+      {
+        "src": "/assets/responsive/intellij-lorapok-product-v2-192-fd93e04029a1.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 4908
+      },
+      {
+        "src": "/assets/responsive/intellij-lorapok-product-v2-384-d2361cd06a2c.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 13714
+      },
+      {
+        "src": "/assets/responsive/intellij-lorapok-product-v2-768-05fab017c485.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 33514
+      },
+      {
+        "src": "/assets/responsive/intellij-lorapok-product-v2-1280-8ddd47eb6be1.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 66578
+      }
+    ],
+    "sourceHash": "e69f3445b5bd061911784c50c203ee2ca7ba39f89cab7bb06ac7164f0208b7ee",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/laratest-cover-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/laratest-cover-v2-128-77aa95794978.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3134
+      },
+      {
+        "src": "/assets/responsive/laratest-cover-v2-192-cfdc775bc7aa.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5492
+      },
+      {
+        "src": "/assets/responsive/laratest-cover-v2-384-813a6094bb90.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 14108
+      },
+      {
+        "src": "/assets/responsive/laratest-cover-v2-768-a1324de184db.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 34396
+      },
+      {
+        "src": "/assets/responsive/laratest-cover-v2-1280-96ac3fb0898e.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 67736
+      }
+    ],
+    "sourceHash": "73cf6e9adfd9867f5f78c037f8867018599b5f8adc8bc3bbdcba8d536eba3b24",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/laravel-execution-monitor-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/laravel-execution-monitor-product-v2-128-234154eca5c7.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3102
+      },
+      {
+        "src": "/assets/responsive/laravel-execution-monitor-product-v2-192-3bb3700b5dca.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5626
+      },
+      {
+        "src": "/assets/responsive/laravel-execution-monitor-product-v2-384-8294e929cebb.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 15584
+      },
+      {
+        "src": "/assets/responsive/laravel-execution-monitor-product-v2-768-632fc1cccc84.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 41578
+      },
+      {
+        "src": "/assets/responsive/laravel-execution-monitor-product-v2-1280-6620851e6c27.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 89682
+      }
+    ],
+    "sourceHash": "9926987d4fff5e4621ac334def76a1c74ca118c9c8418a617c8f7a1e08eba21f",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/larvox-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/larvox-product-v2-128-b83c4790891e.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 2766
+      },
+      {
+        "src": "/assets/responsive/larvox-product-v2-192-2704acd69e9d.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 4822
+      },
+      {
+        "src": "/assets/responsive/larvox-product-v2-384-e1ad6cdc6fd7.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 12088
+      },
+      {
+        "src": "/assets/responsive/larvox-product-v2-768-21db7a79388b.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 29956
+      },
+      {
+        "src": "/assets/responsive/larvox-product-v2-1280-7b6ca752969c.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 64538
+      }
+    ],
+    "sourceHash": "d8a8ff2356f7d1c4810b86170bedda85bcac46004fde936c1d57ec7c5fd95dad",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/linpad-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/linpad-product-v2-128-0c9ec3e98f91.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 2610
+      },
+      {
+        "src": "/assets/responsive/linpad-product-v2-192-77a79b7ca8e6.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 4550
+      },
+      {
+        "src": "/assets/responsive/linpad-product-v2-384-bebc58a97dfc.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 11530
+      },
+      {
+        "src": "/assets/responsive/linpad-product-v2-768-6c0f603c4841.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 28272
+      },
+      {
+        "src": "/assets/responsive/linpad-product-v2-1280-dcaa8e5c3f77.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 58436
+      }
+    ],
+    "sourceHash": "357674fed73c444a4e056677b01ad33a44a5bef31d77ec7073e9152ae0b41e58",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/linux-file-replacer-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/linux-file-replacer-product-v2-128-1d1ea05fe6f8.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3020
+      },
+      {
+        "src": "/assets/responsive/linux-file-replacer-product-v2-192-d413271449b1.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5266
+      },
+      {
+        "src": "/assets/responsive/linux-file-replacer-product-v2-384-7a059f622454.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 13584
+      },
+      {
+        "src": "/assets/responsive/linux-file-replacer-product-v2-768-bc8c1ac8c6c9.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 32368
+      },
+      {
+        "src": "/assets/responsive/linux-file-replacer-product-v2-1280-0824352127bd.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 66616
+      }
+    ],
+    "sourceHash": "617a28d64f26da370f1b32963ecda7c523120c37effaf89721737c42a4f0b2b2",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/loracon-cover-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/loracon-cover-v2-128-d1233bc4141e.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3136
+      },
+      {
+        "src": "/assets/responsive/loracon-cover-v2-192-71b19a4d1091.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5614
+      },
+      {
+        "src": "/assets/responsive/loracon-cover-v2-384-95a20a8cce5b.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 15506
+      },
+      {
+        "src": "/assets/responsive/loracon-cover-v2-768-cbc9610f9623.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 41842
+      },
+      {
+        "src": "/assets/responsive/loracon-cover-v2-1280-b68afc77b9ef.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 90384
+      }
+    ],
+    "sourceHash": "be39e5969415c89d21f63199feeada1bb8a288c294810b5d7f31f4d2790c21c6",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/loragent-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/loragent-product-v2-128-20bbb7d54ab5.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3290
+      },
+      {
+        "src": "/assets/responsive/loragent-product-v2-192-b5f511039ec3.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6062
+      },
+      {
+        "src": "/assets/responsive/loragent-product-v2-384-d8877845ff81.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 16598
+      },
+      {
+        "src": "/assets/responsive/loragent-product-v2-768-bbd91041cafe.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 42360
+      },
+      {
+        "src": "/assets/responsive/loragent-product-v2-1280-a6742b523171.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 88194
+      }
+    ],
+    "sourceHash": "4f8359fad310ec5bf86387bed2a19ec4941bfc78b77a2ffe838ced1e641c1516",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/loragi-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/loragi-product-v2-128-76d222c39c30.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3548
+      },
+      {
+        "src": "/assets/responsive/loragi-product-v2-192-36248e2b6053.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6508
+      },
+      {
+        "src": "/assets/responsive/loragi-product-v2-384-ba5af9c02e9a.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 17574
+      },
+      {
+        "src": "/assets/responsive/loragi-product-v2-768-135ddfcfc27f.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 44160
+      },
+      {
+        "src": "/assets/responsive/loragi-product-v2-1280-d9c757eeb52d.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 90550
+      }
+    ],
+    "sourceHash": "4f53f8bf79c06d1940b98ae00375d6430aff0a5b97cdadf543517b7399b58e5d",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorapok-ai-agent-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorapok-ai-agent-product-v2-128-ecfc9a1e7ad9.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3330
+      },
+      {
+        "src": "/assets/responsive/lorapok-ai-agent-product-v2-192-34f764588a02.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6076
+      },
+      {
+        "src": "/assets/responsive/lorapok-ai-agent-product-v2-384-c62faec9ddd3.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 16322
+      },
+      {
+        "src": "/assets/responsive/lorapok-ai-agent-product-v2-768-7eff3d03871e.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 39376
+      },
+      {
+        "src": "/assets/responsive/lorapok-ai-agent-product-v2-1280-d748cc99b0f5.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 79428
+      }
+    ],
+    "sourceHash": "4a6996ecb338470eb88ab0ec5c6b71f6d63be9431b1906f95a2e86669a05649e",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorapok-api-atlas-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorapok-api-atlas-product-v2-128-4a91811e6d8c.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3704
+      },
+      {
+        "src": "/assets/responsive/lorapok-api-atlas-product-v2-192-406ca68a220e.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 7038
+      },
+      {
+        "src": "/assets/responsive/lorapok-api-atlas-product-v2-384-53a3eb4bcc25.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 21072
+      },
+      {
+        "src": "/assets/responsive/lorapok-api-atlas-product-v2-768-75fa390da89a.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 56496
+      },
+      {
+        "src": "/assets/responsive/lorapok-api-atlas-product-v2-1280-f251c9c32daf.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 126268
+      }
+    ],
+    "sourceHash": "4bf5014e6bcd73d915b195839ba320a821006e70d2529c815d03bb41e4f29573",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorapok-atlas-firefox-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorapok-atlas-firefox-product-v2-128-c7304cb788be.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3118
+      },
+      {
+        "src": "/assets/responsive/lorapok-atlas-firefox-product-v2-192-162eb8a43f61.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5682
+      },
+      {
+        "src": "/assets/responsive/lorapok-atlas-firefox-product-v2-384-d3d2b8d6dd77.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 16618
+      },
+      {
+        "src": "/assets/responsive/lorapok-atlas-firefox-product-v2-768-efd93e5c17d8.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 48530
+      },
+      {
+        "src": "/assets/responsive/lorapok-atlas-firefox-product-v2-1280-f1fec1e37497.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 116744
+      }
+    ],
+    "sourceHash": "fdd956d63e71e27c54a97ec66d90c6aa81ece5e232c3415cf2053aa3c8195526",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorapok-brainspark-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorapok-brainspark-product-v2-128-ac9f77fe5d24.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3090
+      },
+      {
+        "src": "/assets/responsive/lorapok-brainspark-product-v2-192-729ff64b7cb4.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5566
+      },
+      {
+        "src": "/assets/responsive/lorapok-brainspark-product-v2-384-397cf7a7db83.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 15272
+      },
+      {
+        "src": "/assets/responsive/lorapok-brainspark-product-v2-768-e93c0b854d4d.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 38356
+      },
+      {
+        "src": "/assets/responsive/lorapok-brainspark-product-v2-1280-6002326fc224.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 79032
+      }
+    ],
+    "sourceHash": "349145c299e63356f2e7eeb8a06481898e756bfb21fcc757efe4e0bb4bfa2881",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorapok-git-geek-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorapok-git-geek-product-v2-128-6e12dee42dc3.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3446
+      },
+      {
+        "src": "/assets/responsive/lorapok-git-geek-product-v2-192-0289c9bf2e39.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6366
+      },
+      {
+        "src": "/assets/responsive/lorapok-git-geek-product-v2-384-f7a9884840e0.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 18150
+      },
+      {
+        "src": "/assets/responsive/lorapok-git-geek-product-v2-768-1c7db201f405.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 48008
+      },
+      {
+        "src": "/assets/responsive/lorapok-git-geek-product-v2-1280-77f9336d2f35.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 107112
+      }
+    ],
+    "sourceHash": "8baf77b7494e7574ba94015e88d2a775d3e34d4fc2f020c70446a0c3feab05cc",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorapok-instar-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorapok-instar-product-v2-128-d1f3048e38fe.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3074
+      },
+      {
+        "src": "/assets/responsive/lorapok-instar-product-v2-192-fd297c78e30e.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5488
+      },
+      {
+        "src": "/assets/responsive/lorapok-instar-product-v2-384-1ff2a6615279.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 14766
+      },
+      {
+        "src": "/assets/responsive/lorapok-instar-product-v2-768-8923076e84d2.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 35750
+      },
+      {
+        "src": "/assets/responsive/lorapok-instar-product-v2-1280-6a41c3f35062.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 72666
+      }
+    ],
+    "sourceHash": "d9167cb16678b20704fc146a128b1b3ff5e884a3691d9d7fba858cd5eba37b41",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorapok-keyboard-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorapok-keyboard-product-v2-128-039f4e4f8503.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3086
+      },
+      {
+        "src": "/assets/responsive/lorapok-keyboard-product-v2-192-6b07c8d429b5.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5660
+      },
+      {
+        "src": "/assets/responsive/lorapok-keyboard-product-v2-384-832c20a1a4d1.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 15676
+      },
+      {
+        "src": "/assets/responsive/lorapok-keyboard-product-v2-768-ebdd28b83237.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 39876
+      },
+      {
+        "src": "/assets/responsive/lorapok-keyboard-product-v2-1280-02eccdae0600.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 89440
+      }
+    ],
+    "sourceHash": "4cfaa9ef8e4f16b967ebcc64c1c326ce1358ddd51f20fa2f614ade0e4d596f7e",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorapok-labs-bible-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorapok-labs-bible-product-v2-128-f03d9e1c6ecb.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3518
+      },
+      {
+        "src": "/assets/responsive/lorapok-labs-bible-product-v2-192-43cf3f29040e.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6680
+      },
+      {
+        "src": "/assets/responsive/lorapok-labs-bible-product-v2-384-f95cb45982cf.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 19468
+      },
+      {
+        "src": "/assets/responsive/lorapok-labs-bible-product-v2-768-3faf63712106.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 52500
+      },
+      {
+        "src": "/assets/responsive/lorapok-labs-bible-product-v2-1280-8914d777a422.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 116162
+      }
+    ],
+    "sourceHash": "d0f17282b8c95ac87ebd42b525d4e4b014eb07aadc2f425101b684e9239289a2",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorapok-labs-website-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorapok-labs-website-product-v2-128-5b308620029a.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3620
+      },
+      {
+        "src": "/assets/responsive/lorapok-labs-website-product-v2-192-fb3079f4a482.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 7064
+      },
+      {
+        "src": "/assets/responsive/lorapok-labs-website-product-v2-384-38bffa59bbc9.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 22052
+      },
+      {
+        "src": "/assets/responsive/lorapok-labs-website-product-v2-768-aa967f891660.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 60340
+      },
+      {
+        "src": "/assets/responsive/lorapok-labs-website-product-v2-1280-2b8a9e7aa763.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 134168
+      }
+    ],
+    "sourceHash": "53852aca9e9055bda7ba0b258fbb4a16536195536e1f8e090551bf5603371849",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorapok-localsync-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorapok-localsync-product-v2-128-91ed22d8b5b5.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 2544
+      },
+      {
+        "src": "/assets/responsive/lorapok-localsync-product-v2-192-9aa372899713.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 4364
+      },
+      {
+        "src": "/assets/responsive/lorapok-localsync-product-v2-384-a7862903300d.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 11552
+      },
+      {
+        "src": "/assets/responsive/lorapok-localsync-product-v2-768-889e7fcbc477.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 29274
+      },
+      {
+        "src": "/assets/responsive/lorapok-localsync-product-v2-1280-4d6014b64550.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 61694
+      }
+    ],
+    "sourceHash": "efcc6fb933cb4944565c0fbf8abc52b008b7bacb9a4f004dfff091d5fea6c724",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorapok-media-player-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorapok-media-player-product-v2-128-ed47e4876db4.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3348
+      },
+      {
+        "src": "/assets/responsive/lorapok-media-player-product-v2-192-b76e1006dd10.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6308
+      },
+      {
+        "src": "/assets/responsive/lorapok-media-player-product-v2-384-43ba18e485f2.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 17488
+      },
+      {
+        "src": "/assets/responsive/lorapok-media-player-product-v2-768-b61b9c17afd0.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 44158
+      },
+      {
+        "src": "/assets/responsive/lorapok-media-player-product-v2-1280-e372c591f786.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 95420
+      }
+    ],
+    "sourceHash": "8030981ebd32e52a72b544118adba8e2ce250c4b16dcbaa37c1c6cded2046182",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorapok-mindnode-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorapok-mindnode-product-v2-128-04e21c9ff7ce.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3540
+      },
+      {
+        "src": "/assets/responsive/lorapok-mindnode-product-v2-192-4733f18d36d5.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6628
+      },
+      {
+        "src": "/assets/responsive/lorapok-mindnode-product-v2-384-291f3eca9e2e.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 19566
+      },
+      {
+        "src": "/assets/responsive/lorapok-mindnode-product-v2-768-eae40aa89bd7.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 51960
+      },
+      {
+        "src": "/assets/responsive/lorapok-mindnode-product-v2-1280-d99591101fc7.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 112502
+      }
+    ],
+    "sourceHash": "746dec691fa26d9164e21fe0e5166e05a39954f022c879c0d0961a7bb13a8291",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorapok-retail-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorapok-retail-product-v2-128-8a23b0ee22cb.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3270
+      },
+      {
+        "src": "/assets/responsive/lorapok-retail-product-v2-192-92c1748458b1.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6110
+      },
+      {
+        "src": "/assets/responsive/lorapok-retail-product-v2-384-4314ca243fee.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 17332
+      },
+      {
+        "src": "/assets/responsive/lorapok-retail-product-v2-768-e2dfce95434a.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 45584
+      },
+      {
+        "src": "/assets/responsive/lorapok-retail-product-v2-1280-d8744b082126.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 97670
+      }
+    ],
+    "sourceHash": "916d0dc0a116e7fdc3663217334e7523726f4db91f0be648d00fab50b8c24605",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorapok-sorcerer-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorapok-sorcerer-product-v2-128-60f2998eb1d7.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3548
+      },
+      {
+        "src": "/assets/responsive/lorapok-sorcerer-product-v2-192-933d13af8099.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6680
+      },
+      {
+        "src": "/assets/responsive/lorapok-sorcerer-product-v2-384-5d69d45a6fdc.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 18238
+      },
+      {
+        "src": "/assets/responsive/lorapok-sorcerer-product-v2-768-569ae4242219.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 45566
+      },
+      {
+        "src": "/assets/responsive/lorapok-sorcerer-product-v2-1280-6b789fae1470.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 94482
+      }
+    ],
+    "sourceHash": "75c764d4094dbb3c12eb5253fe6131a70017a5b3baa915fc5b8e782800e855ba",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorapok-tabman-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorapok-tabman-product-v2-128-974ceec798bd.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3384
+      },
+      {
+        "src": "/assets/responsive/lorapok-tabman-product-v2-192-3ad1cadca206.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6256
+      },
+      {
+        "src": "/assets/responsive/lorapok-tabman-product-v2-384-00ac534d7a25.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 17736
+      },
+      {
+        "src": "/assets/responsive/lorapok-tabman-product-v2-768-60c6ef4f949a.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 47940
+      },
+      {
+        "src": "/assets/responsive/lorapok-tabman-product-v2-1280-4fdb1fa726ce.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 102288
+      }
+    ],
+    "sourceHash": "45d8d03b73100fba1dccdff03acec0dc1430fe7261b922972d8fd2e6dfe822fa",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/lorasports-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorasports-product-v2-128-67bbdcfab22e.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3076
+      },
+      {
+        "src": "/assets/responsive/lorasports-product-v2-192-ed3869d2bc00.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5870
+      },
+      {
+        "src": "/assets/responsive/lorasports-product-v2-384-88bbfd272a44.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 16152
+      },
+      {
+        "src": "/assets/responsive/lorasports-product-v2-768-fcad6841a2f5.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 43362
+      },
+      {
+        "src": "/assets/responsive/lorasports-product-v2-1280-a17799b5697c.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 99488
+      }
+    ],
+    "sourceHash": "c2b13bc9a3512d0fde46889692dfb994553359e0dfd209fabca196109e2a8982",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/nocatch-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/nocatch-product-v2-128-65c1a885e38c.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 4234
+      },
+      {
+        "src": "/assets/responsive/nocatch-product-v2-192-4cd5dff5cb08.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 8432
+      },
+      {
+        "src": "/assets/responsive/nocatch-product-v2-384-08c7e7b8de1d.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 26118
+      },
+      {
+        "src": "/assets/responsive/nocatch-product-v2-768-489a65249f73.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 71800
+      },
+      {
+        "src": "/assets/responsive/nocatch-product-v2-1280-43ddba48b255.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 154310
+      }
+    ],
+    "sourceHash": "89b9f093a3d0267adfde674010563fe864b483766d56bfb1f5938276d58e8ccd",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/property-index-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/property-index-product-v2-128-c8cd447b3b45.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3398
+      },
+      {
+        "src": "/assets/responsive/property-index-product-v2-192-7332d6095a44.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6406
+      },
+      {
+        "src": "/assets/responsive/property-index-product-v2-384-2e41428ee608.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 19374
+      },
+      {
+        "src": "/assets/responsive/property-index-product-v2-768-93ab09961eb6.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 52968
+      },
+      {
+        "src": "/assets/responsive/property-index-product-v2-1280-faccc199c475.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 119490
+      }
+    ],
+    "sourceHash": "c1b9c6cdd0e861a7a91c9ae1d8ebed8fb4331b3f3789ed526fe060a5a6386abf",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/querycraft-cover-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/querycraft-cover-v2-128-2fea908a07a8.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3212
+      },
+      {
+        "src": "/assets/responsive/querycraft-cover-v2-192-96d575c7fb1d.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5840
+      },
+      {
+        "src": "/assets/responsive/querycraft-cover-v2-384-37e1a861bd64.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 16070
+      },
+      {
+        "src": "/assets/responsive/querycraft-cover-v2-768-749ee40ad2a0.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 40654
+      },
+      {
+        "src": "/assets/responsive/querycraft-cover-v2-1280-a8dc7d629a26.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 85092
+      }
+    ],
+    "sourceHash": "23d55d71692a5920ce4ac2e6cb4a33fef8255e43fd63b707ee6d65bf572534bf",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/red-bot-cover-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/red-bot-cover-v2-128-c8e0af44af3c.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3778
+      },
+      {
+        "src": "/assets/responsive/red-bot-cover-v2-192-df6c0823303a.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 7144
+      },
+      {
+        "src": "/assets/responsive/red-bot-cover-v2-384-48e69dfda9a9.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 18886
+      },
+      {
+        "src": "/assets/responsive/red-bot-cover-v2-768-f88ff667cfb2.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 45250
+      },
+      {
+        "src": "/assets/responsive/red-bot-cover-v2-1280-cb4a6293b9a6.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 86782
+      }
+    ],
+    "sourceHash": "ece58924629ceb2808650aa9ea285bb06e679ac78fed9634ec86a7fa21de01b1",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/reportkit-core-engine-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/reportkit-core-engine-product-v2-128-ed9c4692d05d.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 2900
+      },
+      {
+        "src": "/assets/responsive/reportkit-core-engine-product-v2-192-022d115e2293.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5248
+      },
+      {
+        "src": "/assets/responsive/reportkit-core-engine-product-v2-384-96ffa2c411b5.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 14044
+      },
+      {
+        "src": "/assets/responsive/reportkit-core-engine-product-v2-768-37925ba6237b.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 35778
+      },
+      {
+        "src": "/assets/responsive/reportkit-core-engine-product-v2-1280-9e0a9aa146f9.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 76882
+      }
+    ],
+    "sourceHash": "81486e6bd40f56866ad3d3c6458141435f11221cc8af69dcecb8adf7d0d3bf5e",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/reportkit-laravel-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/reportkit-laravel-product-v2-128-aebc356c514e.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3096
+      },
+      {
+        "src": "/assets/responsive/reportkit-laravel-product-v2-192-fc7e141befab.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5536
+      },
+      {
+        "src": "/assets/responsive/reportkit-laravel-product-v2-384-007fcc846699.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 14282
+      },
+      {
+        "src": "/assets/responsive/reportkit-laravel-product-v2-768-797c36785f55.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 34880
+      },
+      {
+        "src": "/assets/responsive/reportkit-laravel-product-v2-1280-ac65b72764c9.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 69694
+      }
+    ],
+    "sourceHash": "efd5a464967a300cea934e7d4ac58c06e5975a42df9e03f96c566779e2b69785",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/reportkit-legacy-laravel-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/reportkit-legacy-laravel-product-v2-128-c9f8a2708666.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 2752
+      },
+      {
+        "src": "/assets/responsive/reportkit-legacy-laravel-product-v2-192-8071e8df07b6.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 4796
+      },
+      {
+        "src": "/assets/responsive/reportkit-legacy-laravel-product-v2-384-3edaf567ab4f.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 13006
+      },
+      {
+        "src": "/assets/responsive/reportkit-legacy-laravel-product-v2-768-ae50226d13af.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 33384
+      },
+      {
+        "src": "/assets/responsive/reportkit-legacy-laravel-product-v2-1280-6347a38e147f.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 68754
+      }
+    ],
+    "sourceHash": "c51cb67bf0072451f6db67915d36407e25b80675694b9fe626b63f2ffcc20521",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/reportkit-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/reportkit-product-v2-128-45d40dd05c80.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3196
+      },
+      {
+        "src": "/assets/responsive/reportkit-product-v2-192-de225d4d21a6.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5888
+      },
+      {
+        "src": "/assets/responsive/reportkit-product-v2-384-dd442fbdaf98.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 16354
+      },
+      {
+        "src": "/assets/responsive/reportkit-product-v2-768-c6ba8e9fbcdf.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 42718
+      },
+      {
+        "src": "/assets/responsive/reportkit-product-v2-1280-f7d0b177cba0.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 91028
+      }
+    ],
+    "sourceHash": "8a165ce6cdfa37cce094474458cf2093a700170b90c2cb5395e2ff5f132986ca",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/reportkit-ui-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/reportkit-ui-product-v2-128-4e1a218452e4.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 2962
+      },
+      {
+        "src": "/assets/responsive/reportkit-ui-product-v2-192-34aa6c125471.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5406
+      },
+      {
+        "src": "/assets/responsive/reportkit-ui-product-v2-384-b681b091282e.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 14530
+      },
+      {
+        "src": "/assets/responsive/reportkit-ui-product-v2-768-e1ee3482e29d.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 35872
+      },
+      {
+        "src": "/assets/responsive/reportkit-ui-product-v2-1280-dd390ad3e3a5.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 73996
+      }
+    ],
+    "sourceHash": "2fa816adad95a31385d9fe877c5064b8e767081ae269849dff550cdd33e10806",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/roast-as-a-service-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/roast-as-a-service-product-v2-128-bf16ea5d4b15.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3602
+      },
+      {
+        "src": "/assets/responsive/roast-as-a-service-product-v2-192-cff718d20419.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6722
+      },
+      {
+        "src": "/assets/responsive/roast-as-a-service-product-v2-384-6482f115bccb.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 18870
+      },
+      {
+        "src": "/assets/responsive/roast-as-a-service-product-v2-768-33237e8d77d5.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 46028
+      },
+      {
+        "src": "/assets/responsive/roast-as-a-service-product-v2-1280-4ecc6874340a.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 92332
+      }
+    ],
+    "sourceHash": "2b5c3842c90e272ae47c50867e4105cbd25de27313c939d77df84ebde94aacae",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/seeyou-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/seeyou-product-v2-128-346d533cff89.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3216
+      },
+      {
+        "src": "/assets/responsive/seeyou-product-v2-192-13650c756f7a.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5952
+      },
+      {
+        "src": "/assets/responsive/seeyou-product-v2-384-83d9aae34f18.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 16298
+      },
+      {
+        "src": "/assets/responsive/seeyou-product-v2-768-f65beb8df286.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 41458
+      },
+      {
+        "src": "/assets/responsive/seeyou-product-v2-1280-bb70a6fed9b9.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 87610
+      }
+    ],
+    "sourceHash": "da647466c2900f7b7a427bab99bbf19ff7ea52570825df462e17b4b9ff149cb5",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/smartoffice-ai-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/smartoffice-ai-product-v2-128-2894986b5f4e.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3572
+      },
+      {
+        "src": "/assets/responsive/smartoffice-ai-product-v2-192-f56274e71ba8.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6908
+      },
+      {
+        "src": "/assets/responsive/smartoffice-ai-product-v2-384-3fb7fe64e9dd.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 21306
+      },
+      {
+        "src": "/assets/responsive/smartoffice-ai-product-v2-768-d3e46c22e68a.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 62874
+      },
+      {
+        "src": "/assets/responsive/smartoffice-ai-product-v2-1280-49d6b66014d0.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 147776
+      }
+    ],
+    "sourceHash": "274cf6f3b5152b6f27b6ec84acc2f035a8f7d19dfea1399509c302ace93e7900",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/smilo-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/smilo-product-v2-128-34097ce00a94.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 2442
+      },
+      {
+        "src": "/assets/responsive/smilo-product-v2-192-2c86effbefa8.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 4232
+      },
+      {
+        "src": "/assets/responsive/smilo-product-v2-384-7a0478dd8acd.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 10996
+      },
+      {
+        "src": "/assets/responsive/smilo-product-v2-768-ca3eebc8a018.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 27562
+      },
+      {
+        "src": "/assets/responsive/smilo-product-v2-1280-077e0c069b24.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 58318
+      }
+    ],
+    "sourceHash": "34e6c64d7afdea6b130c124d483fc6b58c87bbc645277dc7d6bc0e03b2afa31d",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/spotlight-tickets-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/spotlight-tickets-product-v2-128-8de5ae661a3b.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3332
+      },
+      {
+        "src": "/assets/responsive/spotlight-tickets-product-v2-192-d702da70e962.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 6270
+      },
+      {
+        "src": "/assets/responsive/spotlight-tickets-product-v2-384-55726b3a79c9.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 17760
+      },
+      {
+        "src": "/assets/responsive/spotlight-tickets-product-v2-768-604797a3a832.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 46314
+      },
+      {
+        "src": "/assets/responsive/spotlight-tickets-product-v2-1280-06d4d454fc05.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 97194
+      }
+    ],
+    "sourceHash": "9bba97042858214ad4c605da47697eb84d37955e423d3363ea41c290ab3d5dd7",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/subtitle-master-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/subtitle-master-product-v2-128-10254888f793.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 2812
+      },
+      {
+        "src": "/assets/responsive/subtitle-master-product-v2-192-b448553a8528.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 4972
+      },
+      {
+        "src": "/assets/responsive/subtitle-master-product-v2-384-b9ed56889f96.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 13154
+      },
+      {
+        "src": "/assets/responsive/subtitle-master-product-v2-768-3d821ea4c4e7.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 32308
+      },
+      {
+        "src": "/assets/responsive/subtitle-master-product-v2-1280-d93df0cc62cd.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 64386
+      }
+    ],
+    "sourceHash": "68ce63bbe86960ccdb311ba3b1b590420ff494be05aedc57e8b723249e2fa9bd",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/generated/xsnap-media-downloader-product-v2.webp": {
+    "width": 1280,
+    "height": 720,
+    "candidates": [
+      {
+        "src": "/assets/responsive/xsnap-media-downloader-product-v2-128-826815486881.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 3096
+      },
+      {
+        "src": "/assets/responsive/xsnap-media-downloader-product-v2-192-f4bbbfc07733.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 5666
+      },
+      {
+        "src": "/assets/responsive/xsnap-media-downloader-product-v2-384-5e11f385fe48.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 14988
+      },
+      {
+        "src": "/assets/responsive/xsnap-media-downloader-product-v2-768-f641c2bfca47.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 37794
+      },
+      {
+        "src": "/assets/responsive/xsnap-media-downloader-product-v2-1280-2d9b74ec723b.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 77422
+      }
+    ],
+    "sourceHash": "81d2bf8fff0e4dbc080fc4cb88bbcb30f6754c88e200b7f62e02f8da12312d21",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/inventory-og.png": {
+    "width": 1200,
+    "height": 630,
+    "candidates": [
+      {
+        "src": "/assets/responsive/inventory-og-128-00070ae6327c.webp",
+        "width": 128,
+        "height": 67,
+        "bytes": 822
+      },
+      {
+        "src": "/assets/responsive/inventory-og-192-beb566a66acd.webp",
+        "width": 192,
+        "height": 101,
+        "bytes": 1534
+      },
+      {
+        "src": "/assets/responsive/inventory-og-384-f2a99def9267.webp",
+        "width": 384,
+        "height": 202,
+        "bytes": 4012
+      },
+      {
+        "src": "/assets/responsive/inventory-og-768-df8f10c65f15.webp",
+        "width": 768,
+        "height": 403,
+        "bytes": 9510
+      },
+      {
+        "src": "/assets/responsive/inventory-og-1200-88aae206f4f9.webp",
+        "width": 1200,
+        "height": 630,
+        "bytes": 15798
+      }
+    ],
+    "sourceHash": "4ffd9de33402b6b4a256efba78e90b1f5ce8adaec30f30336d8cdf028d39977d",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/loragent-social.png": {
+    "width": 1200,
+    "height": 630,
+    "candidates": [
+      {
+        "src": "/assets/responsive/loragent-social-128-755f894e4c75.webp",
+        "width": 128,
+        "height": 67,
+        "bytes": 1254
+      },
+      {
+        "src": "/assets/responsive/loragent-social-192-b2e1f883c861.webp",
+        "width": 192,
+        "height": 101,
+        "bytes": 2344
+      },
+      {
+        "src": "/assets/responsive/loragent-social-384-edf917382fe7.webp",
+        "width": 384,
+        "height": 202,
+        "bytes": 6816
+      },
+      {
+        "src": "/assets/responsive/loragent-social-768-77de22eb639a.webp",
+        "width": 768,
+        "height": 403,
+        "bytes": 17844
+      },
+      {
+        "src": "/assets/responsive/loragent-social-1200-96927108140e.webp",
+        "width": 1200,
+        "height": 630,
+        "bytes": 31458
+      }
+    ],
+    "sourceHash": "000d92e53a448b8c3dbfdbe4578090cbb6f04c37517cbfd55017774a9144b238",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/reportkit-banner.png": {
+    "width": 1024,
+    "height": 682,
+    "candidates": [
+      {
+        "src": "/assets/responsive/reportkit-banner-128-54d1c46846d7.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 4476
+      },
+      {
+        "src": "/assets/responsive/reportkit-banner-192-f2fbabe4629e.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 8982
+      },
+      {
+        "src": "/assets/responsive/reportkit-banner-384-eb8ae5023c24.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 29192
+      },
+      {
+        "src": "/assets/responsive/reportkit-banner-768-92529b0a229f.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 88790
+      },
+      {
+        "src": "/assets/responsive/reportkit-banner-1024-044814685dee.webp",
+        "width": 1024,
+        "height": 682,
+        "bytes": 141098
+      }
+    ],
+    "sourceHash": "d3ad32f7c3a122cd3e53a35761e5ce88be62bf1b887b05a86b4afdd73beeefc7",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/roast-service-logo.png": {
+    "width": 640,
+    "height": 640,
+    "candidates": [
+      {
+        "src": "/assets/responsive/roast-service-logo-128-8006b825920f.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 1620
+      },
+      {
+        "src": "/assets/responsive/roast-service-logo-192-347345669c47.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 2776
+      },
+      {
+        "src": "/assets/responsive/roast-service-logo-384-a8e1a41b6e9a.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 7128
+      },
+      {
+        "src": "/assets/responsive/roast-service-logo-640-1eab13831c47.webp",
+        "width": 640,
+        "height": 640,
+        "bytes": 13302
+      }
+    ],
+    "sourceHash": "dbeabc5d2a7e619363d6fbf8b635c1b8264138275ac664ef78dcda9cf3936e26",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/projects/seeyou-cover.png": {
+    "width": 1200,
+    "height": 630,
+    "candidates": [
+      {
+        "src": "/assets/responsive/seeyou-cover-128-23be7efb2f87.webp",
+        "width": 128,
+        "height": 67,
+        "bytes": 802
+      },
+      {
+        "src": "/assets/responsive/seeyou-cover-192-4e0f9c9674d9.webp",
+        "width": 192,
+        "height": 101,
+        "bytes": 1376
+      },
+      {
+        "src": "/assets/responsive/seeyou-cover-384-41d2026af021.webp",
+        "width": 384,
+        "height": 202,
+        "bytes": 3834
+      },
+      {
+        "src": "/assets/responsive/seeyou-cover-768-b128bbe6fb90.webp",
+        "width": 768,
+        "height": 403,
+        "bytes": 9992
+      },
+      {
+        "src": "/assets/responsive/seeyou-cover-1200-4068962a1080.webp",
+        "width": 1200,
+        "height": 630,
+        "bytes": 17398
+      }
+    ],
+    "sourceHash": "dbd071edfdb5f3fd496eebb8d624b0353f0b5e8c7d347ca53715277290712707",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/archive/electric-larva.webp": {
+    "width": 1280,
+    "height": 1280,
+    "candidates": [
+      {
+        "src": "/assets/responsive/electric-larva-128-8852a87d826e.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 1844
+      },
+      {
+        "src": "/assets/responsive/electric-larva-192-c2a56f4d5e64.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 3116
+      },
+      {
+        "src": "/assets/responsive/electric-larva-384-9783f9044944.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 7592
+      },
+      {
+        "src": "/assets/responsive/electric-larva-768-465ce61e49b5.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 16682
+      },
+      {
+        "src": "/assets/responsive/electric-larva-1280-cf4eb7564862.webp",
+        "width": 1280,
+        "height": 1280,
+        "bytes": 32386
+      }
+    ],
+    "sourceHash": "9fec5f1d41000684bc03f8e8ae7da6f1cce1e643c28454fe4c05cf43f5c61e40",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/archive/instar-biological-poster.webp": {
+    "width": 900,
+    "height": 1350,
+    "candidates": [
+      {
+        "src": "/assets/responsive/instar-biological-poster-128-194df676afc6.webp",
+        "width": 128,
+        "height": 192,
+        "bytes": 13034
+      },
+      {
+        "src": "/assets/responsive/instar-biological-poster-192-9f63834c7f3f.webp",
+        "width": 192,
+        "height": 288,
+        "bytes": 23404
+      },
+      {
+        "src": "/assets/responsive/instar-biological-poster-384-45976eeddf92.webp",
+        "width": 384,
+        "height": 576,
+        "bytes": 63248
+      },
+      {
+        "src": "/assets/responsive/instar-biological-poster-768-5626aa891229.webp",
+        "width": 768,
+        "height": 1152,
+        "bytes": 172956
+      },
+      {
+        "src": "/assets/responsive/instar-biological-poster-900-c21c1ff36b1f.webp",
+        "width": 900,
+        "height": 1350,
+        "bytes": 188982
+      }
+    ],
+    "sourceHash": "656e76e35be772ffdb258a0d2ccfefa79b8a345fc72e3c04c3d27212a75ccc99",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/archive/larry-character-study.webp": {
+    "width": 1280,
+    "height": 1280,
+    "candidates": [
+      {
+        "src": "/assets/responsive/larry-character-study-128-af96a8ff04b3.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3432
+      },
+      {
+        "src": "/assets/responsive/larry-character-study-192-aa9c770bd111.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 5786
+      },
+      {
+        "src": "/assets/responsive/larry-character-study-384-3f8ea4c7afd8.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 14366
+      },
+      {
+        "src": "/assets/responsive/larry-character-study-768-d9e9f3da607e.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 32034
+      },
+      {
+        "src": "/assets/responsive/larry-character-study-1280-eed9540d1a65.webp",
+        "width": 1280,
+        "height": 1280,
+        "bytes": 60454
+      }
+    ],
+    "sourceHash": "932de1507c63d573a855bc3442945f6328d3098d832b2bb902c2f057c242b7f2",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/archive/larry-turnaround-moods.webp": {
+    "width": 1600,
+    "height": 899,
+    "candidates": [
+      {
+        "src": "/assets/responsive/larry-turnaround-moods-128-5c644f76fe8f.webp",
+        "width": 128,
+        "height": 72,
+        "bytes": 2282
+      },
+      {
+        "src": "/assets/responsive/larry-turnaround-moods-192-79e3d70eb079.webp",
+        "width": 192,
+        "height": 108,
+        "bytes": 4074
+      },
+      {
+        "src": "/assets/responsive/larry-turnaround-moods-384-eebe1b270aac.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 9768
+      },
+      {
+        "src": "/assets/responsive/larry-turnaround-moods-768-639abb9ff544.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 22680
+      },
+      {
+        "src": "/assets/responsive/larry-turnaround-moods-1280-4d5aefb38715.webp",
+        "width": 1280,
+        "height": 719,
+        "bytes": 39916
+      }
+    ],
+    "sourceHash": "cf7d72c14c8e859506d35d88d14a6db2f24e4c56f6740ed3024c9e9c054eaab4",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/archive/leaf-panel-mascot.webp": {
+    "width": 1280,
+    "height": 1280,
+    "candidates": [
+      {
+        "src": "/assets/responsive/leaf-panel-mascot-128-b954bb660d09.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3818
+      },
+      {
+        "src": "/assets/responsive/leaf-panel-mascot-192-1accabc1a753.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 6322
+      },
+      {
+        "src": "/assets/responsive/leaf-panel-mascot-384-b7486c4e562e.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 16038
+      },
+      {
+        "src": "/assets/responsive/leaf-panel-mascot-768-32a482edb5e7.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 44378
+      },
+      {
+        "src": "/assets/responsive/leaf-panel-mascot-1280-ecf99b0f8767.webp",
+        "width": 1280,
+        "height": 1280,
+        "bytes": 100892
+      }
+    ],
+    "sourceHash": "cb596dfdad9982fb54cfafde066755e464a81c0c25d6e5af98e631986d1986cf",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/archive/metamorphosis-stages.webp": {
+    "width": 1536,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/metamorphosis-stages-128-cf204ccf8ae7.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 2164
+      },
+      {
+        "src": "/assets/responsive/metamorphosis-stages-192-97bcd9276855.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 4542
+      },
+      {
+        "src": "/assets/responsive/metamorphosis-stages-384-a3953dca83e6.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 15192
+      },
+      {
+        "src": "/assets/responsive/metamorphosis-stages-768-854be9b7e62d.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 49060
+      },
+      {
+        "src": "/assets/responsive/metamorphosis-stages-1280-c8a33c68f43b.webp",
+        "width": 1280,
+        "height": 853,
+        "bytes": 94552
+      }
+    ],
+    "sourceHash": "69cd2b451d2a00fb3168f661f6bd897898c305a9ccde34cefa8009590ef2b525",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/collections/automate-care-coordinator.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/automate-care-coordinator-128-5174a0a870f7.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 7652
+      },
+      {
+        "src": "/assets/responsive/automate-care-coordinator-192-d7fb67762963.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 13224
+      },
+      {
+        "src": "/assets/responsive/automate-care-coordinator-384-61c29150fe78.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 33418
+      },
+      {
+        "src": "/assets/responsive/automate-care-coordinator-768-4f673badb066.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 86314
+      },
+      {
+        "src": "/assets/responsive/automate-care-coordinator-1024-505db67e08c1.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 132432
+      }
+    ],
+    "sourceHash": "a64f2372468cf6c3fa6a4f659ab1cd918f31cd5a697a67cf241310c477b9805d",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/collections/automate-recovery-guide.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/automate-recovery-guide-128-c7378860f529.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4652
+      },
+      {
+        "src": "/assets/responsive/automate-recovery-guide-192-7d871a1473a8.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 8126
+      },
+      {
+        "src": "/assets/responsive/automate-recovery-guide-384-c1850a65b699.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 20942
+      },
+      {
+        "src": "/assets/responsive/automate-recovery-guide-768-62c0964cc98c.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 51852
+      },
+      {
+        "src": "/assets/responsive/automate-recovery-guide-1024-4600552b92b5.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 77764
+      }
+    ],
+    "sourceHash": "3ee8fc9c6c928a73017867899085d16a54debbaa418fff4c9db7b23ee8acdeac",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/collections/labs-community-orchestrator.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/labs-community-orchestrator-128-c19dde6c5dba.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5964
+      },
+      {
+        "src": "/assets/responsive/labs-community-orchestrator-192-1357c7b5aeba.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 10820
+      },
+      {
+        "src": "/assets/responsive/labs-community-orchestrator-384-3504810d5d7f.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 28396
+      },
+      {
+        "src": "/assets/responsive/labs-community-orchestrator-768-1293b2905b0b.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 71504
+      },
+      {
+        "src": "/assets/responsive/labs-community-orchestrator-1024-7468ed6f3789.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 108230
+      }
+    ],
+    "sourceHash": "4df2430376a6fe979571c3cabb89db47f2fe095a74f5717830b4148fd2604b67",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/collections/labs-open-source-builder.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/labs-open-source-builder-128-48df0feb399e.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 6148
+      },
+      {
+        "src": "/assets/responsive/labs-open-source-builder-192-5bbc62894e3b.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 10870
+      },
+      {
+        "src": "/assets/responsive/labs-open-source-builder-384-c5cf447b94f1.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 28592
+      },
+      {
+        "src": "/assets/responsive/labs-open-source-builder-768-15cc06f90a8f.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 73186
+      },
+      {
+        "src": "/assets/responsive/labs-open-source-builder-1024-8258dac98499.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 112232
+      }
+    ],
+    "sourceHash": "b9c9076418580381c0fd48f8b1d1eb998ef14461e7e9ac9a4309e2579d5aa963",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/collections/labs-research-director.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/labs-research-director-128-233ff2da3405.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5936
+      },
+      {
+        "src": "/assets/responsive/labs-research-director-192-ff201bf54b01.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 10612
+      },
+      {
+        "src": "/assets/responsive/labs-research-director-384-5ebaf71cfa74.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 29176
+      },
+      {
+        "src": "/assets/responsive/labs-research-director-768-add7d4458717.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 76556
+      },
+      {
+        "src": "/assets/responsive/labs-research-director-1024-9a8dfb2978a7.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 118192
+      }
+    ],
+    "sourceHash": "7e84a970bdf0293084f01984524bd840434dc5e9d2f049e86b75ea67a5e614cd",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/collections/lolabo-research-engine.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lolabo-research-engine-128-0a1f8d2d3582.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 6078
+      },
+      {
+        "src": "/assets/responsive/lolabo-research-engine-192-d9a109768ad2.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 11458
+      },
+      {
+        "src": "/assets/responsive/lolabo-research-engine-384-6ab5a837a45d.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 28868
+      },
+      {
+        "src": "/assets/responsive/lolabo-research-engine-768-d994d59dfa2f.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 75774
+      },
+      {
+        "src": "/assets/responsive/lolabo-research-engine-1024-eaeb63691c34.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 116912
+      }
+    ],
+    "sourceHash": "a35a577e9f62ba8eab956c9cc0f80109e7740a61a53c9b7f991790c11b1dfe92",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/collections/lorahost-cloud-navigator.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorahost-cloud-navigator-128-3765d4a16706.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 7938
+      },
+      {
+        "src": "/assets/responsive/lorahost-cloud-navigator-192-b64f426de3dc.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 14518
+      },
+      {
+        "src": "/assets/responsive/lorahost-cloud-navigator-384-807b0428d0ca.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 39230
+      },
+      {
+        "src": "/assets/responsive/lorahost-cloud-navigator-768-eb4e37b9631d.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 102312
+      },
+      {
+        "src": "/assets/responsive/lorahost-cloud-navigator-1024-414b0c960fd2.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 155454
+      }
+    ],
+    "sourceHash": "da56ee1803d0d39f03c2c92f0d3f9eb8c25b6d9a0f9cfdc3863433bbad4767d3",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/collections/lorahost-server-guardian.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/lorahost-server-guardian-128-09bfb7397e1c.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5776
+      },
+      {
+        "src": "/assets/responsive/lorahost-server-guardian-192-a532da764a3e.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 10098
+      },
+      {
+        "src": "/assets/responsive/lorahost-server-guardian-384-9b892945693e.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 26322
+      },
+      {
+        "src": "/assets/responsive/lorahost-server-guardian-768-59241e296a05.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 66070
+      },
+      {
+        "src": "/assets/responsive/lorahost-server-guardian-1024-00e97a020cb9.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 99242
+      }
+    ],
+    "sourceHash": "a24553cd6751a534f956d883a51cec6c0518222e9cb0f6e251e7000c9c3845a1",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/collections/release-conductor.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/release-conductor-128-a1c398392127.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 9222
+      },
+      {
+        "src": "/assets/responsive/release-conductor-192-91582319c8da.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 16168
+      },
+      {
+        "src": "/assets/responsive/release-conductor-384-adbad0690063.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 41644
+      },
+      {
+        "src": "/assets/responsive/release-conductor-768-464ba533f285.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 116166
+      },
+      {
+        "src": "/assets/responsive/release-conductor-1024-3846cf4ffc53.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 184714
+      }
+    ],
+    "sourceHash": "11b56d33a0ae6d6b1168b5b388e087cb1c5f4c21bf37394e868e3baddf287154",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/collections/system-guide.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/system-guide-128-87a7a9d75ba8.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4858
+      },
+      {
+        "src": "/assets/responsive/system-guide-192-687facfe4159.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 8444
+      },
+      {
+        "src": "/assets/responsive/system-guide-384-dbc467ad25aa.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 22150
+      },
+      {
+        "src": "/assets/responsive/system-guide-768-66945cbad1df.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 56858
+      },
+      {
+        "src": "/assets/responsive/system-guide-1024-3dff254c5a5c.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 86076
+      }
+    ],
+    "sourceHash": "56ec2954390f6092507afdcc5d67eae9ca1249f4eafc0a0861904194bad42631",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/generated/20261117/ai-orchestrator.webp": {
+    "width": 1100,
+    "height": 733,
+    "candidates": [
+      {
+        "src": "/assets/responsive/ai-orchestrator-128-db0ec0cf6457.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 3776
+      },
+      {
+        "src": "/assets/responsive/ai-orchestrator-192-366860782241.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 6892
+      },
+      {
+        "src": "/assets/responsive/ai-orchestrator-384-9bea1a5aef48.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 19170
+      },
+      {
+        "src": "/assets/responsive/ai-orchestrator-768-5fb234085b1d.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 48900
+      },
+      {
+        "src": "/assets/responsive/ai-orchestrator-1100-6fe8dec4b47b.webp",
+        "width": 1100,
+        "height": 733,
+        "bytes": 84854
+      }
+    ],
+    "sourceHash": "3182f9196f333a959e0cd17ad5f848bc59406472b9741b1bc45291a59d862402",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/generated/20261117/founder-navigator.webp": {
+    "width": 1100,
+    "height": 734,
+    "candidates": [
+      {
+        "src": "/assets/responsive/founder-navigator-128-4251c85760ea.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 4268
+      },
+      {
+        "src": "/assets/responsive/founder-navigator-192-348cb34714c2.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 7928
+      },
+      {
+        "src": "/assets/responsive/founder-navigator-384-e31744d9236f.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 22190
+      },
+      {
+        "src": "/assets/responsive/founder-navigator-768-93f2557bf167.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 59368
+      },
+      {
+        "src": "/assets/responsive/founder-navigator-1100-00ee56d9e3ec.webp",
+        "width": 1100,
+        "height": 734,
+        "bytes": 103938
+      }
+    ],
+    "sourceHash": "d7bff63e9e2458875091145c1e7a772dd0d47a382fec3690f697ae3e856c33f3",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/generated/20261117/language-gardener.webp": {
+    "width": 1100,
+    "height": 733,
+    "candidates": [
+      {
+        "src": "/assets/responsive/language-gardener-128-7632bedce266.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 4018
+      },
+      {
+        "src": "/assets/responsive/language-gardener-192-276d00437215.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 7288
+      },
+      {
+        "src": "/assets/responsive/language-gardener-384-556850b490d6.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 19542
+      },
+      {
+        "src": "/assets/responsive/language-gardener-768-d88be7dd7538.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 50296
+      },
+      {
+        "src": "/assets/responsive/language-gardener-1100-18b038d08141.webp",
+        "width": 1100,
+        "height": 733,
+        "bytes": 85672
+      }
+    ],
+    "sourceHash": "20db4f20be6b964221395ba152a3d085f2d80b661e7e9f38564719c23edfc861",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/generated/20261117/media-composer.webp": {
+    "width": 1100,
+    "height": 733,
+    "candidates": [
+      {
+        "src": "/assets/responsive/media-composer-128-3837c1104ee0.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 4414
+      },
+      {
+        "src": "/assets/responsive/media-composer-192-a06fbeba97cd.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 8018
+      },
+      {
+        "src": "/assets/responsive/media-composer-384-707ef298c3bd.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 21808
+      },
+      {
+        "src": "/assets/responsive/media-composer-768-416ed4ce056e.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 57276
+      },
+      {
+        "src": "/assets/responsive/media-composer-1100-aebdabd43733.webp",
+        "width": 1100,
+        "height": 733,
+        "bytes": 95508
+      }
+    ],
+    "sourceHash": "f29b7d00cad722eaea3ba44f322bcbb2a81fc8816b323875918980380454b50a",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/generated/20261117/signal-cartographer.webp": {
+    "width": 1100,
+    "height": 733,
+    "candidates": [
+      {
+        "src": "/assets/responsive/signal-cartographer-128-cd9ddf7b7eda.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 4108
+      },
+      {
+        "src": "/assets/responsive/signal-cartographer-192-61d3e7ed7255.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 7298
+      },
+      {
+        "src": "/assets/responsive/signal-cartographer-384-4615f14053f4.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 20318
+      },
+      {
+        "src": "/assets/responsive/signal-cartographer-768-cc032f255750.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 53404
+      },
+      {
+        "src": "/assets/responsive/signal-cartographer-1100-8a04a7ead0f7.webp",
+        "width": 1100,
+        "height": 733,
+        "bytes": 91500
+      }
+    ],
+    "sourceHash": "7dec6b06b1101a7b253526b3e6e62868eea6643dddde8c732e99c13a76640315",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/generated/20261117/vault-guardian.webp": {
+    "width": 1100,
+    "height": 733,
+    "candidates": [
+      {
+        "src": "/assets/responsive/vault-guardian-128-3107ca94083e.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 4980
+      },
+      {
+        "src": "/assets/responsive/vault-guardian-192-e78d4c67cfd8.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 8984
+      },
+      {
+        "src": "/assets/responsive/vault-guardian-384-50e028dd153a.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 23256
+      },
+      {
+        "src": "/assets/responsive/vault-guardian-768-d73d820dbbf6.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 60858
+      },
+      {
+        "src": "/assets/responsive/vault-guardian-1100-7430d41c4a71.webp",
+        "width": 1100,
+        "height": 733,
+        "bytes": 104440
+      }
+    ],
+    "sourceHash": "4b8b6eac2d9c10daf3c8494928e5195344d7efd9af02d840ce11f0a6d2468fea",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/inner-pages/collective-facilitator.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/collective-facilitator-128-115ff8325f84.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5304
+      },
+      {
+        "src": "/assets/responsive/collective-facilitator-192-af1b979e9a9d.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 9398
+      },
+      {
+        "src": "/assets/responsive/collective-facilitator-384-617aeed7d1a7.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 24578
+      },
+      {
+        "src": "/assets/responsive/collective-facilitator-768-fe039e72e9ba.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 63422
+      },
+      {
+        "src": "/assets/responsive/collective-facilitator-1024-0168ca36b110.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 95506
+      }
+    ],
+    "sourceHash": "f1621c4faa8eda4f1998765baf54cfd82b3a48850cda67f8d41040eb65752121",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/inner-pages/communications-concierge.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/communications-concierge-128-044dc542d13b.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 7138
+      },
+      {
+        "src": "/assets/responsive/communications-concierge-192-d8d74e0379d9.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 12536
+      },
+      {
+        "src": "/assets/responsive/communications-concierge-384-e7099dcd113e.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 33268
+      },
+      {
+        "src": "/assets/responsive/communications-concierge-768-b9c0e1ebb2e4.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 87524
+      },
+      {
+        "src": "/assets/responsive/communications-concierge-1024-188ce0f69646.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 133418
+      }
+    ],
+    "sourceHash": "806b7fde8ad60679754006f3b1ddac187da475cc991dde4b603d848cc896b5cb",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/inner-pages/documentation-librarian.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/documentation-librarian-128-b713b460a9ea.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 8026
+      },
+      {
+        "src": "/assets/responsive/documentation-librarian-192-50f82b529a0a.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 13820
+      },
+      {
+        "src": "/assets/responsive/documentation-librarian-384-1d2012faf551.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 36970
+      },
+      {
+        "src": "/assets/responsive/documentation-librarian-768-51597c64f045.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 101700
+      },
+      {
+        "src": "/assets/responsive/documentation-librarian-1024-1a652288064a.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 167186
+      }
+    ],
+    "sourceHash": "a49f3b7eaad28a43efce5c1a2e9cbce2ca449a6b3e7e381e5443088dbe2cfa6e",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/inner-pages/ecosystem-cartographer.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/ecosystem-cartographer-128-475270c7a5d6.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4320
+      },
+      {
+        "src": "/assets/responsive/ecosystem-cartographer-192-999baff9ecbc.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 7484
+      },
+      {
+        "src": "/assets/responsive/ecosystem-cartographer-384-1dcea3119850.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 19246
+      },
+      {
+        "src": "/assets/responsive/ecosystem-cartographer-768-f5de1c81d066.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 49798
+      },
+      {
+        "src": "/assets/responsive/ecosystem-cartographer-1024-1f29861a0c35.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 76178
+      }
+    ],
+    "sourceHash": "aacef46e6e0c49021ee443775f5ff5f19a66c43a4afacc2adc9b31c88c311a91",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/inner-pages/formation-commander.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/formation-commander-128-dab01d05576c.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 6754
+      },
+      {
+        "src": "/assets/responsive/formation-commander-192-d0b041ac3a0d.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 11754
+      },
+      {
+        "src": "/assets/responsive/formation-commander-384-2696205cc21c.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 29252
+      },
+      {
+        "src": "/assets/responsive/formation-commander-768-51950aa14884.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 73522
+      },
+      {
+        "src": "/assets/responsive/formation-commander-1024-313d2835cb32.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 113704
+      }
+    ],
+    "sourceHash": "b672a9d539ff3c52b461156266cc0c8f09faaf049e6d874233c26309d6ac5f11",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/inner-pages/release-historian.webp": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": [
+      {
+        "src": "/assets/responsive/release-historian-128-a394bf09dbef.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5672
+      },
+      {
+        "src": "/assets/responsive/release-historian-192-5e33418374b3.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 9926
+      },
+      {
+        "src": "/assets/responsive/release-historian-384-69144324a9e7.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 26770
+      },
+      {
+        "src": "/assets/responsive/release-historian-768-f4a1ad74b10e.webp",
+        "width": 768,
+        "height": 768,
+        "bytes": 68326
+      },
+      {
+        "src": "/assets/responsive/release-historian-1024-8a3498d0ee89.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 104724
+      }
+    ],
+    "sourceHash": "1ac27d5e22e41442fa2c0064d7d759621bde93713568882c7cca8996577cf8bd",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/ribo-celebrating.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/ribo-celebrating-128-33100082018b.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 4300
+      },
+      {
+        "src": "/assets/responsive/ribo-celebrating-192-4e141280cd27.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 8080
+      },
+      {
+        "src": "/assets/responsive/ribo-celebrating-384-4c25e0f7564b.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 20588
+      },
+      {
+        "src": "/assets/responsive/ribo-celebrating-768-aaa6ff88e36b.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 51588
+      },
+      {
+        "src": "/assets/responsive/ribo-celebrating-1024-6597fc89d69e.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 79536
+      }
+    ],
+    "sourceHash": "3a5ee1f68812e91331d47868d0bdeaa5ec7845c0e5bc3adc661764c6b6c969a1",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/ribo-curious.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/ribo-curious-128-0735f0bf192e.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 3424
+      },
+      {
+        "src": "/assets/responsive/ribo-curious-192-e0674ff58370.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 6140
+      },
+      {
+        "src": "/assets/responsive/ribo-curious-384-d6c85cbd01ea.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 16912
+      },
+      {
+        "src": "/assets/responsive/ribo-curious-768-1845b0ad5434.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 44062
+      },
+      {
+        "src": "/assets/responsive/ribo-curious-1024-22a12c80cd76.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 67750
+      }
+    ],
+    "sourceHash": "50b7fad99c382022292b2785f7c52b35dbd9a8e30257846e04e6e99a14608f5e",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/ribo-exploring.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/ribo-exploring-128-552556c5c714.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 3736
+      },
+      {
+        "src": "/assets/responsive/ribo-exploring-192-81573c4f3051.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 6904
+      },
+      {
+        "src": "/assets/responsive/ribo-exploring-384-f574933e560e.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 18500
+      },
+      {
+        "src": "/assets/responsive/ribo-exploring-768-249fe4dd1b3d.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 46968
+      },
+      {
+        "src": "/assets/responsive/ribo-exploring-1024-346301ca1867.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 72022
+      }
+    ],
+    "sourceHash": "c49a8cd7751581140b2e85088df02aad8685f65be59f7fd6160dda1ad7272b23",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/ribo-focused.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/ribo-focused-128-173a979b4ae5.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 3436
+      },
+      {
+        "src": "/assets/responsive/ribo-focused-192-56a7b54b9829.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 6218
+      },
+      {
+        "src": "/assets/responsive/ribo-focused-384-5345018022e7.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 16700
+      },
+      {
+        "src": "/assets/responsive/ribo-focused-768-8494d6c7be60.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 41852
+      },
+      {
+        "src": "/assets/responsive/ribo-focused-1024-c17f9092b2ce.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 63612
+      }
+    ],
+    "sourceHash": "35cd9d59dde1e8df09ea2a0fd04aabb9a90c3e7fc913b3db44d82bf672f4f157",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/ribo-presenting.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/ribo-presenting-128-aed5de06fe5c.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 3642
+      },
+      {
+        "src": "/assets/responsive/ribo-presenting-192-0b36f65e9659.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 6792
+      },
+      {
+        "src": "/assets/responsive/ribo-presenting-384-69fd0260c55e.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 18638
+      },
+      {
+        "src": "/assets/responsive/ribo-presenting-768-b5da24813a1c.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 47130
+      },
+      {
+        "src": "/assets/responsive/ribo-presenting-1024-66496f366b54.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 72504
+      }
+    ],
+    "sourceHash": "7ce479de565f99d48987e1e6755eda4853f740bf377de7c7626d2afc18344b8c",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/ribo-thinking.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/ribo-thinking-128-f6617e0c9a3e.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 3430
+      },
+      {
+        "src": "/assets/responsive/ribo-thinking-192-aaf2bf45ae29.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 6316
+      },
+      {
+        "src": "/assets/responsive/ribo-thinking-384-6a8c2cdc82e9.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 17204
+      },
+      {
+        "src": "/assets/responsive/ribo-thinking-768-7cef94497495.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 43506
+      },
+      {
+        "src": "/assets/responsive/ribo-thinking-1024-6366706d017c.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 66638
+      }
+    ],
+    "sourceHash": "5cb8af7c44c398637f2d7c4d600ba689d84133e83d2149f0036d19f66bd23ed5",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/roles/bio-researcher.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/bio-researcher-128-2c1ee2c5189f.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 3796
+      },
+      {
+        "src": "/assets/responsive/bio-researcher-192-c7810100cbdf.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 6942
+      },
+      {
+        "src": "/assets/responsive/bio-researcher-384-acca91261c2e.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 19548
+      },
+      {
+        "src": "/assets/responsive/bio-researcher-768-d52bdc9cd4f8.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 51422
+      },
+      {
+        "src": "/assets/responsive/bio-researcher-1024-3adeebd7fca7.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 79724
+      }
+    ],
+    "sourceHash": "af314a4656bc47d59b5d854f97a5e2b76c9ae60bb0b1edd188e14bcda3d6cecf",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/roles/community-host.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/community-host-128-544d34929447.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 5592
+      },
+      {
+        "src": "/assets/responsive/community-host-192-257c4e2702ea.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 9954
+      },
+      {
+        "src": "/assets/responsive/community-host-384-2b07708bd06b.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 25680
+      },
+      {
+        "src": "/assets/responsive/community-host-768-a570aba1612d.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 64820
+      },
+      {
+        "src": "/assets/responsive/community-host-1024-9b29f35805aa.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 100924
+      }
+    ],
+    "sourceHash": "a27105faedf1439ed911aa71bc00dbd782b041746a96808ab84dd3f1f7acf1a0",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/roles/network-guardian.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/network-guardian-128-3b925b926684.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 4858
+      },
+      {
+        "src": "/assets/responsive/network-guardian-192-9af3520ba33c.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 9026
+      },
+      {
+        "src": "/assets/responsive/network-guardian-384-855616150a90.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 24578
+      },
+      {
+        "src": "/assets/responsive/network-guardian-768-3814cdd9203d.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 62628
+      },
+      {
+        "src": "/assets/responsive/network-guardian-1024-c02c5abeb9fd.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 97310
+      }
+    ],
+    "sourceHash": "8571463dfe70e7f9d88d9be49b9bcbd2a2c89729b879892ccd1b7c6c159b4780",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/roles/release-publisher.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/release-publisher-128-698090d219df.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 6412
+      },
+      {
+        "src": "/assets/responsive/release-publisher-192-b488228100e3.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 11460
+      },
+      {
+        "src": "/assets/responsive/release-publisher-384-831d6c89ccf7.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 30250
+      },
+      {
+        "src": "/assets/responsive/release-publisher-768-f2943e6d5ed1.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 79788
+      },
+      {
+        "src": "/assets/responsive/release-publisher-1024-b4d944961b07.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 125580
+      }
+    ],
+    "sourceHash": "8732511747313636e65100d8fce829885bec77db9e8636d0f5efe079708c13cf",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/roles/systems-engineer.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/systems-engineer-128-90189c1b2974.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 5722
+      },
+      {
+        "src": "/assets/responsive/systems-engineer-192-6a7b6835e98b.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 10404
+      },
+      {
+        "src": "/assets/responsive/systems-engineer-384-7eccbd07461f.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 27846
+      },
+      {
+        "src": "/assets/responsive/systems-engineer-768-303546514fe6.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 72750
+      },
+      {
+        "src": "/assets/responsive/systems-engineer-1024-b0e484845b34.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 113768
+      }
+    ],
+    "sourceHash": "0771cede74442dc945fa1411ba326838cff8829489d9e70b40cda22dbfcf1ef5",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/species/apex-sovereign.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/apex-sovereign-128-5adbd229970d.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 3982
+      },
+      {
+        "src": "/assets/responsive/apex-sovereign-192-31b22c0047cb.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 7514
+      },
+      {
+        "src": "/assets/responsive/apex-sovereign-384-e369ee22ec48.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 21286
+      },
+      {
+        "src": "/assets/responsive/apex-sovereign-768-2b990004b4d9.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 59206
+      },
+      {
+        "src": "/assets/responsive/apex-sovereign-1024-297d5403e27b.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 94196
+      }
+    ],
+    "sourceHash": "b1e374455073034e80e783fb6dfa0eded1c723b5e67496f76bd8b157a67ef410",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/species/deep-diver.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/deep-diver-128-fca775bb1d29.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 5390
+      },
+      {
+        "src": "/assets/responsive/deep-diver-192-455aced2745d.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 10656
+      },
+      {
+        "src": "/assets/responsive/deep-diver-384-ae83c39ae935.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 29090
+      },
+      {
+        "src": "/assets/responsive/deep-diver-768-62eb3cfb12f9.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 78132
+      },
+      {
+        "src": "/assets/responsive/deep-diver-1024-1050d92bb805.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 125870
+      }
+    ],
+    "sourceHash": "7a9b55b979622fe70c1c3ad1a698a772df53c649327d379aed64defa6df25d54",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/species/neon-scout.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/neon-scout-128-22a2aebf8b13.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 5246
+      },
+      {
+        "src": "/assets/responsive/neon-scout-192-b4cfd4bf0dfe.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 10286
+      },
+      {
+        "src": "/assets/responsive/neon-scout-384-4560aa45efbe.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 26978
+      },
+      {
+        "src": "/assets/responsive/neon-scout-768-0944f25b9f78.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 70372
+      },
+      {
+        "src": "/assets/responsive/neon-scout-1024-59699342d9c6.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 110490
+      }
+    ],
+    "sourceHash": "99bf32c13785fd34602182a11f284371afdfce99b71fdce0229fa44287504516",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/species/robo-worker.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/robo-worker-128-4aa88f7d041b.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 4300
+      },
+      {
+        "src": "/assets/responsive/robo-worker-192-624ce445448e.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 7912
+      },
+      {
+        "src": "/assets/responsive/robo-worker-384-0b1071ac6c1e.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 22272
+      },
+      {
+        "src": "/assets/responsive/robo-worker-768-d6605c3e79ab.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 57676
+      },
+      {
+        "src": "/assets/responsive/robo-worker-1024-79f1335eec81.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 90424
+      }
+    ],
+    "sourceHash": "1bac10e41dc80a224ee0376fc443a7743447d8bf12b2ddcbf21ddda264bc6cf9",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/ribo/species/vaultie.webp": {
+    "width": 1024,
+    "height": 683,
+    "candidates": [
+      {
+        "src": "/assets/responsive/vaultie-128-36b7e76166e9.webp",
+        "width": 128,
+        "height": 85,
+        "bytes": 3788
+      },
+      {
+        "src": "/assets/responsive/vaultie-192-f85833244a67.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 7080
+      },
+      {
+        "src": "/assets/responsive/vaultie-384-e092188399d2.webp",
+        "width": 384,
+        "height": 256,
+        "bytes": 19832
+      },
+      {
+        "src": "/assets/responsive/vaultie-768-b135fe7495a7.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 51710
+      },
+      {
+        "src": "/assets/responsive/vaultie-1024-b265ef10cff8.webp",
+        "width": 1024,
+        "height": 683,
+        "bytes": 81670
+      }
+    ],
+    "sourceHash": "d3c48082ae6198375e430b1e0647cf24eef1ab20b5b7a5ead4a0854e112c8a34",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+  },
+  "/assets/v4/product-showcase.jpg": {
+    "sourceHash": "1801c0b4eda77f62640bbac7080a305337d9d779ffba4f353b09ec6313d437da",
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8",
+    "width": 2048,
+    "height": 768,
+    "candidates": [
+      {
+        "src": "/assets/responsive/product-showcase-128-fe84e1d83b16.webp",
+        "width": 128,
+        "height": 48,
+        "bytes": 2354
+      },
+      {
+        "src": "/assets/responsive/product-showcase-192-4fbc8c35defe.webp",
+        "width": 192,
+        "height": 72,
+        "bytes": 4482
+      },
+      {
+        "src": "/assets/responsive/product-showcase-384-00bbab93e8fe.webp",
+        "width": 384,
+        "height": 144,
+        "bytes": 13780
+      },
+      {
+        "src": "/assets/responsive/product-showcase-768-530df5577f06.webp",
+        "width": 768,
+        "height": 288,
+        "bytes": 42220
+      },
+      {
+        "src": "/assets/responsive/product-showcase-1280-599fea1f9892.webp",
+        "width": 1280,
+        "height": 480,
+        "bytes": 87692
+      }
+    ]
+  }
+}

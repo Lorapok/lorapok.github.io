@@ -21,7 +21,7 @@ export default function AboutPage() {
       />
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         className="v4-inner-page py-16 px-4 max-w-6xl mx-auto w-full"
       >

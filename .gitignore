@@ -40,3 +40,6 @@ agent/.pending-broadcast.json
 *.pending-broadcast.json
 .playwright-mcp/
 .loragent/
+
+# Rebuilt from original artwork by npm run build / dev.
+public/assets/responsive/

@@ -1,3 +1,4 @@
+import OptimizedImage from "../OptimizedImage";
 import type { CSSProperties } from 'react';
 import { useLocation } from 'react-router-dom';
 
@@ -91,12 +92,12 @@ export default function LarvaePlanetSystem({ variant = 'intro' }: { variant?: Pl
         <span className="larvae-planet-system__signal" />
         {planet.orbiters.map((image, index) => (
           <span key={image} className={`larvae-planet-system__ring larvae-planet-system__ring--${['outer', 'middle', 'inner'][index]}`}>
-            <span className="larvae-planet-system__satellite"><img src={image} alt="" decoding="async" /></span>
+            <span className="larvae-planet-system__satellite"><OptimizedImage src={image} sizes="80px" loading="eager" alt="" decoding="async" /></span>
           </span>
         ))}
         <span className="larvae-planet-system__core">
           <span className="larvae-planet-system__core-glow" />
-          <img src={planet.center} alt="" decoding="async" />
+          <OptimizedImage src={planet.center} sizes="128px" loading="eager" fetchPriority="high" alt="" decoding="async" />
         </span>
         <span className="larvae-planet-system__caption"><i /> {planet.label}</span>
       </div>

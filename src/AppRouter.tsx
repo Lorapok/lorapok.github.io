@@ -27,7 +27,7 @@ const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 function LoadingFallback() {
   return (
     <div className="route-loader" role="status" aria-live="polite">
-      <span className="route-loader__orbit" aria-hidden="true"><i /><img src="/assets/ribo/inner-pages/ecosystem-cartographer.webp" alt="" /></span>
+      <span className="route-loader__orbit" aria-hidden="true"><i /></span>
       <span>Growing the next view</span>
     </div>
   );

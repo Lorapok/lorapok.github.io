@@ -1,3 +1,4 @@
+import OptimizedImage from "../OptimizedImage";
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Star, Globe, ExternalLink, Code2, Terminal, Layers, BookOpen, Box, Eye } from 'lucide-react';
@@ -92,20 +93,20 @@ export const Card = (props: CardProps) => {
             {/* Subtle background tech grid & radial glow */}
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(103,255,143,0.14)_0,transparent_70%)] pointer-events-none" />
             <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#67ff8f_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
-            
+
             {/* Emblem Glass Pedestal */}
             <div className="relative z-0 p-3 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md group-hover:border-[#67ff8f]/40 group-hover:shadow-[0_0_25px_rgba(103,255,143,0.25)] transition-all duration-500">
-              <img 
-                src={image} 
-                alt={name} 
-                className="w-20 h-20 object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.7)] group-hover:scale-110 transition-transform duration-500 ease-out" 
+              <OptimizedImage
+                src={image}
+                alt={name}
+                className="w-20 h-20 object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.7)] group-hover:scale-110 transition-transform duration-500 ease-out"
                 loading="lazy"
                 onError={() => setImgError(true)}
               />
             </div>
 
             <div className="absolute inset-0 bg-gradient-to-t from-[#0d121c] via-transparent to-transparent pointer-events-none" />
-            
+
             {/* Badges on Top */}
             <div className="absolute top-3 left-3 flex items-center gap-2 z-10">
               <Badge variant="accent">{category}</Badge>
@@ -124,10 +125,10 @@ export const Card = (props: CardProps) => {
         ) : (
           /* Panoramic Banner / UI Screenshot */
           <div className="relative -mx-6 -mt-6 mb-5 h-48 overflow-hidden rounded-t-2xl bg-black/50 border-b border-white/5 group">
-            <img 
-              src={image} 
-              alt={name} 
-              className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out" 
+            <OptimizedImage
+              src={image}
+              alt={name}
+              className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
               loading="lazy"
               onError={() => setImgError(true)}
             />
@@ -176,25 +177,25 @@ export const Card = (props: CardProps) => {
           <span className="project-card-fallback__label">PUBLIC PROJECT SIGNAL</span>
         </div>
       )}
-      
+
       <div className="mb-2">
         <h3 className="text-xl font-bold text-white mb-1 group-hover:text-[#67ff8f] transition-colors">{name}</h3>
         <p className="text-[#67ff8f] text-sm font-medium">{tagline}</p>
       </div>
-      
+
       <p className="text-gray-400 text-sm mb-6 flex-grow line-clamp-3 leading-relaxed">
         {description}
       </p>
-      
+
       <div className="flex items-center justify-between mt-auto pt-4 border-t border-[rgba(255,255,255,0.06)]">
         <div className="flex items-center gap-2">
           {ownerAvatar && (
-            <img src={ownerAvatar} alt="" className="w-5 h-5 rounded-full border border-white/20" />
+            <OptimizedImage src={ownerAvatar} alt="" className="w-5 h-5 rounded-full border border-white/20" />
           )}
           <span className="w-2.5 h-2.5 rounded-full bg-[#67ff8f]/70 animate-pulse"></span>
           <span className="text-xs text-gray-400 font-medium">{language}</span>
         </div>
-        
+
         <div className="flex gap-2" onClick={e => e.stopPropagation()}>
           {onClick && (
             <Button variant="ghost" size="sm" onClick={onClick} className="px-2 hover:text-[#67ff8f]" title="View project details">

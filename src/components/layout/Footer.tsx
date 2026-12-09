@@ -1,3 +1,4 @@
+import OptimizedImage from "../OptimizedImage";
 import {
   ArrowUpRight, BriefcaseBusiness, Code2, Globe2, Mail, MessageCircle,
   MessageSquare, Share2, Terminal, Video,
@@ -62,7 +63,7 @@ export default function Footer() {
         <div className="footer-grid">
           <div className="footer-brand">
             <Link className="footer-logo" to="/" aria-label="Lorapok Labs home">
-              <img src="/assets/ribo/ribo-presenting.webp" alt="" aria-hidden="true" /> lorapok <em>labs.</em>
+              <OptimizedImage src="/assets/ribo/ribo-presenting.webp" alt="" aria-hidden="true" sizes="64px" loading="eager" /> lorapok <em>labs.</em>
             </Link>
             <p>Open-source products that feel alive — biological interfaces, practical engineering, and curious experiments from Dhaka to the world.</p>
             <div className="footer-socials" aria-label="Lorapok social links" style={{ flexWrap: 'wrap' }}>

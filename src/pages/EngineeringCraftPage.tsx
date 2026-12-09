@@ -1,3 +1,4 @@
+import OptimizedImage from "../components/OptimizedImage";
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Database, GitMerge, Layers3, PackageCheck } from 'lucide-react';
 import { SEOHead } from '../components/SEOHead';
@@ -36,8 +37,8 @@ const signals = [
 
 export default function EngineeringCraftPage() {
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
+    <motion.div
+      initial={false}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       className="v4-inner-page py-12 px-4 max-w-7xl mx-auto w-full min-h-screen"
@@ -60,7 +61,7 @@ export default function EngineeringCraftPage() {
       {flagship && (
         <section className="mb-16 overflow-hidden rounded-[2rem] border border-[#67f5bb]/20 bg-[#071a15] shadow-[0_32px_90px_rgba(0,0,0,.32)]" aria-labelledby="reportkit-title">
           <div className="relative aspect-[16/9] overflow-hidden border-b border-[#67f5bb]/15 lg:aspect-[2.35/1]">
-            <img
+            <OptimizedImage
               src={flagship.image}
               alt="ReportKit multi-database report pipeline visualized as a crafted glass and metal system"
               className="h-full w-full object-cover"
@@ -124,6 +125,6 @@ export default function EngineeringCraftPage() {
           {suite.map((project) => <Card key={project.name} project={project} />)}
         </div>
       </section>
-    </motion.main>
+    </motion.div>
   );
 }

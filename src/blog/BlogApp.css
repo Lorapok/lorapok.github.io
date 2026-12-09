@@ -4,7 +4,6 @@
    Dark-themed, typography-first, Medium-inspired
    ═══════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
   --lb-bg: #050505;
@@ -14,14 +13,14 @@
   --lb-border-hover: rgba(255,255,255,0.18);
   --lb-text: #e8e8e8;
   --lb-text-muted: #888888;
-  --lb-text-dim: #555555;
+  --lb-text-dim: #a1a1aa;
   --lb-accent: #67ff8f;
   --lb-accent-dim: rgba(103,255,143,0.1);
   --lb-accent-2: #38bdf8;
   --lb-purple: #c084fc;
-  --lb-font: 'Inter', -apple-system, sans-serif;
-  --lb-font-serif: 'Merriweather', Georgia, serif;
-  --lb-font-mono: 'JetBrains Mono', monospace;
+  --lb-font: 'DM Sans', -apple-system, sans-serif;
+  --lb-font-serif: Georgia, serif;
+  --lb-font-mono: ui-monospace, monospace;
   --lb-max-w: 1360px;
   --lb-article-w: 1360px;
   --lb-radius: 16px;
