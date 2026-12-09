@@ -162,6 +162,14 @@ function renderSections(sections = []) {
   return sections.map(({ heading, body }) => `<section><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(body)}</p></section>`).join('\n');
 }
 
+function renderFeaturedProjects() {
+  const featured = projects.filter(project => project.featured).slice(0, 6);
+  return `<section><h2>Explore work you can inspect</h2><p>Start with these featured projects, then follow their public demos, repositories, or product pages to see the work for yourself.</p>${featured.map(project => {
+    const link = project.links.find(item => /^https:\/\//i.test(item.url));
+    return `<article><h3>${escapeHtml(project.name)}</h3><p>${escapeHtml(project.description)}</p>${link ? `<p><a href="${escapeHtml(link.url)}">${escapeHtml(link.label)} — ${escapeHtml(project.name)}</a></p>` : ''}</article>`;
+  }).join('')}</section>`;
+}
+
 function injectSeo(html, { title, description, keywords, canonical, image, imageAlt, type = 'website', robots, jsonLd, prerenderBody = '', headingTitle = title }) {
   title = truncateMetadata(title, 60);
   description = truncateMetadata(description, 160);
@@ -449,7 +457,7 @@ const homeSeo = injectSeo(baseContent, {
     { heading: "Open Source Universe", body: "Explore public products, repositories, releases, engineering stories, research, contributors, and opportunities to collaborate." },
     { heading: "Business Universe", body: "Discover commercial products, cloud services, partnership paths, customer inquiries, and the operational work that remains distinct from community projects." },
     { heading: "Living Universe", body: "Both experiences share Lorapok's biological interface system, evidence-first storytelling, and commitment to accurately labeling live, connected, and prototype capabilities." },
-  ]) + '<section><h2>Three ways to put our software to work</h2><p>Each walkthrough uses sample data and explains how to check the result before relying on it.</p><ul><li><a href="/guides/#cursor">Trace a Cursor session</a> with a throwaway project and one known request. Check the editor profile and time range if it doesn’t appear.</li><li><a href="/guides/#keyboard">Try Bangla phonetic typing</a> in an editor and a browser field. Compare input, suggestions and the final copied text to diagnose a mismatch.</li><li><a href="/guides/#reports">Reconcile a ReportKit export</a> with three fictional invoices and one duplicate across databases. Check that both the table and CSV return ৳400, not ৳650.</li></ul></section>'
+  ]) + renderFeaturedProjects() + '<section><h2>Three ways to put our software to work</h2><p>Each walkthrough uses sample data and explains how to check the result before relying on it.</p><ul><li><a href="/guides/#cursor">Trace a Cursor session</a> with a throwaway project and one known request. Check the editor profile and time range if it doesn’t appear.</li><li><a href="/guides/#keyboard">Try Bangla phonetic typing</a> in an editor and a browser field. Compare input, suggestions and the final copied text to diagnose a mismatch.</li><li><a href="/guides/#reports">Reconcile a ReportKit export</a> with three fictional invoices and one duplicate across databases. Check that both the table and CSV return ৳400, not ৳650.</li></ul></section>'
 });
 fs.writeFileSync(indexHtml, homeSeo);
 fs.writeFileSync(path.join(distDir, '404.html'), injectSeo(baseContent, {
