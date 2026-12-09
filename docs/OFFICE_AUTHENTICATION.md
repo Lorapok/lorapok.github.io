@@ -39,6 +39,24 @@ Production values remain GitHub deployment secrets. Local values remain in ignor
 
 TOTP secrets are generated and verified by Firebase Authentication with Identity Platform. The QR payload exists only in memory during enrollment and is never written to Firestore, local storage, analytics, or application logs. The device PIN does not replace Firebase MFA or create a server credential; it protects a still-valid, MFA-established browser identity between routine visits. The client translates common Firebase failures into safe, actionable messages and does not display raw provider error payloads.
 
+## Firestore MFA enforcement
+
+Private Office rules require a verified email, a nonempty Firebase
+`sign_in_second_factor` claim, and the applicable active role. This applies to
+administrators as well as teammates. Local PIN records, unlock leases, and
+cross-tab messages cannot grant Firebase MFA status. Existing browser sessions
+without that claim must complete Google and authenticator sign-in again.
+
+Before MFA, a user can still provision/read their own basic profile, accept
+their own invitation, and read their own trusted-device metadata to complete
+onboarding. Private profile data, chat history, device registration, and Office
+records remain protected. Public published content remains readable anonymously.
+
+`test:rbac` reproduces the original single-factor access gap and covers denial,
+valid MFA access, invalid claim values, and pre-enrollment onboarding. These are
+emulator tests; authenticated manual browser acceptance is recorded separately.
+See Firebase's [rules testing guidance](https://firebase.google.com/docs/firestore/security/get-started).
+
 ## Shared Office operations
 
 Editorial planning, offers, feedback, mail drafts, team chat, meeting links, and tasks are stored in `office_modules`. Every panel uses a live Firestore subscription so authorized teammates see updates without refreshing.

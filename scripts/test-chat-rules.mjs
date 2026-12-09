@@ -7,7 +7,7 @@ const env = await initializeTestEnvironment({
   projectId: 'demo-lorapok-chat',
   firestore: { rules: readFileSync('firestore.rules', 'utf8') },
 });
-const dbFor = (uid) => env.authenticatedContext(uid, { email: `${uid}@example.com`, email_verified: true }).firestore();
+const dbFor = (uid) => env.authenticatedContext(uid, { email: `${uid}@example.com`, email_verified: true, firebase: { sign_in_second_factor: "totp" } }).firestore();
 const room = (db, id) => doc(db, 'chat_rooms', id);
 const message = (db, id = 'private', msgId = 'original') => doc(db, 'chat_rooms', id, 'messages', msgId);
 const original = { senderUid: 'alice', text: 'Private', createdAtMs: 10, reactions: {}, readBy: ['alice'], pinned: false };
@@ -27,6 +27,10 @@ try {
   const alice = dbFor('alice');
   const bob = dbFor('bob');
   const outsider = dbFor('outsider');
+  const singleFactorAlice = env.authenticatedContext('alice', { email: 'alice@example.com', email_verified: true }).firestore();
+  await assertFails(getDoc(message(singleFactorAlice)));
+  await assertFails(getDoc(message(singleFactorAlice, 'general')));
+  await assertFails(setDoc(message(singleFactorAlice, 'private', 'single-factor'), original));
   for (const db of [outsider, dbFor('pending'), dbFor('suspended'), env.unauthenticatedContext().firestore()]) {
     await assertFails(getDoc(message(db)));
     await assertFails(getDocs(collection(db, 'chat_rooms', 'private', 'messages')));

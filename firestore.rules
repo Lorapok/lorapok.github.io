@@ -12,8 +12,12 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
-    function hasUserRecord() {
-      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    function hasOfficeIdentity() {
+      return hasVerifiedEmail()
+        && request.auth.token.firebase is map
+        && request.auth.token.firebase.sign_in_second_factor is string
+        && request.auth.token.firebase.sign_in_second_factor.size() > 0
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
     function currentUser() {
@@ -21,14 +25,14 @@ service cloud.firestore {
     }
 
     function isSuperAdmin() {
-      return hasUserRecord()
+      return hasOfficeIdentity()
         && currentUser().status == "active"
         && currentUser().role == "super-admin";
     }
 
     function isOwner() {
       return isSuperAdmin() || (
-        hasUserRecord()
+        hasOfficeIdentity()
         && currentUser().status == "active"
         && currentUser().role == "owner"
       );
@@ -36,7 +40,7 @@ service cloud.firestore {
 
     function isAccessAdmin() {
       return isOwner() || (
-        hasUserRecord()
+        hasOfficeIdentity()
         && currentUser().status == "active"
         && currentUser().role == "admin"
       );
@@ -44,7 +48,7 @@ service cloud.firestore {
 
     function canEditPublishing() {
       return isAccessAdmin() || (
-        hasUserRecord()
+        hasOfficeIdentity()
         && currentUser().status == "active"
         && currentUser().role == "editor"
       );
@@ -52,7 +56,7 @@ service cloud.firestore {
 
     function canRunResearch() {
       return isAccessAdmin() || (
-        hasUserRecord()
+        hasOfficeIdentity()
         && currentUser().status == "active"
         && currentUser().role == "researcher"
       );
@@ -60,7 +64,7 @@ service cloud.firestore {
 
     function canViewAnalytics() {
       return isAccessAdmin() || (
-        hasUserRecord()
+        hasOfficeIdentity()
         && currentUser().status == "active"
         && currentUser().role == "researcher"
       );
@@ -68,7 +72,7 @@ service cloud.firestore {
 
     function canUseDeveloperTools() {
       return isAccessAdmin() || (
-        hasUserRecord()
+        hasOfficeIdentity()
         && currentUser().status == "active"
         && currentUser().role in ["editor", "researcher"]
       );
@@ -77,7 +81,7 @@ service cloud.firestore {
     function canUseOfficeModule(moduleId) {
       return isAccessAdmin()
         || (
-          hasUserRecord()
+          hasOfficeIdentity()
           && currentUser().status == "active"
           && (
             (
@@ -184,7 +188,7 @@ service cloud.firestore {
     }
 
     match /sso_apps/{appId} {
-      allow get: if resource.data.status == "active" || (hasUserRecord() && currentUser().status == "active");
+      allow get: if resource.data.status == "active" || (hasOfficeIdentity() && currentUser().status == "active");
       allow list: if isAccessAdmin();
       allow create: if isAccessAdmin()
         && request.resource.data.keys().hasOnly([
@@ -216,7 +220,7 @@ service cloud.firestore {
 
     match /sso_access/{accessId} {
       allow get: if isAccessAdmin() || (
-        signedIn() && accessId.matches("^" + request.auth.uid + "__[a-z0-9][a-z0-9-]{1,62}$")
+        hasOfficeIdentity() && currentUser().status == "active" && accessId.matches("^" + request.auth.uid + "__[a-z0-9][a-z0-9-]{1,62}$")
       );
       allow list: if isAccessAdmin();
       allow create: if isAccessAdmin()
@@ -300,8 +304,8 @@ service cloud.firestore {
     }
 
     match /office_documents/{docId} {
-      allow read, create, update: if hasUserRecord() && currentUser().status == "active";
-      allow delete: if isAccessAdmin() || (hasUserRecord() && currentUser().status == "active" && resource.data.authorUid == request.auth.uid);
+      allow read, create, update: if hasOfficeIdentity() && currentUser().status == "active";
+      allow delete: if isAccessAdmin() || (hasOfficeIdentity() && currentUser().status == "active" && resource.data.authorUid == request.auth.uid);
     }
 
     match /office_news/{newsId} {
@@ -310,23 +314,23 @@ service cloud.firestore {
     }
 
     match /microservice_registry/{serviceId} {
-      allow read: if hasUserRecord() && currentUser().status == "active";
+      allow read: if hasOfficeIdentity() && currentUser().status == "active";
       allow write: if canUseDeveloperTools();
     }
 
     match /jitsi_meetings/{meetingId} {
-      allow read, create, update: if hasUserRecord() && currentUser().status == "active";
-      allow delete: if isAccessAdmin() || (hasUserRecord() && currentUser().status == "active" && resource.data.hostUid == request.auth.uid);
+      allow read, create, update: if hasOfficeIdentity() && currentUser().status == "active";
+      allow delete: if isAccessAdmin() || (hasOfficeIdentity() && currentUser().status == "active" && resource.data.hostUid == request.auth.uid);
     }
 
     match /parasito_meetings/{meetingId} {
-      allow read, create, update: if hasUserRecord() && currentUser().status == "active";
-      allow delete: if isAccessAdmin() || (hasUserRecord() && currentUser().status == "active" && resource.data.hostUid == request.auth.uid);
+      allow read, create, update: if hasOfficeIdentity() && currentUser().status == "active";
+      allow delete: if isAccessAdmin() || (hasOfficeIdentity() && currentUser().status == "active" && resource.data.hostUid == request.auth.uid);
     }
 
     match /parasito_channels/{channelId} {
-      allow read, create, update: if hasUserRecord() && currentUser().status == "active";
-      allow delete: if isAccessAdmin() || (hasUserRecord() && currentUser().status == "active");
+      allow read, create, update: if hasOfficeIdentity() && currentUser().status == "active";
+      allow delete: if isAccessAdmin() || (hasOfficeIdentity() && currentUser().status == "active");
     }
 
     match /blog_posts/{postId} {
@@ -382,7 +386,7 @@ service cloud.firestore {
         request.auth.uid == userId
         || isSuperAdmin()
         || (isAccessAdmin() && resource.data.email != "mdshuvo40@gmail.com")
-        || (hasUserRecord() && currentUser().status == "active" && resource.data.email != "mdshuvo40@gmail.com")
+        || (hasOfficeIdentity() && currentUser().status == "active" && resource.data.email != "mdshuvo40@gmail.com")
       );
       allow create: if signedIn()
         && request.auth.uid == userId
@@ -408,15 +412,17 @@ service cloud.firestore {
       allow delete: if false;
 
       match /data/{dataId} {
-        allow read, write: if signedIn() && (request.auth.uid == userId || isAccessAdmin());
+        allow read, write: if hasOfficeIdentity() && currentUser().status == "active" && (request.auth.uid == userId || isAccessAdmin());
       }
 
       match /chats/{chatId} {
-        allow read, write: if signedIn() && (request.auth.uid == userId || isAccessAdmin());
+        allow read, write: if hasOfficeIdentity() && currentUser().status == "active" && (request.auth.uid == userId || isAccessAdmin());
       }
 
       match /trusted_devices/{deviceId} {
-        allow read, write: if signedIn() && (request.auth.uid == userId || isAccessAdmin());
+        // Own device metadata is needed before the authenticator challenge.
+        allow read: if signedIn() && (request.auth.uid == userId || isAccessAdmin());
+        allow write: if hasOfficeIdentity() && currentUser().status == "active" && (request.auth.uid == userId || isAccessAdmin());
       }
     }
 
@@ -437,7 +443,7 @@ service cloud.firestore {
     }
 
     match /analytics/{eventId} {
-      allow create: if hasUserRecord()
+      allow create: if hasOfficeIdentity()
         && currentUser().status == "active"
         && request.resource.data.keys().hasOnly([
           "category", "action", "metadata", "uid", "email", "isAnonymous", "timestamp", "platform", "userAgent"
@@ -479,7 +485,7 @@ service cloud.firestore {
 
     match /mailboxes/{address} {
       allow read: if hasVerifiedEmail()
-        && hasUserRecord()
+        && hasOfficeIdentity()
         && currentUser().status == "active"
         && (
           isSuperAdmin()
@@ -490,7 +496,7 @@ service cloud.firestore {
         && isSuperAdmin()
         && request.auth.token.email == "mdshuvo40@gmail.com";
       allow update: if hasVerifiedEmail()
-        && hasUserRecord()
+        && hasOfficeIdentity()
         && currentUser().status == "active"
         && (
           (isSuperAdmin() && request.auth.token.email == "mdshuvo40@gmail.com")

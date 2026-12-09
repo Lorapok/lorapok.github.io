@@ -524,8 +524,20 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
         }
 
         const leaseValid = hasValidUnlockLease(u.uid);
-        const trustedDevice = getLocalTrustedDevice(u.uid);
         const hasDevicePin = Boolean(getDevicePinEnvelope(u.uid));
+
+        // Browser storage records local unlock state, never Firebase MFA proof.
+        setSecondFactorState("checking");
+        const verifiedByFirebase = await hasSecondFactorClaim(u);
+        if (cancelled || auth.currentUser?.uid !== u.uid) return;
+        if (multiFactor(u).enrolledFactors.length === 0) {
+          setSecondFactorState("enroll");
+          return;
+        }
+        if (!verifiedByFirebase) {
+          setSecondFactorState("reauthenticate");
+          return;
+        }
 
         // Fast-path: if this browser already holds a valid unlock lease, unlock immediately without flashing a spinner
         if (leaseValid) {
@@ -536,28 +548,15 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
           return;
         }
 
-        setSecondFactorState("checking");
         setSecondFactorError(null);
-        const factors = multiFactor(u).enrolledFactors;
-        if (factors.length === 0) {
-          setSecondFactorState("enroll");
-          return;
-        }
-
-        const verifiedByFirebase = await hasSecondFactorClaim(u);
-        const verifiedInTab = sessionStorage.getItem("lpk_mfa_verified_uid") === u.uid;
         const deviceUnlocked = sessionStorage.getItem(DEVICE_PIN_UNLOCKED_KEY) === u.uid;
-        if (verifiedByFirebase || verifiedInTab || trustedDevice) {
-          if (deviceUnlocked) {
-            sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, u.uid);
-            sessionStorage.setItem("lpk_mfa_verified_uid", u.uid);
-            writeUnlockLease(u.uid, getStoredRememberDays());
-            setSecondFactorState("verified");
-          } else {
-            setSecondFactorState(hasDevicePin ? "device-pin" : "setup-device-pin");
-          }
+        if (deviceUnlocked) {
+          sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, u.uid);
+          sessionStorage.setItem("lpk_mfa_verified_uid", u.uid);
+          writeUnlockLease(u.uid, getStoredRememberDays());
+          setSecondFactorState("verified");
         } else {
-          setSecondFactorState("reauthenticate");
+          setSecondFactorState(hasDevicePin ? "device-pin" : "setup-device-pin");
         }
       });
     };
@@ -571,9 +570,13 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!user) return;
-    const handleSync = (type: string, syncUid?: string) => {
+    const handleSync = async (type: string, syncUid?: string) => {
       if (syncUid && syncUid !== user.uid) return;
       if (type === "unlock" && hasValidUnlockLease(user.uid)) {
+        if (!await hasSecondFactorClaim(user)) {
+          setSecondFactorState("reauthenticate");
+          return;
+        }
         sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, user.uid);
         sessionStorage.setItem("lpk_mfa_verified_uid", user.uid);
         setSecondFactorState("verified");
@@ -826,6 +829,10 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     setSecondFactorBusy(true);
     setSecondFactorError(null);
     try {
+      if (!await hasSecondFactorClaim(user)) {
+        setSecondFactorState("reauthenticate");
+        return;
+      }
       const envelope = await createDevicePinEnvelope(user.uid, pin);
       localStorage.setItem(`${DEVICE_PIN_PREFIX}${user.uid}`, JSON.stringify(envelope));
       localStorage.removeItem(`${DEVICE_PIN_ATTEMPTS_PREFIX}${user.uid}`);
@@ -869,6 +876,10 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     setSecondFactorBusy(true);
     setSecondFactorError(null);
     try {
+      if (!await hasSecondFactorClaim(user)) {
+        setSecondFactorState("reauthenticate");
+        return;
+      }
       const valid = await openDevicePinEnvelope(user.uid, pin, envelope);
       if (!valid) throw new Error("invalid-pin");
       localStorage.removeItem(attemptKey);

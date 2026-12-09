@@ -61,7 +61,7 @@ try {
     ]);
   });
 
-  const dbFor = (uid, email) => testEnv.authenticatedContext(uid, { email, email_verified: true }).firestore();
+  const dbFor = (uid, email) => testEnv.authenticatedContext(uid, { email, email_verified: true, firebase: { sign_in_second_factor: "totp" } }).firestore();
   const anonymous = testEnv.unauthenticatedContext().firestore();
   const owner = dbFor("super-uid", "mdshuvo40@gmail.com");
   const legacyOwner = dbFor("owner-uid", "imaizied@gmail.com");
@@ -72,6 +72,35 @@ try {
   const viewer = dbFor("viewer-uid", "viewer@example.com");
   const pending = dbFor("pending-uid", "pending@example.com");
   const suspended = dbFor("suspended-uid", "suspended@example.com");
+
+  for (const [uid, email] of [["super-uid", "mdshuvo40@gmail.com"], ["editor-uid", "editor@example.com"]]) {
+    const singleFactor = testEnv.authenticatedContext(uid, { email, email_verified: true }).firestore();
+    await assertSucceeds(getDoc(doc(singleFactor, "users", uid)));
+    await assertSucceeds(getDoc(doc(singleFactor, "published_projects", "public-project")));
+    for (const [name, id] of [["office_projects", "private-project"], ["office_partners", "private-partner"], ["blog_posts", "draft-post"], ["office_modules", "content"]]) {
+      await assertFails(getDoc(doc(singleFactor, name, id)));
+    }
+    await assertFails(updateDoc(doc(singleFactor, "office_modules", "content"), { items: ["injected"] }));
+    for (const name of ["office_documents", "jitsi_meetings", "parasito_meetings", "parasito_channels", "microservice_registry"]) {
+      await assertFails(getDoc(doc(singleFactor, name, "mfa-boundary")));
+      await assertSucceeds(getDoc(doc(dbFor(uid, email), name, "mfa-boundary")));
+    }
+    await assertFails(setDoc(doc(singleFactor, "users", uid, "data", "keys"), { secret: "test-only" }));
+    await assertFails(setDoc(doc(singleFactor, "users", uid, "chats", "private"), { text: "test-only" }));
+    await assertFails(setDoc(doc(singleFactor, "users", uid, "trusted_devices", "new-device"), { label: "test-only" }));
+    const verified = dbFor(uid, email);
+    await assertSucceeds(setDoc(doc(verified, "users", uid, "data", "keys"), { secret: "test-only" }));
+    await assertFails(getDoc(doc(singleFactor, "users", uid, "data", "keys")));
+    await assertSucceeds(setDoc(doc(verified, "users", uid, "trusted_devices", "known-device"), { label: "test-only" }));
+    await assertSucceeds(getDoc(doc(singleFactor, "users", uid, "trusted_devices", "known-device")));
+  }
+
+  for (const factor of ["", false]) {
+    const invalidFactor = testEnv.authenticatedContext("super-uid", { email: "mdshuvo40@gmail.com", email_verified: true, firebase: { sign_in_second_factor: factor } }).firestore();
+    await assertFails(getDoc(doc(invalidFactor, "office_projects", "private-project")));
+  }
+  const beforeEnrollment = testEnv.authenticatedContext("enrollment-uid", { email: "enrollment@example.com", email_verified: true }).firestore();
+  await assertSucceeds(setDoc(doc(beforeEnrollment, "users", "enrollment-uid"), profile("enrollment-uid", "enrollment@example.com", "viewer", "pending")));
 
   await assertSucceeds(getDoc(doc(anonymous, "published_projects", "public-project")));
   await assertSucceeds(getDoc(doc(anonymous, "published_partners", "public-partner")));
