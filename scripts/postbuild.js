@@ -234,7 +234,7 @@ function injectSeo(html, { title, description, keywords, canonical, image, image
       <h1>${escapeHtml(headingTitle)}</h1>
       <p>${escapeHtml(description)}</p>
       ${prerenderBody}
-      <nav aria-label="Related pages"><a href="https://lorapok.tech/">Lorapok Labs home</a> · <a href="/guides/">Practical product guides</a></nav>
+      <nav aria-label="Public pages"><a href="https://lorapok.tech/">Lorapok Labs home</a> · <a href="/projects/">Projects and products</a> · <a href="/guides/">Practical product guides</a> · <a href="/agents/">Agents</a> · <a href="/blog/">Journal</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a></nav>
     </main>`;
     const prerenderStyles = `<style id="seo-prerender-styles">
       .seo-prerender{min-height:100vh;box-sizing:border-box;padding:clamp(3rem,8vw,8rem);background:#061c17;color:#effff8;font-family:system-ui,sans-serif;display:grid;align-content:start;gap:1.25rem}.seo-prerender>*{max-width:980px;width:100%;margin-inline:auto}
