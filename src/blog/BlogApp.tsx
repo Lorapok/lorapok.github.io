@@ -1,9 +1,11 @@
+import { publicCoverImage } from "../lib/publicCoverImage";
+import OptimizedImage from "../components/OptimizedImage";
 // src/blog/BlogApp.tsx
 // LoLaBo — Lorapok Labs Blog
 // Premium tech blog with AI-powered content generation and Medium-grade editorial layout
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { toDateValue } from "../lib/dateValue";
 import remarkGfm from "remark-gfm";
@@ -33,7 +35,6 @@ import SEOHead from "./components/SEOHead";
 import { SEOHead as PageSEOHead } from "../components/SEOHead";
 import LoLaBoLogo from "./components/LoLaBoLogo";
 import LoLaBoImage from "./components/LoLaBoImage";
-import { preloadImages } from "./imageCache";
 import { generatedVisuals } from "../data/generatedVisuals";
 import LarvaePlanetSystem from "../components/layout/LarvaePlanetSystem";
 import "./BlogApp.css";
@@ -279,7 +280,7 @@ const MermaidBlock = React.memo(function MermaidBlock({ code }: { code: string }
           </div>
         )}
       </div>
-      <div className="px-4 py-2 bg-[#04060c] border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-gray-500">
+      <div className="px-4 py-2 bg-[#04060c] border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-gray-400">
         <span>Deterministic Architecture Invariant</span>
         <span className="text-[#38bdf8]">CRISP CODE-TO-SVG SCHEMATIC</span>
       </div>
@@ -364,7 +365,7 @@ const CodeBlock = React.memo(function CodeBlock({ children, className }: { child
             <code>{codeContent}</code>
           </pre>
         </div>
-        <div className="blueprint-footer px-4 py-2.5 bg-[#04060c] border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-gray-500">
+        <div className="blueprint-footer px-4 py-2.5 bg-[#04060c] border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-gray-400">
           <span>LoLaBo Autonomous Systems Telemetry</span>
           <span className="text-[#38bdf8]">ZERO-ABSTRACTION EXECUTION</span>
         </div>
@@ -495,7 +496,7 @@ const MARKDOWN_COMPONENTS: Components = {
     return (
       <figure className="my-10 overflow-hidden rounded-2xl border border-white/10 bg-[#080b12] shadow-2xl">
         <div className="relative group overflow-hidden bg-black/40">
-          <img
+          <OptimizedImage
             src={src}
             alt={alt || "LoLaBo Technical Visual"}
             className="w-full h-auto max-h-[520px] object-cover transition-transform duration-500 group-hover:scale-[1.01]"
@@ -560,27 +561,8 @@ const ReadingProgressBar = React.memo(function ReadingProgressBar() {
   );
 });
 
-function ensureUniqueVisuals(postsList: BlogPost[]): BlogPost[] {
-  const seenUrls = new Set<string>();
-  return postsList.map((p, idx) => {
-    let url = (p.coverImage || "").trim();
-    const isUnsplash = url.includes("unsplash.com") || url.includes("photo-");
-    const isDup = seenUrls.has(url);
-    const keepRealCover = url.includes("opengraph.githubassets.com") || url.startsWith("/assets/") || url.startsWith("https://avatars.githubusercontent.com");
-    if (keepRealCover && !isDup) {
-      seenUrls.add(url);
-      return p;
-    }
-    if (!url || isDup || isUnsplash) {
-      const cleanTitle = (p.title || `research-paper-${idx + 1}`).replace(/[^\w\s-]/g, " ").trim();
-      const prompt = `Editorial technical illustration for ${cleanTitle}, Swiss graphic design, minimalist flat vector schematic, clean graphite backdrop, muted slate and cobalt palette, precision line art, matte industrial finish, 8k, zero text, zero watermark`;
-      const charSum = (p.slug || p.title || "").split("").reduce((acc, c) => ((acc << 5) - acc) + c.charCodeAt(0), 0);
-      const seed = Math.abs(charSum + (idx + 1) * 7919) % 10000000;
-      url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt.slice(0, 320))}?width=1200&height=630&nologo=true&seed=${seed}&model=flux`;
-    }
-    seenUrls.add(url);
-    return { ...p, coverImage: url };
-  });
+function normalizePublishedImages(postsList: BlogPost[]): BlogPost[] {
+  return postsList.map(post => ({ ...post, coverImage: publicCoverImage(post.coverImage) }));
 }
 
 export default function BlogApp() {
@@ -608,18 +590,16 @@ function BlogContent() {
   useEffect(() => {
     const loadPosts = async () => {
       try {
-        const cacheBuster = `?_t=${Date.now()}`;
-        const staticRes = await fetch(`/blog/posts.json${cacheBuster}`, { cache: "no-store" });
+        const staticRes = await fetch(slug ? `/blog/data/${encodeURIComponent(slug)}.json` : '/blog/catalog.json');
         if (staticRes.ok) {
           const staticPosts: BlogPost[] = await staticRes.json();
-          const formatted = ensureUniqueVisuals(staticPosts.filter(isPublicNote).map((p) => ({
+          const formatted = normalizePublishedImages(staticPosts.filter(isPublicNote).map((p) => ({
             ...p,
             publishedAt: toDateValue(p.publishedAt),
           })));
           setPosts(formatted);
           setLoading(false);
-          // Prefetch top hero images in background for instant side-loading
-          preloadImages(formatted.map((p) => p.coverImage));
+          // Visible covers use responsive lazy loading; never preload unrelated articles.
         }
 
       } catch {
@@ -629,7 +609,7 @@ function BlogContent() {
       }
     };
     loadPosts();
-  }, []);
+  }, [slug]);
 
   const currentPost = posts.find((p) => p.slug === slug);
 
@@ -926,11 +906,11 @@ function BlogContent() {
                 <LoLaBoLogo variant="icon" animated size={20} />
                 <span className="hidden sm:inline">ALL ARTICLES</span>
               </button>
-              <span className="text-white/20">/</span>
+              <span className="text-gray-400">/</span>
               <span className="text-xs font-mono text-[var(--lp-accent,#67ff8f)] uppercase tracking-wider shrink-0">
                 {currentPost.category}
               </span>
-              <span className="text-white/20 hidden md:inline">/</span>
+              <span className="text-gray-400 hidden md:inline">/</span>
               <span className="text-xs text-gray-400 truncate hidden md:inline max-w-[400px]">
                 {currentPost.title}
               </span>
@@ -958,7 +938,7 @@ function BlogContent() {
         </header>
 
         {/* Widescreen Canvas */}
-        <main className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-10">
           
           {/* Article Header & Editorial Title */}
           <header className="max-w-4xl mx-auto mb-10 text-left">
@@ -970,10 +950,10 @@ function BlogContent() {
                 {currentPost.type || getPostEditorialType(currentPost).label}
               </span>
               <span className="text-xs font-mono text-gray-400 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-gray-500" />
+                <Clock className="w-3.5 h-3.5 text-gray-400" />
                 {currentPost.readTime} MIN READ
               </span>
-              <span className="text-gray-600">•</span>
+              <span className="text-gray-400">•</span>
               <span className="text-xs font-mono text-gray-400">
                 {formatPublishDate(currentPost.publishedAt)}
               </span>
@@ -1080,7 +1060,7 @@ function BlogContent() {
                   className="w-full h-full object-cover"
                 />
               </div>
-              <figcaption className="text-center text-xs font-mono text-gray-500 mt-3">
+              <figcaption className="text-center text-xs font-mono text-gray-400 mt-3">
                 Autonomous Architecture & Systems Research // Visualized for LoLaBo Dispatch
               </figcaption>
             </figure>
@@ -1175,7 +1155,7 @@ function BlogContent() {
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
                     <div className="flex items-center gap-2.5 text-sm font-mono font-bold text-white uppercase tracking-wider">
                       <BookmarkCheck className="w-5 h-5 text-[var(--lp-accent,#67ff8f)]" />
-                      <span>Technical Citations & References ({currentPost.citations.length})</span>
+                      <h2>Technical Citations & References ({currentPost.citations.length})</h2>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] font-mono text-purple-300 bg-purple-500/10 px-2.5 py-1 rounded-full border border-purple-500/20">
@@ -1202,7 +1182,7 @@ function BlogContent() {
                               <span className="text-[11px] font-mono text-gray-400">{cite.year}</span>
                             )}
                           </div>
-                          <h5 className="font-bold text-sm text-white leading-snug">{cite.title}</h5>
+                          <h3 className="font-bold text-sm text-white leading-snug">{cite.title}</h3>
                           {cite.author && (
                             <p className="text-xs text-gray-400 mt-1">Author: {cite.author}</p>
                           )}
@@ -1259,7 +1239,7 @@ function BlogContent() {
                       )}
                     </button>
                     <div>
-                      <h4 className="font-bold text-white text-base">Enjoyed this deep dive?</h4>
+                      <h2 className="font-bold text-white text-base">Enjoyed this deep dive?</h2>
                       <p className="text-xs text-gray-400">Clap if the note was useful. The text comes from the repository README.</p>
                     </div>
                   </div>
@@ -1276,7 +1256,7 @@ function BlogContent() {
                   <div className="flex-grow text-center sm:text-left">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                       <div>
-                        <h3 className="font-bold text-white text-lg">{currentPost.author.name}</h3>
+                        <h2 className="font-bold text-white text-lg">{currentPost.author.name}</h2>
                         <p className="text-xs font-mono text-[var(--lp-accent,#67ff8f)]">
                           {currentPost.author.designation} at Lorapok Labs
                         </p>
@@ -1310,7 +1290,7 @@ function BlogContent() {
                 <p className="text-xs text-gray-400 leading-relaxed mb-4">
                   LoLaBo is the Lorapok Labs notebook. Each note describes a public repository, with its language, live URL, and GitHub link.
                 </p>
-                <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-gray-500">
+                <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-gray-400">
                   <span>DISPATCH CADENCE</span>
                   <span className="text-[var(--lp-accent,#67ff8f)] font-bold">HOURLY (1H)</span>
                 </div>
@@ -1320,16 +1300,16 @@ function BlogContent() {
               <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/5">
                 <div className="text-xs font-mono font-bold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-2">
                   <Compass className="w-3.5 h-3.5 text-[#38bdf8]" />
-                  <span>More from LoLaBo</span>
+                  <h2>More from LoLaBo</h2>
                 </div>
                 <div className="space-y-4">
                   {posts
                     .filter((p) => p.slug !== currentPost.slug)
                     .slice(0, 3)
                     .map((p) => (
-                      <div
+                      <Link
                         key={p.id}
-                        onClick={() => navigate(`/blog/${p.slug}/`)}
+                        to={`/blog/${p.slug}/`}
                         className="group cursor-pointer flex gap-3 items-start"
                       >
                         {p.coverImage ? (
@@ -1347,14 +1327,14 @@ function BlogContent() {
                           </div>
                         )}
                         <div className="overflow-hidden">
-                          <h4 className="text-xs font-bold text-gray-300 group-hover:text-[var(--lp-accent,#67ff8f)] line-clamp-2 transition-colors leading-snug mb-1">
+                          <h3 className="text-xs font-bold text-gray-300 group-hover:text-[var(--lp-accent,#67ff8f)] line-clamp-2 transition-colors leading-snug mb-1">
                             {p.title}
-                          </h4>
-                          <span className="text-[10px] font-mono text-gray-500">
+                          </h3>
+                          <span className="text-[10px] font-mono text-gray-400">
                             {p.readTime}m read
                           </span>
                         </div>
-                      </div>
+                      </Link>
                     ))}
                 </div>
               </div>
@@ -1405,9 +1385,9 @@ function BlogContent() {
                 .filter((p) => p.slug !== currentPost.slug)
                 .slice(0, 3)
                 .map((post) => (
-                  <div
+                  <Link
                     key={post.id}
-                    onClick={() => navigate(`/blog/${post.slug}/`)}
+                    to={`/blog/${post.slug}/`}
                     className="group cursor-pointer bg-[#0c0e14] border border-white/5 hover:border-[var(--lp-accent,#67ff8f)]/40 rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-[0_0_30px_rgba(103,255,143,0.1)] flex flex-col"
                   >
                     <div className="relative aspect-video overflow-hidden bg-black/40">
@@ -1450,11 +1430,11 @@ function BlogContent() {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 ))}
             </div>
           </section>
-        </main>
+        </div>
       </div>
     );
   }
@@ -1499,7 +1479,9 @@ function BlogContent() {
 
       <section className="lolabo-story-hero">
         <LarvaePlanetSystem variant="editorial" />
-        <img
+        <OptimizedImage
+          loading="eager"
+          sizes="100vw"
           className="lolabo-story-hero__image"
           src={generatedVisuals.lolaboLivingArchive.path}
           alt={generatedVisuals.lolaboLivingArchive.alt}
@@ -1584,7 +1566,7 @@ function BlogContent() {
         </div>
       </section>
 
-      <main className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-10">
         
         {/* Editorial Navigation & Dynamic Multi-Dimensional Search Console */}
         <div className="mb-10 space-y-4">
@@ -1611,12 +1593,14 @@ function BlogContent() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label="Search articles"
                   placeholder="Search architecture, tags, types..."
                   className="w-full bg-[#0b0d14] border border-white/10 focus:border-[var(--lp-accent,#67ff8f)] rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-[var(--lp-accent,#67ff8f)]/40 transition-all font-sans"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery("")}
+                    aria-label="Clear article search"
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-0.5 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -1629,6 +1613,7 @@ function BlogContent() {
                 <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0b0d14] border border-white/10 text-xs font-mono text-gray-300">
                   <ArrowUpDown className="w-3.5 h-3.5 text-[var(--lp-accent,#67ff8f)]" />
                   <select
+                    aria-label="Sort articles"
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
                     className="bg-transparent text-gray-300 text-xs focus:outline-none cursor-pointer pr-1"
@@ -1665,7 +1650,7 @@ function BlogContent() {
                         ? "bg-black/20 text-black font-bold"
                         : hasItems
                         ? "bg-white/10 text-[var(--lp-accent,#67ff8f)]"
-                        : "text-gray-500"
+                        : "text-gray-400"
                     }`}
                   >
                     {cat.count || 0}
@@ -1677,7 +1662,7 @@ function BlogContent() {
 
           {/* Editorial Types / Formats Filter Strip */}
           <div className="flex items-center gap-2 overflow-x-auto pt-1 pb-1 scrollbar-none text-xs">
-            <span className="font-mono text-[11px] text-gray-500 uppercase tracking-wider shrink-0 flex items-center gap-1.5 mr-1">
+            <span className="font-mono text-[11px] text-gray-400 uppercase tracking-wider shrink-0 flex items-center gap-1.5 mr-1">
               <FileText className="w-3 h-3 text-purple-400" />
               <span>Format:</span>
             </span>
@@ -1694,7 +1679,7 @@ function BlogContent() {
                   }`}
                 >
                   <span>{t.label}</span>
-                  <span className="text-[10px] text-gray-500">({t.count})</span>
+                  <span className="text-[10px] text-gray-400">({t.count})</span>
                 </button>
               );
             })}
@@ -1702,7 +1687,7 @@ function BlogContent() {
 
           {/* Dynamic Trending Topics Bar (Computed directly from post tags) */}
           <div className="flex items-center gap-2 overflow-x-auto pt-1 pb-1 scrollbar-none text-xs">
-            <span className="font-mono text-[11px] text-gray-500 uppercase tracking-wider shrink-0 flex items-center gap-1.5 mr-1">
+            <span className="font-mono text-[11px] text-gray-400 uppercase tracking-wider shrink-0 flex items-center gap-1.5 mr-1">
               <Tag className="w-3 h-3 text-cyan-400" />
               <span>Trending:</span>
             </span>
@@ -1719,7 +1704,7 @@ function BlogContent() {
                   }`}
                 >
                   <span>#{tag}</span>
-                  <span className="text-[9px] text-gray-500 ml-1">({count})</span>
+                  <span className="text-[9px] text-gray-400 ml-1">({count})</span>
                 </button>
               );
             })}
@@ -1738,7 +1723,7 @@ function BlogContent() {
         {isFiltering && (
           <div className="mb-8 p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex flex-wrap items-center gap-2 text-gray-300">
-              <span className="text-gray-500">Filtered view:</span>
+              <span className="text-gray-400">Filtered view:</span>
               {selectedCategory !== "all" && (
                 <span className="px-2 py-0.5 rounded bg-white/10 text-white font-semibold">
                   Category: {dynamicCategories.find((c) => c.id === selectedCategory)?.label || selectedCategory}
@@ -1764,7 +1749,7 @@ function BlogContent() {
                   Sorted: {sortBy}
                 </span>
               )}
-              <span className="text-gray-500">({filteredPosts.length} matches)</span>
+              <span className="text-gray-400">({filteredPosts.length} matches)</span>
             </div>
             <button
               onClick={handleResetFilters}
@@ -1778,7 +1763,7 @@ function BlogContent() {
         {/* Empty State when 0 posts match */}
         {filteredPosts.length === 0 && (
           <div className="text-center py-20 px-4 bg-[#0a0c12] rounded-3xl border border-white/10 my-8">
-            <BookOpen className="w-12 h-12 text-gray-600 mx-auto mb-4" />
+            <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-4" />
             <h3 className="text-xl font-bold text-white mb-2">No Matching Dispatches</h3>
             <p className="text-sm text-gray-400 max-w-md mx-auto mb-6 leading-relaxed">
               No technical articles matched your current combination of categories, editorial formats, or keywords.
@@ -1794,8 +1779,8 @@ function BlogContent() {
 
         {/* Featured Top Story Banner if on unfiltered feed */}
         {featuredPost && !isFiltering && (
-          <div
-            onClick={() => navigate(`/blog/${featuredPost.slug}/`)}
+          <Link
+            to={`/blog/${featuredPost.slug}/`}
             className="group cursor-pointer mb-12 p-6 sm:p-8 rounded-3xl bg-[#0b0d13] border border-white/10 hover:border-[var(--lp-accent,#67ff8f)]/50 transition-all duration-300 hover:shadow-[0_0_40px_rgba(103,255,143,0.15)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
           >
             <div className="lg:col-span-7 relative aspect-[16/9] overflow-hidden rounded-2xl bg-black/40 border border-white/10">
@@ -1851,7 +1836,7 @@ function BlogContent() {
                 </span>
               </div>
             </div>
-          </div>
+          </Link>
         )}
 
         {/* 3-Column Responsive Story Grid with Dynamic Category & Format Badges */}
@@ -1859,9 +1844,9 @@ function BlogContent() {
           {gridPosts.map((post) => {
             const postType = getPostEditorialType(post);
             return (
-              <div
+              <Link
                 key={post.id}
-                onClick={() => navigate(`/blog/${post.slug}/`)}
+                to={`/blog/${post.slug}/`}
                 className="post-card group cursor-pointer bg-[#0e0e16] border border-white/5 hover:border-[var(--lp-accent,#67ff8f)]/40 rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-[0_0_25px_rgba(103,255,143,0.1)] flex flex-col"
               >
                 <div className="post-card-image relative aspect-video overflow-hidden bg-black/40">
@@ -1909,11 +1894,11 @@ function BlogContent() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
-      </main>
+      </div>
     </div>
   );
 }

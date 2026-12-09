@@ -1,3 +1,4 @@
+import OptimizedImage from "../../components/OptimizedImage";
 // src/blog/components/LoLaBoImage.tsx
 // High-performance image component with progressive loading, blur-up skeleton,
 // in-memory session caching, prefetching, and guaranteed zero-fail fallback for LoLaBo
@@ -54,15 +55,17 @@ function LoLaBoImageInstance({
 
       {/* 2. Primary Image with Smooth Opacity Fade-In */}
       {!hasError && src && (
-        <img
+        <OptimizedImage
           src={src}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          sizes={priority ? "(max-width: 768px) 100vw, 960px" : "(max-width: 768px) 100vw, 480px"}
           decoding="async"
           onLoad={handleLoad}
           onError={handleError}
           className={`${className} transition-all duration-500 ease-out ${
-            isLoaded ? "opacity-100 scale-100" : "opacity-0 scale-[1.02] filter blur-sm"
+            isLoaded || priority ? "opacity-100 scale-100" : "opacity-0 scale-[1.02] filter blur-sm"
           }`}
         />
       )}

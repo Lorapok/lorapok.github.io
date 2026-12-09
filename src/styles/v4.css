@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap');
 .v4{--ink:#061c17;--mint:#67f5bb;--paper:#f5fff9;--muted:#a1bcaf;--deep:#082b22;--gold:#ebfa87;--lav:#d4ccff;--r:28px}
 .v4 *{box-sizing:border-box}
 .v4{margin:0;font-family:'DM Sans',sans-serif;color:var(--paper);background:var(--ink);overflow-x:hidden}
@@ -222,7 +221,8 @@ html[data-ribo-mood]:not([data-ribo-mood="curious"]) .ribo-signal-mood{font-size
 @media(max-width:640px){.v4 .v4-new-grid,.v4 .v4-offer-grid{grid-template-columns:1fr}.v4 .v4-release{min-height:420px}.v4 .v4-offer-secondary{flex-direction:column;align-items:start}.v4 .v4-showcase-copy{padding:65px 24px}}
 @media(prefers-reduced-motion:reduce){html:not(.lp-motion-force) .v4 .v4-release:before,html:not(.lp-motion-force) .v4 .v4-relic{animation:none}html:not(.lp-motion-force) .v4 .v4-release:hover,html:not(.lp-motion-force) .v4 .v4-offer:hover{transform:none}}
 /* ── Integration with the React app ── */
-.v4 .v4-showcase-art{background-image:url('/assets/v4/product-showcase.jpg')}
+.v4 .v4-showcase-art{position:relative;overflow:hidden}
+.v4 .v4-showcase-art__image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .v4 .nav-links a{color:inherit}
 .v4 .nav{position:fixed}
 .v4 footer{background:#061711!important;border-top:1px solid #ffffff1f!important;margin-top:0}

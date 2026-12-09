@@ -44,7 +44,7 @@ export default function NewsTicker() {
 
   useEffect(() => {
     let active = true;
-    fetch("/blog/posts.json")
+    fetch("/blog/feed.json")
       .then((res) => (res.ok ? res.json() : null))
       .then((posts) => {
         if (!active || !Array.isArray(posts) || posts.length === 0) return;

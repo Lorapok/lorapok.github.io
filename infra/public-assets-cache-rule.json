@@ -1,0 +1,12 @@
+{
+  "ref": "lorapok_fingerprinted_public_assets",
+  "description": "Cache successful fingerprinted public assets in browsers for one year",
+  "action": "rewrite",
+  "expression": "(http.host eq \"lorapok.tech\" and http.response.code eq 200 and ((starts_with(http.request.uri.path, \"/assets/responsive/\") and ends_with(http.request.uri.path, \".webp\")) or (starts_with(http.request.uri.path, \"/assets/fonts/\") and ends_with(http.request.uri.path, \".woff2\")) or (starts_with(http.request.uri.path, \"/assets/\") and (ends_with(http.request.uri.path, \".js\") or ends_with(http.request.uri.path, \".css\")))))",
+  "enabled": true,
+  "action_parameters": {
+    "headers": {
+      "cache-control": { "operation": "set", "value": "public, max-age=31536000, immutable" }
+    }
+  }
+}

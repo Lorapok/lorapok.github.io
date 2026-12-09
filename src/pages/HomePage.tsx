@@ -1,3 +1,5 @@
+import OptimizedImage from "../components/OptimizedImage";
+import RiboHero from "../components/home/RiboHero";
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SEOHead } from '../components/SEOHead';
@@ -39,7 +41,7 @@ export default function HomePage() {
   const [posts, setPosts] = useState<Post[]>([]);
 
   useEffect(() => {
-    fetch('/blog/posts.json')
+    fetch('/blog/feed.json')
       .then((r) => r.json())
       .then((d: Post[]) => Array.isArray(d) && setPosts(d.filter((p) => (p.status || 'published') === 'published').slice(0, 3)))
       .catch(() => {});
@@ -67,9 +69,7 @@ export default function HomePage() {
       <header className="hero">
         <div className="orbit" /><div className="orb one" /><div className="orb two" /><div className="blob one" />
         <div className="bio-specimen" aria-hidden="true">
-          {['curious', 'focused', 'celebrating', 'thinking', 'presenting', 'exploring'].map((mood) => (
-            <img key={mood} className={`ribo-pose ribo-pose-${mood}`} src={`/assets/ribo/ribo-${mood}.webp`} alt="" />
-          ))}
+          <RiboHero />
           <div className="signal">● RIBO SIGNAL · <span className="ribo-signal-mood">CURIOUS</span></div>
         </div>
         <div className="wrap4">
@@ -137,14 +137,14 @@ export default function HomePage() {
         </div>
         <div className="home-mascot-doorway__visual" aria-hidden="true">
           <span className="doorway-orbit" />
-          <img className="doorway-mascot doorway-mascot-main" src="/assets/ribo/generated/20261117/founder-navigator.webp" alt="" />
-          <img className="doorway-mascot doorway-mascot-one" src="/assets/ribo/species/neon-scout.webp" alt="" />
-          <img className="doorway-mascot doorway-mascot-two" src="/assets/ribo/species/deep-diver.webp" alt="" />
+          <OptimizedImage className="doorway-mascot doorway-mascot-main" src="/assets/ribo/generated/20261117/founder-navigator.webp" alt="" />
+          <OptimizedImage className="doorway-mascot doorway-mascot-one" src="/assets/ribo/species/neon-scout.webp" alt="" />
+          <OptimizedImage className="doorway-mascot doorway-mascot-two" src="/assets/ribo/species/deep-diver.webp" alt="" />
         </div>
       </div></section>
 
       <section className="section home-partner-doorway"><div className="wrap4 home-partner-doorway__grid">
-        <div className="home-partner-doorway__visual reveal" aria-hidden="true"><img src="/assets/ribo/generated/20261117/ai-orchestrator.webp" alt="" /></div>
+        <div className="home-partner-doorway__visual reveal" aria-hidden="true"><OptimizedImage src="/assets/ribo/generated/20261117/ai-orchestrator.webp" alt="" /></div>
         <div className="home-partner-doorway__copy reveal">
           <div className="eyebrow">PARTNER CONSTELLATION / VERIFIED BENEFITS</div>
           <h2>Useful connections.<br /><em>Honest labels.</em></h2>
@@ -220,7 +220,7 @@ export default function HomePage() {
       <CommerceShowcase />
 
       <section className="v4-showcase" aria-label="Lorapok's creative product universe">
-        <div className="v4-showcase-art" role="img" aria-label="Futuristic Lorapok products and mascot artwork" />
+        <div className="v4-showcase-art"><OptimizedImage className="v4-showcase-art__image" src="/assets/v4/product-showcase.jpg" sizes="(max-width: 960px) 100vw, 50vw" alt="Lorapok products and mascot artwork" /></div>
         <div className="v4-showcase-copy">
           <div className="eyebrow">ENGINEERING MEETS IMAGINATION</div>
           <h2>We don't just<br />ship software.<br /><em>We grow worlds.</em></h2>

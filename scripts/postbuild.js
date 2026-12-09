@@ -6,6 +6,8 @@ import fs from 'fs';
 import path from 'path';
 import ts from 'typescript';
 import { isSafeBlogSlug, serializeJsonLd, truncateMetadata } from '../src/lib/seoMetadata.mjs';
+import { publicCoverImage } from '../src/lib/publicCoverImage.ts';
+import { responsiveImageProps } from '../src/lib/responsiveImage.ts';
 
 // These modules contain public catalog data and pure selectors, with no imports.
 async function readPublicData(file) {
@@ -21,6 +23,45 @@ const distDir = path.resolve('dist');
 const indexHtml = path.join(distDir, 'index.html');
 fs.mkdirSync(distDir, { recursive: true });
 fs.writeFileSync(path.join(distDir, 'release.json'), JSON.stringify({ commit: process.env.GITHUB_SHA || null, builtAt: new Date().toISOString() }) + '\n');
+
+const buildManifest = JSON.parse(fs.readFileSync(path.join(distDir, '.vite/manifest.json'), 'utf8'));
+const routeModules = {
+  '/': 'HomePage', '/about/': 'AboutPage', '/agents/': 'AgentsPage',
+  '/projects/': 'ProjectsPage', '/engineering-craft/': 'EngineeringCraftPage',
+  '/creator-works/': 'CreatorWorksPage', '/team/': 'TeamPage', '/partners/': 'PartnersPage',
+  '/mascots/': 'MascotGalleryPage', '/changelog/': 'ChangelogPage', '/contact/': 'ContactPage',
+  '/privacy/': 'PrivacyPage', '/terms/': 'TermsPage', '/security/': 'SecurityPage',
+};
+const criticalImages = {
+  '/': ['/assets/ribo/ribo-curious.webp', '(max-width: 768px) 80vw, 600px'],
+  '/about/': ['/assets/ribo/generated/20261117/founder-navigator.webp', '128px'],
+  '/agents/': ['/assets/generated/scenes/agent-command-deck.webp', '(max-width: 1280px) 100vw, 1280px'],
+  '/team/': ['/assets/generated/scenes/collective-studio.webp', '(max-width: 1280px) 100vw, 1280px'],
+  '/blog/': ['/assets/generated/scenes/lolabo-living-archive.webp', '100vw'],
+  '/engineering-craft/': ['/assets/ribo/inner-pages/ecosystem-cartographer.webp', '128px'],
+};
+
+function criticalHints(canonical, articleImage) {
+  if (!canonical) return '';
+  const pathname = new URL(canonical).pathname;
+  let hints = '';
+  const moduleKey = pathname.startsWith('/blog/') ? 'src/blog/BlogApp.tsx' : routeModules[pathname] ? `src/pages/${routeModules[pathname]}.tsx` : null;
+  const visited = new Set();
+  const preloadModule = (key) => {
+    if (visited.has(key) || !buildManifest[key]) return;
+    visited.add(key);
+    const entry = buildManifest[key];
+    hints += `<link rel="modulepreload" crossorigin href="/${escapeHtml(entry.file)}" />\n`;
+    for (const dependency of entry.imports || []) preloadModule(dependency);
+  };
+  if (moduleKey) preloadModule(moduleKey);
+  const critical = criticalImages[pathname] || (articleImage ? [articleImage, '(max-width: 768px) 100vw, 960px'] : null);
+  if (critical) {
+    const image = responsiveImageProps(...critical);
+    hints += `<link rel="preload" as="image" fetchpriority="high" href="${escapeHtml(image.src)}"${image.srcSet ? ` imagesrcset="${escapeHtml(image.srcSet)}" imagesizes="${escapeHtml(image.sizes)}"` : ''} />\n`;
+  }
+  return hints;
+}
 
 function escapeHtml(str) {
   if (!str) return '';
@@ -125,6 +166,7 @@ function injectSeo(html, { title, description, keywords, canonical, image, image
   title = truncateMetadata(title, 60);
   description = truncateMetadata(description, 160);
   let modified = html;
+  modified = modified.replace('</head>', `${criticalHints(canonical, type === 'article' ? image : null)}</head>`);
   
   if (title) {
     modified = modified.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
@@ -431,6 +473,17 @@ if (fs.existsSync(postsJsonPath)) {
 }
 
 let blogPagesCount = 0;
+const publicPosts = posts.filter(post => isSafeBlogSlug(post.slug) && (post.status || 'published') === 'published' && (post.source === 'manual' || (post.source === 'ai-agent' && post.gate === 'passed')));
+const feed = publicPosts.slice(0, 3).map(({ slug, title, excerpt, category, source, readTime, status }) => ({ slug, title, excerpt, category, source, readTime, status }));
+fs.writeFileSync(path.join(distDir, 'blog/feed.json'), JSON.stringify(feed) + '\n');
+const summaries = publicPosts.map(post => ({ ...post, coverImage: publicCoverImage(post.coverImage), content: '' }));
+fs.mkdirSync(path.join(distDir, 'blog/data'), { recursive: true });
+fs.writeFileSync(path.join(distDir, 'blog/catalog.json'), JSON.stringify(summaries) + '\n');
+for (const post of publicPosts) {
+  const articleData = summaries.map(summary => summary.slug === post.slug ? { ...summary, content: post.content } : summary);
+  fs.writeFileSync(path.join(distDir, 'blog/data', post.slug + '.json'), JSON.stringify(articleData) + '\n');
+}
+
 for (const post of posts) {
   if (!isSafeBlogSlug(post.slug)) throw new Error(`Unsafe blog slug in public catalog: ${String(post.slug)}`);
   const isPublic = (post.status || "published") === "published" && (post.source === "manual" || (post.source === "ai-agent" && post.gate === "passed"));
@@ -442,6 +495,7 @@ for (const post of posts) {
   }
 
   const canonicalUrl = `https://lorapok.tech/blog/${post.slug}/`;
+  const coverImage = publicCoverImage(post.coverImage);
   const allTags = Array.from(new Set([...(post.tags || []), 'LorapokLabs', 'Lorapok']));
   const publishedIso = post.publishedAt || post.createdAt;
   const modifiedIso = post.updatedAt || post.modifiedAt || publishedIso;
@@ -459,7 +513,7 @@ for (const post of posts) {
         },
         "headline": post.title,
         "description": post.excerpt,
-        "image": [post.coverImage || "https://lorapok.tech/assets/lorapok-hero.png"],
+        "image": [coverImage],
         "datePublished": publishedIso,
         "dateModified": modifiedIso,
         "author": {
@@ -496,7 +550,7 @@ for (const post of posts) {
     description: post.seo?.metaDescription || post.excerpt,
     keywords: allTags.join(', '),
     canonical: canonicalUrl,
-    image: post.coverImage || "https://lorapok.tech/assets/lorapok-hero.png",
+    image: coverImage,
     type: "article",
     headingTitle: post.title,
     jsonLd,

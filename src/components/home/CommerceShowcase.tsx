@@ -1,13 +1,11 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { BadgePercent, Check, ExternalLink, PackageCheck, Server, ShoppingBag } from "lucide-react";
-import { doc, onSnapshot } from "firebase/firestore";
 import {
   commerceCatalogSeed,
   commerceCatalogVerifiedAt,
   type CommerceProduct,
   type CommerceProductFamily,
 } from "../../data/commerceCatalog";
-import { db } from "../../lib/firebase";
 
 const families: CommerceProductFamily[] = ["LoraHost", "Lorapok Retail"];
 
@@ -19,16 +17,33 @@ export default function CommerceShowcase() {
   const [products, setProducts] = useState<CommerceProduct[]>(() => cloneCatalog(commerceCatalogSeed));
   const [family, setFamily] = useState<CommerceProductFamily>("LoraHost");
 
-  useEffect(() => onSnapshot(doc(db, "published_catalog", "products"), (snapshot) => {
-    const items = snapshot.data()?.items;
-    if (Array.isArray(items) && items.length) setProducts(cloneCatalog(items as CommerceProduct[]));
-  }, () => {
-    // The verified build-time catalog remains visible if live publishing is unavailable.
-  }), []);
+  const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    let disposed = false;
+    const refresh = async () => {
+      try {
+        const [{ doc, getDoc }, { db, isFirebaseConfigured }] = await Promise.all([import("firebase/firestore"), import("../../lib/firebase")]);
+        if (disposed || !isFirebaseConfigured) return;
+        const snapshot = await getDoc(doc(db, "published_catalog", "products"));
+        const items = snapshot.data()?.items;
+        if (!disposed && Array.isArray(items) && items.length) setProducts(cloneCatalog(items as CommerceProduct[]));
+      } catch {
+        // The verified catalog remains usable offline or when the service is unavailable.
+      }
+    };
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      void refresh();
+    }, { rootMargin: '200px' });
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    return () => { disposed = true; observer.disconnect(); };
+  }, []);
 
   const visible = useMemo(() => products.filter((product) => product.family === family && product.status === "active"), [family, products]);
 
-  return <section className="v4-commerce section" id="offers"><div className="wrap4">
+  return <section ref={sectionRef} className="v4-commerce section" id="offers"><div className="wrap4">
     <div className="v4-heading v4-commerce__heading">
       <div><div className="eyebrow">PRODUCT CATALOG / VERIFIED OFFERS</div><h2>Practical systems.<br /><em>Clear buying paths.</em></h2></div>
       <p>Compare hosting, retail software, and shop hardware using published prices and renewal notes. Checkout and final availability remain on each official product service.</p>

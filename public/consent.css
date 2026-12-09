@@ -36,6 +36,8 @@
 
 .lp-consent-copy a {
   color: #67ff8f;
+  text-decoration: underline;
+  text-underline-offset: .18em;
 }
 
 .lp-consent-actions {
