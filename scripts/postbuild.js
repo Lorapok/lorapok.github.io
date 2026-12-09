@@ -583,6 +583,7 @@ const copyFiles = [
   { src: 'public/blog/rss.xml', dest: 'dist/blog/rss.xml' },
   { src: 'public/blog/posts.json', dest: 'dist/blog/posts.json' },
   { src: 'public/robots.txt', dest: 'dist/robots.txt' },
+  { src: 'public/llms.txt', dest: 'dist/llms.txt' },
   { src: 'public/security.txt', dest: 'dist/security.txt' },
   { src: 'public/.well-known/security.txt', dest: 'dist/.well-known/security.txt' }
 ];
