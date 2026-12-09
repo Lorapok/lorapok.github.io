@@ -68,3 +68,8 @@ test('article payloads contain only the requested body and a public catalog of r
     assert.ok(!fs.readFileSync(`dist/blog/${entry.slug}/index.html`, 'utf8').includes('as="image" fetchpriority="high" href="https://image.pollinations.ai/'));
   }
 });
+
+test('Bing Webmaster Tools verification file is published at the site root', () => {
+  const xml = fs.readFileSync('dist/BingSiteAuth.xml', 'utf8');
+  assert.match(xml, /<user>76068BB1ED7778E210FB0340EAEEC18C<\/user>/);
+});
