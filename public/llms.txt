@@ -1,0 +1,24 @@
+# Lorapok Labs
+
+Lorapok Labs builds open-source software, developer tools, and creative work. This file points to public pages that explain the organization and its products. For the complete list of indexable URLs, use the sitemaps linked from robots.txt.
+
+## Start here
+
+- [Home](https://lorapok.tech/): Overview of Lorapok Labs and its public work.
+- [Projects and products](https://lorapok.tech/projects/): Public product catalog with source and demo links.
+- [Practical product guides](https://lorapok.tech/guides/): Walkthroughs using sample data and ways to check results.
+- [About Lorapok Labs](https://lorapok.tech/about/): Organization and approach.
+
+## More public resources
+
+- [Engineering craft](https://lorapok.tech/engineering-craft/): Engineering work and principles.
+- [Agents](https://lorapok.tech/agents/): Public agent and skill work.
+- [Creator Works](https://lorapok.tech/creator-works/): Design and 3D art.
+- [LoLaBo journal](https://lorapok.tech/blog/): Articles and technical stories.
+- [Contact](https://lorapok.tech/contact/): Contact information.
+
+## Discovery
+
+- [Main sitemap](https://lorapok.tech/sitemap.xml)
+- [Journal sitemap](https://lorapok.tech/blog/sitemap.xml)
+- [Crawler policy](https://lorapok.tech/robots.txt)
