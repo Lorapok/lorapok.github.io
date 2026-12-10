@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Upload dist + api to ChemiCloud via FTP. Never overwrites api/config.php on the server."""
+"""Upload dist (and optionally api zip) to ChemiCloud via FTP. Never overwrites api/config.php."""
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import shutil
@@ -20,6 +21,23 @@ VAULT_GPG = Path(os.environ.get("CRED_VAULT_GPG", "/mnt/NewVolume/Personal_Proje
 PASSPHRASE_FILE = Path(
     os.environ.get("CRED_VAULT_PASSPHRASE_FILE", "/mnt/NewVolume/Personal_Projects/cred/.cred-vault-passphrase")
 )
+
+
+def load_chemicloud_config() -> dict:
+    if os.environ.get("CHEMICLOUD_CP_USER") and os.environ.get("CHEMICLOUD_WHM_TOKEN"):
+        host = os.environ.get("CHEMICLOUD_WHM_URL", "")
+        if host.startswith("http"):
+            host = host.split("://", 1)[1]
+        host = host.split("/")[0].split(":")[0]
+        return {
+            "hostname": host,
+            "server_ip": os.environ.get("CHEMICLOUD_SERVER_IP") or host,
+            "username": os.environ["CHEMICLOUD_CP_USER"],
+            "password": os.environ.get("CHEMICLOUD_FTP_PASSWORD", ""),
+            "whm_username": os.environ.get("CHEMICLOUD_WHM_USER", "root"),
+            "whm_api_token": os.environ["CHEMICLOUD_WHM_TOKEN"],
+        }
+    return load_vault()["chemicloud"]
 
 
 def load_vault() -> dict:
@@ -80,11 +98,20 @@ def zip_tree(source: Path, dest: Path, exclude_names: set[str]) -> None:
             archive.write(path, rel.as_posix())
 
 
-def main() -> None:
-    subprocess.check_call(["npm", "run", "build"], cwd=ROOT)
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="ChemiCloud FTP dist/api zip deploy")
+    parser.add_argument("--skip-build", action="store_true", help="Assume dist/ is already built")
+    parser.add_argument("--dist-only", action="store_true", help="Upload only the dist zip (API via WHM)")
+    parser.add_argument("--api-only", action="store_true", help="Upload only the api zip")
+    return parser.parse_args()
 
-    vault = load_vault()
-    cf = vault["chemicloud"]
+
+def main() -> None:
+    args = parse_args()
+    if not args.skip_build:
+        subprocess.check_call(["npm", "run", "build"], cwd=ROOT)
+
+    cf = load_chemicloud_config()
     hide = [str(v) for v in cf.values() if isinstance(v, str)]
     host = str(cf["hostname"]).strip()
     if host.startswith("http"):
@@ -109,18 +136,24 @@ def main() -> None:
             elif target.is_dir():
                 shutil.rmtree(target)
 
-        dist_zip = tmp_path / "lorapok-dist.zip"
-        api_zip = tmp_path / "lorapok-api.zip"
-        zip_tree(ROOT / "dist", dist_zip, set())
-        zip_tree(api_stage, api_zip, set())
-        print("zip_mb", round(dist_zip.stat().st_size / 1_048_576, 1), round(api_zip.stat().st_size / 1_048_576, 2))
+        uploads: list[tuple[str, Path]] = []
+        if not args.api_only:
+            dist_zip = tmp_path / "lorapok-dist.zip"
+            zip_tree(ROOT / "dist", dist_zip, set())
+            uploads.append(("lorapok-dist.zip", dist_zip))
+        if not args.dist_only:
+            api_zip = tmp_path / "lorapok-api.zip"
+            zip_tree(api_stage, api_zip, set())
+            uploads.append(("lorapok-api.zip", api_zip))
+        sizes = [round(p.stat().st_size / 1_048_576, 2) for _, p in uploads]
+        print("zip_mb", *sizes)
 
         ftp = FTP()
         ftp.connect(server_ip, 21, timeout=60)
         ftp.login(user, password)
         ftp.set_pasv(True)
         ftp.cwd("public_html")
-        for name, path in (("lorapok-dist.zip", dist_zip), ("lorapok-api.zip", api_zip)):
+        for name, path in uploads:
             with path.open("rb") as handle:
                 ftp.storbinary(f"STOR {name}", handle, blocksize=262144)
             print("ftp_upload", name, "ok")
@@ -147,7 +180,12 @@ unlink(__DIR__ . "/lorapok-api.zip");
 unlink(__FILE__);
 echo "api_ok";
 """
-        for fname, content in (("extract-dist.php", extract_dist), ("extract-api.php", extract_api)):
+        extractors: list[tuple[str, str]] = []
+        if not args.api_only:
+            extractors.append(("extract-dist.php", extract_dist))
+        if not args.dist_only:
+            extractors.append(("extract-api.php", extract_api))
+        for fname, content in extractors:
             saved = whm_call(
                 host,
                 whm_user,
@@ -163,7 +201,7 @@ echo "api_ok";
         info = whm_call(host, whm_user, token, user, "Variables", "get_user_information", None, ctx)
         domain = str((info.get("data") or {}).get("domain") or "lorapok.tech")
 
-        for script in ("extract-dist.php", "extract-api.php"):
+        for script, _ in extractors:
             request = urllib.request.Request(f"http://{server_ip}/{script}")
             request.add_header("Host", domain)
             try:

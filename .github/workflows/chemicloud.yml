@@ -1,8 +1,6 @@
 name: Deploy Lorapok Labs to ChemiCloud
 
-# This job stays idle until the repository variable HOSTING is chemicloud.
-# Set that only after the origin answers /api/health. GitHub Pages keeps
-# publishing while the variable is unset.
+# Idle until repository variable HOSTING=chemicloud. WHM/cPanel API (LoraHost pattern).
 
 on:
   workflow_dispatch:
@@ -27,6 +25,11 @@ jobs:
           node-version: 24
           cache: npm
 
+      - name: Setup Python
+        uses: actions/setup-python@83679ecc9857fd09047ba147b33dac7dea526e33 # v6
+        with:
+          python-version: "3.12"
+
       - name: Install, verify, and build
         env:
           CONTENT_API_URL: ${{ vars.CONTENT_API_URL }}
@@ -37,28 +40,24 @@ jobs:
           if [[ -n "$CONTENT_API_URL" ]]; then node scripts/snapshot-from-api.mjs; fi
           npm run build
 
-      - name: Upload to the ChemiCloud account
+      - name: Upload to ChemiCloud (WHM API + FTP dist)
         env:
-          CHEMICLOUD_SSH: ${{ secrets.CHEMICLOUD_SSH }}
-          CHEMICLOUD_PATH: ${{ secrets.CHEMICLOUD_PATH }}
-          CHEMICLOUD_SSH_KEY: ${{ secrets.CHEMICLOUD_SSH_KEY }}
+          CHEMICLOUD_WHM_URL: ${{ secrets.CHEMICLOUD_WHM_URL }}
+          CHEMICLOUD_WHM_USER: ${{ secrets.CHEMICLOUD_WHM_USER }}
+          CHEMICLOUD_WHM_TOKEN: ${{ secrets.CHEMICLOUD_WHM_TOKEN }}
+          CHEMICLOUD_CP_USER: ${{ secrets.CHEMICLOUD_CP_USER }}
+          CHEMICLOUD_SERVER_IP: ${{ secrets.CHEMICLOUD_SERVER_IP }}
+          CHEMICLOUD_FTP_PASSWORD: ${{ secrets.CHEMICLOUD_FTP_PASSWORD }}
         run: |
-          if [[ -z "$CHEMICLOUD_SSH" || -z "$CHEMICLOUD_PATH" || -z "$CHEMICLOUD_SSH_KEY" ]]; then
-            echo "ChemiCloud SSH secrets are not configured."
+          if [[ -z "$CHEMICLOUD_WHM_URL" || -z "$CHEMICLOUD_WHM_USER" || -z "$CHEMICLOUD_WHM_TOKEN" || -z "$CHEMICLOUD_CP_USER" ]]; then
+            echo "ChemiCloud WHM secrets missing. Run: bash scripts/sync-chemicloud-github-secrets.sh"
             exit 1
           fi
-          install -m 600 /dev/null "$RUNNER_TEMP/chemicloud.key"
-          printf '%s\n' "$CHEMICLOUD_SSH_KEY" > "$RUNNER_TEMP/chemicloud.key"
-          rsync -az --delete \
-            -e "ssh -i $RUNNER_TEMP/chemicloud.key -o StrictHostKeyChecking=accept-new" \
-            --exclude config.php \
-            --exclude var/ \
-            --exclude seed/ \
-            dist/ "$CHEMICLOUD_SSH:$CHEMICLOUD_PATH/"
-          rsync -az \
-            -e "ssh -i $RUNNER_TEMP/chemicloud.key -o StrictHostKeyChecking=accept-new" \
-            --exclude config.php \
-            --exclude var/ \
-            --exclude seed/ \
-            api/ "$CHEMICLOUD_SSH:$CHEMICLOUD_PATH/api/"
-          shred -u "$RUNNER_TEMP/chemicloud.key" || rm -f "$RUNNER_TEMP/chemicloud.key"
+          if [[ -z "$CHEMICLOUD_FTP_PASSWORD" ]]; then
+            echo "CHEMICLOUD_FTP_PASSWORD missing (needed for dist zip). Sync from vault or use deploy-chemicloud-local.sh"
+            exit 1
+          fi
+          bash scripts/deploy-chemicloud-whm.sh --skip-build
+
+      - name: Smoke check
+        run: bash scripts/office-host-smoke.sh

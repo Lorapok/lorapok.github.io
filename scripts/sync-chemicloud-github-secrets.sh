@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Push ChemiCloud deploy coordinates from the machine vault into GitHub Actions secrets.
-# Never prints secret values. Requires: gpg vault, gh auth, repo admin.
+# Push ChemiCloud WHM deploy credentials from the machine vault into GitHub Actions.
+# Follows the LoraHost pattern (WHM API — no SSH key required). Never prints values.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -24,23 +24,29 @@ raw = subprocess.check_output([
 ], stderr=subprocess.DEVNULL)
 vault = json.loads(raw)
 cf = vault.get("chemicloud") or {}
-user = str(cf.get("username") or "").strip()
-host = str(cf.get("server_ip") or cf.get("hostname") or "").strip()
-if host.startswith("http"):
-    host = host.split("://", 1)[1].split("/")[0]
-path = str(cf.get("public_html_path") or cf.get("deploy_path") or (f"/home/{user}/public_html" if user else ""))
-ssh_key = str(cf.get("ssh_private_key") or cf.get("deploy_ssh_key") or "")
-ssh_target = str(cf.get("deploy_ssh") or (f"{user}@{host}" if user and host else ""))
-if not ssh_target or not path:
+whm_url = str(cf.get("whm_url") or "").strip()
+whm_user = str(cf.get("whm_username") or cf.get("username") or "").strip()
+whm_token = str(cf.get("whm_api_token") or "").strip()
+cp_user = str(cf.get("username") or "").strip()
+if not whm_url or not whm_user or not whm_token or not cp_user:
     sys.exit(2)
-out = {"CHEMICLOUD_SSH": ssh_target, "CHEMICLOUD_PATH": path}
-if ssh_key:
-    out["CHEMICLOUD_SSH_KEY"] = ssh_key
+server_ip = str(cf.get("server_ip") or "").strip()
+ftp_password = str(cf.get("password") or "").strip()
+out = {
+    "CHEMICLOUD_WHM_URL": whm_url,
+    "CHEMICLOUD_WHM_USER": whm_user,
+    "CHEMICLOUD_WHM_TOKEN": whm_token,
+    "CHEMICLOUD_CP_USER": cp_user,
+}
+if server_ip:
+    out["CHEMICLOUD_SERVER_IP"] = server_ip
+if ftp_password:
+    out["CHEMICLOUD_FTP_PASSWORD"] = ftp_password
 print(json.dumps(out))
 PY
 )"
 if [[ -z "$json" ]]; then
-  echo "Could not read ChemiCloud deploy fields from vault (username, server_ip, public_html_path)."
+  echo "Could not read chemicloud whm_url, whm_username, whm_api_token, and username from vault."
   exit 1
 fi
 
@@ -54,4 +60,4 @@ while IFS= read -r name; do
   echo "set $name"
 done < <(python3 -c 'import json,sys; print("\n".join(json.load(sys.stdin).keys()))' <<<"$json")
 
-echo "GitHub secrets sync complete for $repo"
+echo "GitHub WHM deploy secrets sync complete for $repo (SSH key not required)."
