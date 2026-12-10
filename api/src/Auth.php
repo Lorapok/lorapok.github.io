@@ -36,6 +36,167 @@ function session_payload(): array
     ];
 }
 
+function auth_google_config(): void
+{
+    $config = app_config();
+    $apiKey = (string) ($config['firebase_web_api_key'] ?? '');
+    $projectId = (string) ($config['firebase_project_id'] ?? 'lorapok-labs');
+    if ($apiKey === '') {
+        json_out(['ok' => false, 'error' => 'Google sign-in is not configured on this host'], 503);
+    }
+    json_out(['ok' => true, 'flow' => 'firebase', 'projectId' => $projectId]);
+}
+
+function jwt_payload_unverified(string $jwt): ?array
+{
+    $parts = explode('.', $jwt);
+    if (count($parts) !== 3) {
+        return null;
+    }
+    $payload = json_decode(base64url_decode($parts[1]) ?: '', true);
+    return is_array($payload) ? $payload : null;
+}
+
+function base64url_decode(string $data): string
+{
+    $remainder = strlen($data) % 4;
+    if ($remainder > 0) {
+        $data .= str_repeat('=', 4 - $remainder);
+    }
+    $decoded = base64_decode(strtr($data, '-_', '+/'), true);
+    return $decoded === false ? '' : $decoded;
+}
+
+function verify_firebase_id_token(string $idToken): array
+{
+    $config = app_config();
+    $apiKey = (string) ($config['firebase_web_api_key'] ?? '');
+    if ($apiKey === '' || strlen($idToken) < 100 || strlen($idToken) > 16384) {
+        json_out(['ok' => false, 'error' => 'Firebase sign-in is not configured on this host'], 503);
+    }
+    $context = stream_context_create([
+        'http' => [
+            'method' => 'POST',
+            'header' => "Content-Type: application/json\r\n",
+            'content' => json_encode(['idToken' => $idToken]),
+            'timeout' => 15,
+        ],
+    ]);
+    $raw = file_get_contents(
+        'https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' . rawurlencode($apiKey),
+        false,
+        $context
+    );
+    $data = json_decode($raw ?: '', true);
+    if (!is_array($data) || empty($data['users'][0]) || !empty($data['error'])) {
+        json_out(['ok' => false, 'error' => 'Google could not verify this sign-in'], 401);
+    }
+    $account = $data['users'][0];
+    $email = strtolower((string) ($account['email'] ?? ''));
+    $sub = (string) ($account['localId'] ?? '');
+    $verified = filter_var($account['emailVerified'] ?? false, FILTER_VALIDATE_BOOLEAN);
+    if ($email === '' || $sub === '' || !$verified) {
+        json_out(['ok' => false, 'error' => 'A verified Google email is required'], 401);
+    }
+    return [
+        'email' => $email,
+        'sub' => $sub,
+        'name' => (string) ($account['displayName'] ?? explode('@', $email)[0]),
+        'picture' => (string) ($account['photoUrl'] ?? ''),
+    ];
+}
+
+function resolve_google_signin_profile(string $credential): array
+{
+    $payload = jwt_payload_unverified($credential);
+    $issuer = (string) ($payload['iss'] ?? '');
+    if (str_starts_with($issuer, 'https://securetoken.google.com/')) {
+        return verify_firebase_id_token($credential);
+    }
+    return verify_google_id_token($credential);
+}
+
+function verify_google_id_token(string $credential): array
+{
+    $config = app_config();
+    $clientId = (string) ($config['google_client_id'] ?? '');
+    if ($clientId === '' || strlen($credential) < 100 || strlen($credential) > 8192) {
+        json_out(['ok' => false, 'error' => 'Google sign-in is not configured on this host'], 503);
+    }
+    $context = stream_context_create(['http' => ['timeout' => 15]]);
+    $raw = file_get_contents(
+        'https://oauth2.googleapis.com/tokeninfo?id_token=' . rawurlencode($credential),
+        false,
+        $context
+    );
+    $token = json_decode($raw ?: '', true);
+    if (!is_array($token)) {
+        json_out(['ok' => false, 'error' => 'Google could not verify this sign-in'], 401);
+    }
+    if (!empty($token['error_description']) || !empty($token['error'])) {
+        json_out(['ok' => false, 'error' => 'Google could not verify this sign-in'], 401);
+    }
+    $aud = (string) ($token['aud'] ?? '');
+    $email = strtolower((string) ($token['email'] ?? ''));
+    $sub = (string) ($token['sub'] ?? '');
+    $verified = $token['email_verified'] ?? false;
+    if (!hash_equals($clientId, $aud) || $email === '' || $sub === '' || !in_array($verified, [true, 1, '1', 'true'], true)) {
+        json_out(['ok' => false, 'error' => 'A verified Google email is required'], 401);
+    }
+    return [
+        'email' => $email,
+        'sub' => $sub,
+        'name' => (string) ($token['name'] ?? explode('@', $email)[0]),
+        'picture' => (string) ($token['picture'] ?? ''),
+    ];
+}
+
+function provision_google_user(array $profile): array
+{
+    $email = strtolower((string) ($profile['email'] ?? ''));
+    $sub = (string) ($profile['sub'] ?? ($profile['id'] ?? ''));
+    if ($email === '' || $sub === '') {
+        json_out(['ok' => false, 'error' => 'A verified Google email is required'], 400);
+    }
+    $existing = find_user_by_email($email) ?? get_record('users', $sub);
+    $invite = null;
+    foreach (list_records('office_invites') as $row) {
+        if (strtolower((string) ($row['email'] ?? '')) === $email && ($row['status'] ?? '') === 'invited') {
+            $invite = $row;
+        }
+    }
+    $user = $existing ?? [
+        'id' => $sub,
+        'email' => $email,
+        'displayName' => (string) ($profile['name'] ?? explode('@', $email)[0]),
+        'photoURL' => (string) ($profile['picture'] ?? ''),
+        'role' => $invite['role'] ?? 'viewer',
+        'status' => $invite ? 'active' : 'pending',
+    ];
+    $user['id'] = $existing['id'] ?? $sub;
+    $user['email'] = $email;
+    $user['displayName'] = $user['displayName'] ?? (string) ($profile['name'] ?? '');
+    $user['photoURL'] = (string) ($profile['picture'] ?? ($user['photoURL'] ?? ''));
+    $user['lastLogin'] = gmdate('c');
+    save_record('users', $user['id'], $user, true);
+    if ($invite) {
+        $invite['status'] = 'accepted';
+        $invite['acceptedUid'] = $user['id'];
+        save_record('office_invites', (string) $invite['id'], $invite, true);
+    }
+    $_SESSION['uid'] = $user['id'];
+    $_SESSION['totp_verified'] = '';
+    return $user;
+}
+
+function auth_google_token(string $credential): void
+{
+    $profile = resolve_google_signin_profile($credential);
+    provision_google_user($profile);
+    $user = current_user();
+    json_out(['ok' => true, 'user' => $user]);
+}
+
 function auth_google_start(): void
 {
     $config = app_config();
@@ -81,34 +242,12 @@ function auth_google_callback(): void
     if ($email === '' || $sub === '' || empty($profile['verified_email'])) {
         json_out(['ok' => false, 'error' => 'A verified Google email is required'], 400);
     }
-    $existing = find_user_by_email($email) ?? get_record('users', $sub);
-    $invite = null;
-    foreach (list_records('office_invites') as $row) {
-        if (strtolower((string) ($row['email'] ?? '')) === $email && ($row['status'] ?? '') === 'invited') {
-            $invite = $row;
-        }
-    }
-    $user = $existing ?? [
-        'id' => $sub,
+    provision_google_user([
         'email' => $email,
-        'displayName' => (string) ($profile['name'] ?? explode('@', $email)[0]),
-        'photoURL' => (string) ($profile['picture'] ?? ''),
-        'role' => $invite['role'] ?? 'viewer',
-        'status' => $invite ? 'active' : 'pending',
-    ];
-    $user['id'] = $existing['id'] ?? $sub;
-    $user['email'] = $email;
-    $user['displayName'] = $user['displayName'] ?? (string) ($profile['name'] ?? '');
-    $user['photoURL'] = (string) ($profile['picture'] ?? ($user['photoURL'] ?? ''));
-    $user['lastLogin'] = gmdate('c');
-    save_record('users', $user['id'], $user, true);
-    if ($invite) {
-        $invite['status'] = 'accepted';
-        $invite['acceptedUid'] = $user['id'];
-        save_record('office_invites', (string) $invite['id'], $invite, true);
-    }
-    $_SESSION['uid'] = $user['id'];
-    $_SESSION['totp_verified'] = '';
+        'sub' => $sub,
+        'name' => (string) ($profile['name'] ?? ''),
+        'picture' => (string) ($profile['picture'] ?? ''),
+    ]);
     header('Location: ' . rtrim($config['app_origin'], '/') . '/office/');
     exit;
 }

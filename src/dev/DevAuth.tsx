@@ -78,6 +78,9 @@ interface DevContextType {
   // Analytics & Logging
   logEvent: (category: LogCategory, action: string, metadata?: Record<string, unknown>) => Promise<void>;
   logChat: (provider: AIProviderId, model: string, messages: { role: 'user' | 'assistant', content: string }[]) => Promise<void>;
+  loginError: string | null;
+  signingIn: boolean;
+  hostModeEnabled: boolean;
 }
 
 type SecondFactorState = "idle" | "checking" | "enroll" | "challenge" | "reauthenticate" | "setup-device-pin" | "device-pin" | "verified";
@@ -342,6 +345,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const hostModeRef = useRef(false);
+  const [hostModeEnabled, setHostModeEnabled] = useState(false);
   const [sessionChecked, setSessionChecked] = useState(false);
   const [accessLoading, setAccessLoading] = useState(isFirebaseConfigured);
   const [accessProfile, setAccessProfile] = useState<OfficeAccessProfile | null>(null);
@@ -389,6 +393,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
           return;
         }
         hostModeRef.current = true;
+        setHostModeEnabled(true);
         const row = data.user;
         if (!row) {
           setUser(null);
@@ -683,9 +688,47 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
   };
 
 
+  const completeHostGoogleSignIn = async (idToken: string) => {
+    const session = await fetch("/api/auth/google/token", {
+      method: "POST",
+      credentials: "include",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ credential: idToken }),
+    });
+    const body = await session.json();
+    if (!session.ok) {
+      throw new Error(typeof body.error === "string" ? body.error : "Sign-in failed");
+    }
+    try {
+      await signOut(auth);
+    } catch {
+      // ignore
+    }
+    window.location.reload();
+  };
+
   const handleSignIn = async () => {
     if (hostModeRef.current) {
-      window.location.assign("/api/auth/google/start");
+      if (!isFirebaseConfigured) {
+        setLoginError("Firebase web config is required for Google sign-in on lorapok.tech.");
+        return;
+      }
+      setLoginError(null);
+      setSigningIn(true);
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const idToken = await result.user.getIdToken();
+        await completeHostGoogleSignIn(idToken);
+      } catch (error: unknown) {
+        const err = authError(error);
+        if (err.code === "auth/popup-blocked") {
+          setLoginError("Allow pop-ups for lorapok.tech, then try again.");
+        } else {
+          setLoginError(authErrorMessage(error));
+        }
+      } finally {
+        setSigningIn(false);
+      }
       return;
     }
     if (!isFirebaseConfigured) {
@@ -1220,7 +1263,8 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
         apiKeys, setApiKey: updateApiKey,
         activeProvider, setActiveProvider: updateActiveProvider,
         activeModels, setActiveModel: updateActiveModel,
-        logEvent, logChat
+        logEvent, logChat,
+        loginError, signingIn, hostModeEnabled,
       }}
     >
       {children}
@@ -1414,6 +1458,7 @@ export function OfficeGate({ children }: { children: ReactNode }) {
     secondFactorState, secondFactorBusy, secondFactorError, secondFactorEnrollment,
     beginSecondFactorEnrollment, confirmSecondFactorEnrollment, verifySecondFactorPin,
     setupDevicePin, verifyDevicePin, resetDevicePin, restartSecureSignIn, cancelSecondFactor,
+    loginError, signingIn, hostModeEnabled,
   } = useDevAuth();
 
   if (loading || (user && secondFactorState === "checking")) {
@@ -1553,22 +1598,54 @@ export function OfficeGate({ children }: { children: ReactNode }) {
 
   if (!user) {
     return (
-      <div className="dev-auth-gate dev-auth-gate--request">
-        <div className="dev-auth-gate-inner">
-          <LarvaeAuthTransition message="Office perimeter ready" compact />
-          <div className="dev-auth-badge">Lorapok Labs Office</div>
-          <h2 className="dev-auth-title"><span>Two signals.</span> One secure Office.</h2>
-          <p className="dev-auth-sub">Sign in with Google to request access. New identities remain locked until an Office administrator reviews the request and assigns a role.</p>
-          <div className="dev-auth-origin">Google identity · approved role · authenticator recovery · device PIN</div>
-          <div className="dev-auth-steps" aria-label="Office login instructions">
-            <div><b>01</b><span><strong>Request with Google</strong><small>Use the Google identity you want connected to Lorapok Labs Office.</small></span></div>
-            <div><b>02</b><span><strong>Wait for administrator approval</strong><small>An owner or administrator approves the identity and assigns its least-privilege role.</small></span></div>
-            <div><b>03</b><span><strong>Secure and enter</strong><small>Enroll the authenticator once, then create a quick-unlock PIN for your trusted browser.</small></span></div>
+      <div className="dev-auth-gate dev-auth-gate--signin">
+        <div className="dev-auth-signin-shell">
+          <aside className="dev-auth-signin-aside" aria-hidden="true">
+            <div className="dev-auth-signin-aside__glow" />
+            <img className="dev-auth-signin-aside__mark" src="/favicon.svg" alt="" width={72} height={72} />
+            <p className="dev-auth-signin-aside__eyebrow">Lorapok Labs</p>
+            <h2 className="dev-auth-signin-aside__title">Native workspace</h2>
+            <ul className="dev-auth-signin-aside__signals">
+              <li>Identity verified through Google</li>
+              <li>Role assigned by administrators</li>
+              <li>Authenticator + device PIN recovery</li>
+            </ul>
+          </aside>
+          <div className="dev-auth-gate-inner dev-auth-gate-inner--signin">
+            <LarvaeAuthTransition message="Office perimeter ready" compact />
+            <div className="dev-auth-badge">Secure sign-in</div>
+            <h2 className="dev-auth-title"><span>Enter</span> the Office</h2>
+            <p className="dev-auth-sub">
+              Continue with Google to request access. New identities stay locked until an administrator approves a role.
+            </p>
+            <div className="dev-auth-origin">Hosted on lorapok.tech · ChemiCloud session</div>
+            <div className="dev-auth-steps dev-auth-steps--compact" aria-label="Office login instructions">
+              <div><b>1</b><span><strong>Google identity</strong><small>Choose the account you want tied to this Office profile.</small></span></div>
+              <div><b>2</b><span><strong>Administrator approval</strong><small>Owners assign the least-privilege role for your work.</small></span></div>
+              <div><b>3</b><span><strong>Authenticator enroll</strong><small>One-time TOTP, then optional PIN for this browser.</small></span></div>
+            </div>
+            {loginError && <p className="dev-auth-error" role="alert">{loginError}</p>}
+            <button
+              type="button"
+              className="dev-auth-google-btn"
+              disabled={signingIn || (hostModeEnabled && !isFirebaseConfigured)}
+              onClick={() => void signIn()}
+              aria-label="Request access with Google"
+            >
+              <span className="dev-auth-google-btn__icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" width="22" height="22" focusable="false">
+                  <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.827 32.248 29.273 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C33.64 6.053 29.082 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z" />
+                  <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C33.64 6.053 29.082 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
+                  <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.248 0-9.806-3.743-11.283-8.847l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
+                  <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z" />
+                </svg>
+              </span>
+              <span className="dev-auth-google-btn__text">
+                {signingIn ? "Opening secure Google sign-in…" : "Continue with Google"}
+              </span>
+            </button>
+            <p className="dev-auth-approval-note">Signing in does not grant catalog, blog, or admin tools until your role is active.</p>
           </div>
-          <p className="dev-auth-approval-note">Google sign-in does not grant Office or Blog System access automatically.</p>
-          <button className="dev-btn dev-btn-primary dev-auth-signin" type="button" onClick={() => void signIn()}>
-            Request access with Google
-          </button>
         </div>
       </div>
     );

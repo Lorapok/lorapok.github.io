@@ -27,6 +27,8 @@ function app_config(): array
         'google_client_id' => $env('GOOGLE_CLIENT_ID', $env('google_client_id', '')),
         'google_client_secret' => $env('GOOGLE_CLIENT_SECRET', $env('google_client_secret', '')),
         'google_redirect_uri' => $env('GOOGLE_REDIRECT_URI', $env('google_redirect_uri', '')),
+        'firebase_project_id' => $env('FIREBASE_PROJECT_ID', $env('firebase_project_id', 'lorapok-labs')),
+        'firebase_web_api_key' => $env('FIREBASE_WEB_API_KEY', $env('firebase_web_api_key', '')),
         'app_origin' => $env('APP_ORIGIN', $env('app_origin', 'https://lorapok.tech')),
         'session_name' => $env('session_name', 'lorapok_office'),
         'cron_token' => $env('CRON_TOKEN', $env('cron_token', '')),

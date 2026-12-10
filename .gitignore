@@ -14,6 +14,7 @@ dist-ssr
 .env
 .env.*
 api/config.php
+.cursor/.office-host-release-pending
 api/var/
 api/seed/*.json
 .eslintcache
