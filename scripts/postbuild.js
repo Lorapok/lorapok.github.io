@@ -33,7 +33,7 @@ const routeModules = {
   '/privacy/': 'PrivacyPage', '/terms/': 'TermsPage', '/security/': 'SecurityPage',
 };
 const criticalImages = {
-  '/': ['/assets/ribo/ribo-curious.webp', '(max-width: 768px) 80vw, 600px'],
+  '/': ['/assets/ribo/ribo-curious.webp', '(max-width: 700px) 230px, (max-width: 1050px) 39vw, 560px'],
   '/about/': ['/assets/ribo/generated/20261117/founder-navigator.webp', '128px'],
   '/agents/': ['/assets/generated/scenes/agent-command-deck.webp', '(max-width: 1280px) 100vw, 1280px'],
   '/team/': ['/assets/generated/scenes/collective-studio.webp', '(max-width: 1280px) 100vw, 1280px'],

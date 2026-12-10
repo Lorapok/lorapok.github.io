@@ -22,7 +22,7 @@ test('every published responsive asset exists, decodes and matches its declared 
 
 test('critical image preloads match the responsive candidates rendered by the app', () => {
   for (const [route, source, sizes] of [
-    ['', '/assets/ribo/ribo-curious.webp', '(max-width: 768px) 80vw, 600px'],
+    ['', '/assets/ribo/ribo-curious.webp', '(max-width: 700px) 230px, (max-width: 1050px) 39vw, 560px'],
     ['about', '/assets/ribo/generated/20261117/founder-navigator.webp', '128px'],
     ['agents', '/assets/generated/scenes/agent-command-deck.webp', '(max-width: 1280px) 100vw, 1280px'],
   ]) {
@@ -31,6 +31,14 @@ test('critical image preloads match the responsive candidates rendered by the ap
     assert.ok(html.includes(`href="${props.src}"`), route);
     assert.ok(html.includes(`imagesrcset="${props.srcSet}"`), route);
     assert.ok(html.includes(`imagesizes="${sizes}"`), route);
+  }
+});
+
+test('mobile hero uses a 512px candidate and does not preload route-only Motion', () => {
+  assert.ok(manifest['/assets/ribo/ribo-curious.webp'].candidates.some(candidate => candidate.width === 512));
+  const chunks = JSON.parse(fs.readFileSync('dist/.vite/manifest.json', 'utf8'));
+  for (const key of ['index.html', 'src/pages/HomePage.tsx']) {
+    assert.ok(!(chunks[key].imports || []).some(dep => /vendor-motion/.test(chunks[dep].file)), key);
   }
 });
 
