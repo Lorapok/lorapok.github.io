@@ -464,7 +464,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [applyHostSessionRow]);
 
   useEffect(() => {
     if (!hostModeEnabled || accessProfile?.status !== "pending" || !user) return;
@@ -720,7 +720,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
   };
 
 
-  const completeHostGoogleSignIn = async (idToken: string) => {
+  const completeHostGoogleSignIn = useCallback(async (idToken: string) => {
     const session = await fetch("/api/auth/google/token", {
       method: "POST",
       credentials: "include",
@@ -742,9 +742,9 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
       await refreshHostSession();
     }
     setLoginError(null);
-  };
+  }, [applyHostSessionRow, refreshHostSession]);
 
-  const handleFirebaseMfaRequired = (error: unknown) => {
+  const handleFirebaseMfaRequired = useCallback((error: unknown) => {
     const err = authError(error);
     if (err.code !== "auth/multi-factor-auth-required") {
       return false;
@@ -759,7 +759,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     setSecondFactorState("challenge");
     setSigningIn(false);
     return true;
-  };
+  }, []);
 
   const runHostGoogleSignIn = async () => {
     if (!isFirebaseConfigured) {
@@ -859,7 +859,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
           setLoginError(describeSignInFailure(error));
         }
       });
-  }, [sessionChecked]);
+  }, [sessionChecked, completeHostGoogleSignIn, handleFirebaseMfaRequired]);
 
   const beginSecondFactorEnrollment = async () => {
     if (!user) return;
