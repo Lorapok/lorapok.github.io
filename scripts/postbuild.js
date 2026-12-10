@@ -650,14 +650,20 @@ function visibleWords(html) {
   const mainStart = html.indexOf('<main');
   const mainEnd = html.indexOf('</main>');
   const main = mainStart >= 0 && mainEnd > mainStart ? html.slice(mainStart, mainEnd) : html;
-  return main
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, ' ')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .split(' ')
-    .filter(Boolean).length;
+  let text = '';
+  let index = 0;
+  while (index < main.length) {
+    const open = main.indexOf('<', index);
+    if (open < 0) {
+      text += ` ${main.slice(index)}`;
+      break;
+    }
+    text += ` ${main.slice(index, open)}`;
+    const close = main.indexOf('>', open + 1);
+    if (close < 0) break;
+    index = close + 1;
+  }
+  return text.trim().split(/\s+/).filter(Boolean).length;
 }
 function assertHeadingOrder(html, file) {
   const levels = [...html.matchAll(/<h([1-6])\b/gi)].map((match) => Number(match[1]));
