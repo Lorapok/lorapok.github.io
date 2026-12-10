@@ -14,3 +14,31 @@ export function serializeJsonLd(value) {
 export function isSafeBlogSlug(slug) {
   return typeof slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
 }
+
+/** Keep article headings from skipping a level. Page h1 is level 1, so body headings start at h2. */
+export function nextHeadingLevel(requested, previous) {
+  const ask = Number(requested);
+  const prior = Number(previous);
+  if (!Number.isFinite(ask) || !Number.isFinite(prior)) return 2;
+  return Math.min(Math.max(ask, 2), prior + 1, 6);
+}
+
+/** Crawlable routes that must be linked from static HTML and listed in the sitemap. */
+export const publicDiscoveryPaths = [
+  ['/', 'Home'],
+  ['/projects/', 'Products'],
+  ['/engineering-craft/', 'Engineering Craft'],
+  ['/creator-works/', 'Creator Works'],
+  ['/mascots/', 'Mascots'],
+  ['/partners/', 'Partners'],
+  ['/agents/', 'Agents'],
+  ['/blog/', 'Blog'],
+  ['/guides/', 'Guides'],
+  ['/changelog/', 'Releases'],
+  ['/team/', 'Team'],
+  ['/about/', 'About'],
+  ['/contact/', 'Contact'],
+  ['/privacy/', 'Privacy'],
+  ['/terms/', 'Terms'],
+  ['/security/', 'Security'],
+];
