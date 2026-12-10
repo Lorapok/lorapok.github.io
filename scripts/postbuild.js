@@ -5,7 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import ts from 'typescript';
-import { isSafeBlogSlug, serializeJsonLd, truncateMetadata } from '../src/lib/seoMetadata.mjs';
+import { isSafeBlogSlug, nextHeadingLevel, publicDiscoveryPaths, serializeJsonLd, truncateMetadata } from '../src/lib/seoMetadata.mjs';
 import { publicCoverImage } from '../src/lib/publicCoverImage.ts';
 import { responsiveImageProps } from '../src/lib/responsiveImage.ts';
 
@@ -18,6 +18,10 @@ async function readPublicData(file) {
 const { projects, founder, philosophy } = await readPublicData('src/data/lorapok.ts');
 const { agentsAndSkills } = await readPublicData('src/data/agents.ts');
 const { teamMembers } = await readPublicData('src/data/team.ts');
+const { defaultPublishedPartners } = await readPublicData('src/data/partners.ts');
+const { changelog } = await readPublicData('src/data/changelog.ts');
+const { packageReleases } = await readPublicData('src/data/packageReleases.ts');
+const { sanctuarySpecies, characterCollection } = await readPublicData('src/data/mascotGallery.ts');
 
 const distDir = path.resolve('dist');
 const indexHtml = path.join(distDir, 'index.html');
@@ -124,7 +128,7 @@ function renderMarkdown(markdown) {
     if (heading) {
       flushParagraph();
       closeList();
-      const level = Math.min(Math.max(heading[1].length, 2), previousHeadingLevel + 1, 6);
+      const level = nextHeadingLevel(heading[1].length, previousHeadingLevel);
       previousHeadingLevel = level;
       output.push(`<h${level}>${escapeHtml(heading[2])}</h${level}>`);
       continue;
@@ -226,7 +230,7 @@ function injectSeo(html, { title, description, keywords, canonical, image, image
       <h1>${escapeHtml(headingTitle)}</h1>
       <p>${escapeHtml(description)}</p>
       ${prerenderBody}
-      <nav aria-label="Related pages"><a href="https://lorapok.tech/">Lorapok Labs home</a> · <a href="/guides/">Practical product guides</a></nav>
+      <nav aria-label="Site">${publicDiscoveryPaths.map(([href, label]) => `<a href="${href === '/' ? 'https://lorapok.tech/' : href}">${escapeHtml(label)}</a>`).join(' · ')}</nav>
     </main>`;
     const prerenderStyles = `<style id="seo-prerender-styles">
       .seo-prerender{min-height:100vh;box-sizing:border-box;padding:clamp(3rem,8vw,8rem);background:#061c17;color:#effff8;font-family:system-ui,sans-serif;display:grid;align-content:start;gap:1.25rem}.seo-prerender>*{max-width:980px;width:100%;margin-inline:auto}
@@ -290,20 +294,28 @@ const routePrerender = {
     { heading: "Release history", body: "Follow package publications, product launches, ecosystem milestones, catalog updates, design changes, and engineering improvements across Lorapok Labs." },
   ],
   contact: [
-    { heading: "Start a conversation", body: "Contact Lorapok Labs about open-source collaboration, product work, Creator Works, partnerships, support, or responsible issue reporting." },
-    { heading: "Community channels", body: "The contact page provides direct paths to the founder, GitHub organization, social channels, and relevant project issue trackers." },
+    { heading: "Contact Lorapok Labs", body: "Use this page for business inquiries, partnerships, open-source collaboration, Creator Works, support, or responsible issue reporting." },
+    { heading: "Contact the founder", body: "Personal inquiries, speaking, and direct messages can go to the founder listed on the About page. The public GitHub organization address is lorapokdev@gmail.com." },
+    { heading: "What the form asks", body: "The form asks for a name, email address, subject, and message so the lab can reply to the address entered. Do not send passwords, payment card numbers, or government ID numbers." },
   ],
   privacy: [
-    { heading: "Consent and measurement", body: "Non-essential advertising and analytics tags remain blocked until a visitor makes an affirmative choice, and that choice can be reviewed or withdrawn later." },
-    { heading: "Data handling", body: "The policy explains site storage, third-party services, contact messages, advertising, and the options available to visitors." },
+    { heading: "Who we are", body: "Lorapok Labs publishes open-source product notes, a project catalog, and a team directory at lorapok.tech. The public contact address for the GitHub organization is lorapokdev@gmail.com. The founder listed on the About page is Mohammad Maizied Hasan Majumder." },
+    { heading: "Advertising and cookies", body: "This site uses Google AdSense to show ads. Advertising cookies stay off until a visitor accepts marketing cookies. Consent mode starts denied for ad storage, ad user data, ad personalization, and analytics storage, and those signals are granted only after that choice. Visitors can refuse marketing cookies and keep using the site." },
+    { heading: "Information you send us", body: "The contact form asks for a name, email address, subject, and message so the lab can reply. That information is not sold. Passwords, payment card numbers, and government ID numbers should not be sent through the form." },
+    { heading: "Newsletter subscriptions", body: "A newsletter signup stores the submitted email address, signup source, consent-version marker, and subscription time in Cloud Firestore. The public website cannot read, change, or delete subscriber records. The address is used only for Lorapok Labs updates." },
+    { heading: "Partner and affiliate links", body: "The partner directory may contain tracked links and referral codes. A provider may tell Lorapok that a qualifying visit, signup, or purchase occurred so it can attribute a commission or account credit. Providers handle their own sites under their own privacy policies." },
   ],
   terms: [
-    { heading: "Using Lorapok resources", body: "These terms describe the relationship between the public website, linked open-source repositories, third-party services, advertising, and sponsored references." },
-    { heading: "Repository licenses", body: "Individual project licenses remain authoritative for copying, modification, redistribution, and contribution terms." },
+    { heading: "The site", body: "lorapok.tech is a catalog of public repositories, lab notes, and the people who work with Lorapok Labs. Project descriptions follow the public GitHub repository or README they cite. GitHub profile counts on the home page are a snapshot dated on the page, not a promise of future growth." },
+    { heading: "Open-source projects", body: "Source code linked from this site stays in its own repository and under that repository's license. The website itself is published as an MIT-licensed project. A link on this site does not transfer ownership of a repository." },
+    { heading: "Advertising and partners", body: "Google AdSense may display ads. The partner directory contains approved affiliate relationships and independent affiliate references. Lorapok Labs may receive a commission or account credit after a qualifying action through a tracked link. Each listing identifies the relationship and states a customer benefit only when that benefit has been verified. Providers control their own prices, eligibility, fulfillment, and terms." },
+    { heading: "Acceptable use and warranty", body: "Do not use this site to break the law, attack the site, or misrepresent a Lorapok project. Lab notes describe public repositories. They are not professional security audits or medical advice. The site and linked projects are provided as available, without a warranty that a repository, demo, or package is error-free or fit for a particular production system." },
   ],
   security: [
-    { heading: "Security assurance", body: "Review the Lorapok Labs internal VAPT attestation, tested surfaces, remediation status, responsible-disclosure route, and machine-readable evidence." },
-    { heading: "Independent verification", body: "This transparent internal attestation is not a substitute for an independently accredited penetration test or compliance certification." },
+    { heading: "Identity and access", body: "Verified-email bootstrap ownership, server-controlled roles, invitation boundaries, and least-privilege administrative updates were tested with the Firebase emulator." },
+    { heading: "LoLaBo control plane", body: "Administrative, generation, export, telemetry, and webhook routes fail closed behind a strong service token. Public post APIs exclude drafts." },
+    { heading: "Input and destination safety", body: "Newsletter, analytics, and audit writes are schema- and size-bounded. Discord delivery accepts only canonical HTTPS webhook destinations and refuses redirects." },
+    { heading: "Delivery and supply chain", body: "Production dependency trees were audited, defensive response headers were verified, and the static production build is part of the release checks. This internal attestation is not a substitute for an independently accredited penetration test or compliance certification." },
   ],
   dev: [
     { heading: "Developer Studio", body: "Open the authenticated Lorapok workspace for content, provider, project, analytics, and studio operations." },
@@ -433,6 +445,14 @@ for (const [route, meta] of Object.entries(routeMeta)) {
   } else if (route === 'blog') {
     const publicPosts = JSON.parse(fs.readFileSync(path.resolve('public/blog/posts.json'), 'utf8'));
     catalog = publicPosts.filter((post) => isSafeBlogSlug(post.slug) && (post.status || 'published') === 'published' && (post.source === 'manual' || (post.source === 'ai-agent' && post.gate === 'passed'))).map((post) => `<section><h2><a href="/blog/${escapeHtml(post.slug)}/">${escapeHtml(post.title)}</a></h2><p>${escapeHtml(post.excerpt)}</p></section>`).join('\n');
+  } else if (route === 'partners') {
+    catalog = defaultPublishedPartners.map((partner) => `<section><h2>${escapeHtml(partner.name)}</h2><p>${escapeHtml(partner.relationship)} · ${escapeHtml(partner.offerLabel)}. ${escapeHtml(partner.offerDetail)}</p><p><a href="${escapeHtml(partner.websiteUrl)}">${escapeHtml(partner.name)} site</a></p></section>`).join('\n');
+  } else if (route === 'changelog') {
+    catalog = packageReleases.map((item) => `<section><h2>${escapeHtml(item.product)} ${escapeHtml(item.version)}</h2><p>${escapeHtml(item.registry)} package ${escapeHtml(item.name)}. ${escapeHtml(item.description)} Install with ${escapeHtml(item.install)}.</p></section>`).join('\n')
+      + changelog.map((entry) => `<section><h2>${escapeHtml(entry.product)} — ${escapeHtml(entry.title)}</h2><p>${escapeHtml(entry.date)}. ${escapeHtml(entry.description)}</p></section>`).join('\n');
+  } else if (route === 'mascots') {
+    catalog = sanctuarySpecies.map((species) => `<section><h2>${escapeHtml(species.name)}</h2><p>${escapeHtml(species.role)}. ${escapeHtml(species.signal)}</p></section>`).join('\n')
+      + characterCollection.map((character) => `<section><h2>${escapeHtml(character.name)}</h2><p>${escapeHtml(character.family)} · ${escapeHtml(character.role)}</p></section>`).join('\n');
   }
   const rendered = injectSeo(baseContent, { ...meta, prerenderBody: renderSections(routePrerender[route]) + catalog });
   fs.writeFileSync(path.join(routeDir, 'index.html'), rendered);
@@ -449,7 +469,7 @@ const homeSeo = injectSeo(baseContent, {
     { heading: "Open Source Universe", body: "Explore public products, repositories, releases, engineering stories, research, contributors, and opportunities to collaborate." },
     { heading: "Business Universe", body: "Discover commercial products, cloud services, partnership paths, customer inquiries, and the operational work that remains distinct from community projects." },
     { heading: "Living Universe", body: "Both experiences share Lorapok's biological interface system, evidence-first storytelling, and commitment to accurately labeling live, connected, and prototype capabilities." },
-  ]) + '<section><h2>Three ways to put our software to work</h2><p>Each walkthrough uses sample data and explains how to check the result before relying on it.</p><ul><li><a href="/guides/#cursor">Trace a Cursor session</a> with a throwaway project and one known request. Check the editor profile and time range if it doesn’t appear.</li><li><a href="/guides/#keyboard">Try Bangla phonetic typing</a> in an editor and a browser field. Compare input, suggestions and the final copied text to diagnose a mismatch.</li><li><a href="/guides/#reports">Reconcile a ReportKit export</a> with three fictional invoices and one duplicate across databases. Check that both the table and CSV return ৳400, not ৳650.</li></ul></section>'
+  ]) + '<section><h2>Featured public products</h2>' + projects.filter((project) => project.featured).slice(0, 8).map((project) => `<h3>${escapeHtml(project.name)}</h3><p>${escapeHtml(project.description)}</p>`).join('') + '</section><section><h2>Three ways to put our software to work</h2><p>Each walkthrough uses sample data and explains how to check the result before relying on it.</p><ul><li><a href="/guides/#cursor">Trace a Cursor session</a> with a throwaway project and one known request. Check the editor profile and time range if it doesn’t appear.</li><li><a href="/guides/#keyboard">Try Bangla phonetic typing</a> in an editor and a browser field. Compare input, suggestions and the final copied text to diagnose a mismatch.</li><li><a href="/guides/#reports">Reconcile a ReportKit export</a> with three fictional invoices and one duplicate across databases. Check that both the table and CSV return ৳400, not ৳650.</li></ul></section>'
 });
 fs.writeFileSync(indexHtml, homeSeo);
 fs.writeFileSync(path.join(distDir, '404.html'), injectSeo(baseContent, {
@@ -606,3 +626,51 @@ if (!guide.includes('href="https://lorapok.tech/guides/"')
   throw new Error('Product guides must be published and linked in the homepage and sitemap.');
 }
 console.log('✓ Postbuild: verified AdSense publisher declaration and product guide discovery.');
+
+function decodeSnippet(value) {
+  return value.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#039;/g, "'");
+}
+function visibleWords(html) {
+  return html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).length;
+}
+function assertHeadingOrder(html, file) {
+  const levels = [...html.matchAll(/<h([1-6])\b/gi)].map((match) => Number(match[1]));
+  let previous = 0;
+  for (const level of levels) {
+    if (previous && level > previous + 1) throw new Error(`${file} heading skips from h${previous} to h${level}`);
+    previous = level;
+  }
+}
+const auditedRoutes = ['', 'about', 'agents', 'blog', 'changelog', 'contact', 'creator-works', 'engineering-craft', 'mascots', 'partners', 'privacy', 'projects', 'security', 'team', 'terms'];
+for (const route of auditedRoutes) {
+  const file = route ? path.join(distDir, route, 'index.html') : indexHtml;
+  const html = fs.readFileSync(file, 'utf8');
+  const title = decodeSnippet(html.match(/<title>([^<]*)<\/title>/i)?.[1] || '');
+  const description = decodeSnippet(html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1] || '');
+  if (title.length > 60) throw new Error(`${file} title is ${title.length} characters`);
+  if (description.length > 160) throw new Error(`${file} description is ${description.length} characters`);
+  if (visibleWords(html) < 120) throw new Error(`${file} prerender is still thin (${visibleWords(html)} words)`);
+  for (const [href] of publicDiscoveryPaths) {
+    const needle = href === '/' ? 'href="https://lorapok.tech/"' : `href="${href}"`;
+    if (!html.includes(needle)) throw new Error(`${file} is missing a crawlable link to ${href}`);
+  }
+  assertHeadingOrder(html, file);
+}
+for (const [href] of publicDiscoveryPaths) {
+  const loc = href === '/' ? 'https://lorapok.tech/' : `https://lorapok.tech${href}`;
+  if (!sitemap.includes(`<loc>${loc}</loc>`)) throw new Error(`sitemap is missing ${loc}`);
+}
+const articleDir = path.join(distDir, 'blog');
+for (const entry of fs.readdirSync(articleDir, { withFileTypes: true })) {
+  if (!entry.isDirectory()) continue;
+  const articleFile = path.join(articleDir, entry.name, 'index.html');
+  if (!fs.existsSync(articleFile)) continue;
+  const html = fs.readFileSync(articleFile, 'utf8');
+  assertHeadingOrder(html, articleFile);
+  const title = decodeSnippet(html.match(/<title>([^<]*)<\/title>/i)?.[1] || '');
+  const description = decodeSnippet(html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1] || '');
+  if (title.length > 60) throw new Error(`${articleFile} title is ${title.length} characters`);
+  if (description.length > 160) throw new Error(`${articleFile} description is ${description.length} characters`);
+  if (!html.includes('href="/blog/"')) throw new Error(`${articleFile} does not link back to the blog`);
+}
+console.log('✓ Postbuild: verified crawlable navigation, snippet length, heading order, and substantive HTML.');

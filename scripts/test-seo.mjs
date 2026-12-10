@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isSafeBlogSlug, serializeJsonLd, truncateMetadata } from '../src/lib/seoMetadata.mjs';
+import { isSafeBlogSlug, nextHeadingLevel, publicDiscoveryPaths, serializeJsonLd, truncateMetadata } from '../src/lib/seoMetadata.mjs';
 
 test('structured article data cannot close its enclosing script tag', () => {
   const value = { headline: '</script><script>alert("injected")</script>&' };
@@ -14,6 +14,21 @@ test('blog output refuses path traversal, markup and noncanonical slugs', () => 
     assert.equal(isSafeBlogSlug(slug), false, slug);
   }
   assert.equal(isSafeBlogSlug('lorapok-retail-2026'), true);
+});
+
+test('article headings cannot skip a level', () => {
+  assert.equal(nextHeadingLevel(1, 1), 2);
+  assert.equal(nextHeadingLevel(4, 1), 2);
+  assert.equal(nextHeadingLevel(4, 2), 3);
+  assert.equal(nextHeadingLevel(3, 2), 3);
+  assert.equal(nextHeadingLevel(6, 5), 6);
+});
+
+test('static discovery includes every audited public route', () => {
+  const hrefs = new Set(publicDiscoveryPaths.map(([href]) => href));
+  for (const href of ['/', '/about/', '/agents/', '/blog/', '/changelog/', '/contact/', '/creator-works/', '/engineering-craft/', '/mascots/', '/partners/', '/privacy/', '/projects/', '/security/', '/team/', '/terms/', '/guides/']) {
+    assert.equal(hrefs.has(href), true, href);
+  }
 });
 
 test('metadata fits search snippets without changing short copy', () => {
