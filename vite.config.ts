@@ -42,6 +42,11 @@ function blogCatalogPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), blogCatalogPlugin()],
+  server: {
+    proxy: {
+      "/api": "http://127.0.0.1:8088",
+    },
+  },
   build: {
     manifest: true,
     chunkSizeWarningLimit: 600,

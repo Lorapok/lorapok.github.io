@@ -7,6 +7,7 @@ import SignalNewsletter from '../components/home/SignalNewsletter';
 import CommerceShowcase from '../components/home/CommerceShowcase';
 import { ProjectGlyph } from '../components/projects/ProjectGlyph';
 import { projects, type Project } from '../data/lorapok';
+import { useApiList } from '../lib/contentApi';
 import { packageReleases } from '../data/packageReleases';
 
 type Post = { slug: string; title: string; excerpt: string; category?: string; source?: string; readTime?: string | number; status?: string };
@@ -41,13 +42,14 @@ export default function HomePage() {
   const [posts, setPosts] = useState<Post[]>([]);
 
   useEffect(() => {
-    fetch('/blog/feed.json')
-      .then((r) => r.json())
+    fetch('/api/feed')
+      .then((r) => r.ok ? r.json() : fetch('/blog/feed.json').then((feed) => feed.json()))
       .then((d: Post[]) => Array.isArray(d) && setPosts(d.filter((p) => (p.status || 'published') === 'published').slice(0, 3)))
       .catch(() => {});
   }, []);
 
-  const featured = projects.filter((p) => p.featured).slice(0, 6);
+  const featuredProjects = useApiList<Project>('/api/projects', projects);
+  const featured = featuredProjects.filter((p) => p.featured).slice(0, 6);
   const latestPackageNews = packageReleases.filter((release, index, all) =>
     all.findIndex((candidate) => candidate.product === release.product) === index
   ).slice(0, 3);

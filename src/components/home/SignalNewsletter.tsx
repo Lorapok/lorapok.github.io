@@ -30,8 +30,9 @@ export default function SignalNewsletter() {
     setState("submitting");
     setMessage("");
     try {
-      const [{ doc, serverTimestamp, setDoc }, { db, isFirebaseConfigured }] = await Promise.all([import("firebase/firestore"), import("../../lib/firebase")]);
-      if (!isFirebaseConfigured) throw new Error("Subscriptions unavailable");
+      const [{ doc, serverTimestamp, setDoc }, { db, isFirebaseConfigured }] = await Promise.all([import("../../lib/hostFirestore"), import("../../lib/firebase")]);
+      const host = await fetch("/api/auth/session", { credentials: "include" }).then((response) => response.ok).catch(() => false);
+      if (!host && !isFirebaseConfigured) throw new Error("Subscriptions unavailable");
       await setDoc(doc(db, "newsletter_subscribers", normalizedEmail), {
         email: normalizedEmail,
         source: "home_newsletter",

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { doc, onSnapshot, serverTimestamp, writeBatch } from "firebase/firestore";
+import { doc, onSnapshot, serverTimestamp, writeBatch } from "../../lib/hostFirestore";
 import {
   BadgePercent, CheckCircle2, ExternalLink, Image as ImageIcon, MessageCircle,
   PackageCheck, RefreshCw, Save, Search, Send, ShoppingBag, Sparkles,

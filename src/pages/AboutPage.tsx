@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useApiList } from '../lib/contentApi';
 import { motion } from 'framer-motion';
 import { Code2, BriefcaseBusiness, Globe, Users, ArrowRight, MessageSquare, Mail } from 'lucide-react';
 import { founder, philosophy } from '../data/lorapok';
@@ -11,6 +12,7 @@ import LarvaePlanetSystem from '../components/layout/LarvaePlanetSystem';
 
 export default function AboutPage() {
   const [selectedMember, setSelectedMember] = useState<TeammateProfile | null>(null);
+  const roster = useApiList<TeammateProfile>('/api/team', teamMembers);
 
   return (
     <>
@@ -132,7 +134,7 @@ export default function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {teamMembers.slice(1).map((member) => (
+            {roster.slice(1).map((member) => (
               <TeammateCard
                 key={member.id}
                 member={member}

@@ -11,12 +11,22 @@ import type {
 
 const DEFAULT_MAILBOX_API = "https://lorapok-mailbox.mdshuvo40.workers.dev";
 
+async function usingHostMailbox(): Promise<boolean> {
+  try {
+    const response = await fetch("/api/auth/session", { credentials: "include" });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
 export function getMailboxApiBase(): string {
   const configured = import.meta.env.VITE_MAILBOX_API_URL as string | undefined;
   return (configured || DEFAULT_MAILBOX_API).replace(/\/+$/, "");
 }
 
 async function authHeaders(): Promise<Record<string, string>> {
+  if (await usingHostMailbox()) return { "content-type": "application/json" };
   const user = auth.currentUser;
   if (!user) throw new Error("Sign in to access your encrypted mailbox.");
   const token = await user.getIdToken();
@@ -27,9 +37,12 @@ async function authHeaders(): Promise<Record<string, string>> {
 }
 
 async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const host = await usingHostMailbox();
   const headers = await authHeaders();
-  const res = await fetch(`${getMailboxApiBase()}${path}`, {
+  const url = host ? `/api/mail${path.replace(/^\/api/, "")}` : `${getMailboxApiBase()}${path}`;
+  const res = await fetch(url, {
     ...init,
+    credentials: host ? "include" : init.credentials,
     headers: { ...headers, ...(init.headers || {}) },
   });
   const data = await res.json().catch(() => ({}));

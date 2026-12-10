@@ -14,7 +14,7 @@ import {
   Check
 } from 'lucide-react';
 import { db, isFirebaseConfigured } from '../../lib/firebase';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { doc, serverTimestamp, setDoc } from '../../lib/hostFirestore';
 
 const TOPIC_OPTIONS = [
   { id: 'distributed', label: 'Distributed Systems & eBPF' },

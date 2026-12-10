@@ -1,0 +1,64 @@
+name: Deploy Lorapok Labs to ChemiCloud
+
+# This job stays idle until the repository variable HOSTING is chemicloud.
+# Set that only after the origin answers /api/health. GitHub Pages keeps
+# publishing while the variable is unset.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: vars.HOSTING == 'chemicloud'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install, verify, and build
+        env:
+          CONTENT_API_URL: ${{ vars.CONTENT_API_URL }}
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          if [[ -n "$CONTENT_API_URL" ]]; then node scripts/snapshot-from-api.mjs; fi
+          npm run build
+
+      - name: Upload to the ChemiCloud account
+        env:
+          CHEMICLOUD_SSH: ${{ secrets.CHEMICLOUD_SSH }}
+          CHEMICLOUD_PATH: ${{ secrets.CHEMICLOUD_PATH }}
+          CHEMICLOUD_SSH_KEY: ${{ secrets.CHEMICLOUD_SSH_KEY }}
+        run: |
+          if [[ -z "$CHEMICLOUD_SSH" || -z "$CHEMICLOUD_PATH" || -z "$CHEMICLOUD_SSH_KEY" ]]; then
+            echo "ChemiCloud SSH secrets are not configured."
+            exit 1
+          fi
+          install -m 600 /dev/null "$RUNNER_TEMP/chemicloud.key"
+          printf '%s\n' "$CHEMICLOUD_SSH_KEY" > "$RUNNER_TEMP/chemicloud.key"
+          rsync -az --delete \
+            -e "ssh -i $RUNNER_TEMP/chemicloud.key -o StrictHostKeyChecking=accept-new" \
+            --exclude config.php \
+            --exclude var/ \
+            --exclude seed/ \
+            dist/ "$CHEMICLOUD_SSH:$CHEMICLOUD_PATH/"
+          rsync -az \
+            -e "ssh -i $RUNNER_TEMP/chemicloud.key -o StrictHostKeyChecking=accept-new" \
+            --exclude config.php \
+            --exclude var/ \
+            --exclude seed/ \
+            api/ "$CHEMICLOUD_SSH:$CHEMICLOUD_PATH/api/"
+          shred -u "$RUNNER_TEMP/chemicloud.key" || rm -f "$RUNNER_TEMP/chemicloud.key"

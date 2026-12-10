@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 // src/dev/DevAuth.tsx
 // Global Context for Lorapok Labs Developer Mode: Auth, API Keys, and Workspace State
-import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   browserLocalPersistence,
   getMultiFactorResolver,
@@ -20,7 +20,7 @@ import {
 } from "firebase/auth";
 import QRCode from "qrcode";
 import { auth, googleProvider, isFirebaseConfigured, db } from "../lib/firebase";
-import { collection, addDoc, serverTimestamp, setDoc, doc, getDoc, getDocFromServer, onSnapshot, deleteDoc } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, setDoc, doc, getDoc, getDocFromServer, onSnapshot, deleteDoc } from "../lib/hostFirestore";
 import { AI_PROVIDERS, type AIProviderId } from "./constants/providers";
 import {
   hasOfficePermission,
@@ -340,7 +340,9 @@ function hasSecondFactorClaim(user: User) {
 
 export function DevAuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(isFirebaseConfigured);
+  const [loading, setLoading] = useState(true);
+  const hostModeRef = useRef(false);
+  const [sessionChecked, setSessionChecked] = useState(false);
   const [accessLoading, setAccessLoading] = useState(isFirebaseConfigured);
   const [accessProfile, setAccessProfile] = useState<OfficeAccessProfile | null>(null);
   const [secondFactorState, setSecondFactorState] = useState<SecondFactorState>(isFirebaseConfigured ? "checking" : "idle");
@@ -374,6 +376,66 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     });
     return saved;
   });
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/auth/session", { credentials: "include" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { mode?: string; user?: Record<string, string | boolean> | null } | null) => {
+        if (cancelled) return;
+        if (!data || data.mode !== "chemicloud") {
+          setLoading(isFirebaseConfigured);
+          setSessionChecked(true);
+          return;
+        }
+        hostModeRef.current = true;
+        const row = data.user;
+        if (!row) {
+          setUser(null);
+          setAccessProfile(null);
+          setAccessLoading(false);
+          setSecondFactorState("idle");
+          setLoading(false);
+          setSessionChecked(true);
+          return;
+        }
+        setUser({
+          uid: String(row.id),
+          email: String(row.email || ""),
+          displayName: String(row.displayName || ""),
+          photoURL: String(row.photoURL || ""),
+          getIdToken: async () => "session",
+        } as User);
+        const status = (["pending", "active", "suspended"] as const).includes(row.status as "pending") ? row.status as OfficeAccessStatus : "pending";
+        setAccessProfile({
+          uid: String(row.id),
+          email: String(row.email || ""),
+          displayName: String(row.displayName || ""),
+          photoURL: String(row.photoURL || ""),
+          role: normalizeOfficeRole(row.role),
+          status,
+          department: typeof row.department === "string" ? row.department : undefined,
+          title: typeof row.title === "string" ? row.title : undefined,
+          lastLogin: row.lastLogin,
+        });
+        setAccessLoading(false);
+        if (status === "active" && row.totpEnrolled && row.totpVerified) setSecondFactorState("verified");
+        else if (status === "active" && row.totpEnrolled) setSecondFactorState("challenge");
+        else if (status === "active") setSecondFactorState("enroll");
+        else setSecondFactorState("idle");
+        setLoading(false);
+        setSessionChecked(true);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoading(isFirebaseConfigured);
+          setSessionChecked(true);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Provision the signed-in identity, then subscribe to its server-controlled access record.
   useEffect(() => {
@@ -489,6 +551,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     const initAuth = async () => {
+      if (!sessionChecked || hostModeRef.current) return;
       void setPersistence(auth, browserLocalPersistence).catch(() => {});
 
       // Handle OAuth redirect flows in parallel so initial auth state is never delayed
@@ -566,7 +629,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       unsub();
     };
-  }, []);
+  }, [sessionChecked]);
 
   useEffect(() => {
     if (!user) return;
@@ -621,6 +684,10 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
 
 
   const handleSignIn = async () => {
+    if (hostModeRef.current) {
+      window.location.assign("/api/auth/google/start");
+      return;
+    }
     if (!isFirebaseConfigured) {
       setLoginError("Firebase is not configured. Missing environment variables.");
       return;
@@ -678,6 +745,22 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
 
   const beginSecondFactorEnrollment = async () => {
     if (!user) return;
+    if (hostModeRef.current) {
+      setSecondFactorBusy(true);
+      setSecondFactorError(null);
+      try {
+        const response = await fetch("/api/auth/totp/begin", { method: "POST", credentials: "include" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not start authenticator enrollment");
+        const qrDataUrl = await QRCode.toDataURL(data.otpauth, { errorCorrectionLevel: "M", margin: 1, width: 256, color: { dark: "#09271d", light: "#effff8" } });
+        setSecondFactorEnrollment({ qrDataUrl, secretKey: data.secretKey });
+      } catch (error) {
+        setSecondFactorError(error instanceof Error ? error.message : "Could not start authenticator enrollment");
+      } finally {
+        setSecondFactorBusy(false);
+      }
+      return;
+    }
     setSecondFactorBusy(true);
     setSecondFactorError(null);
     try {
@@ -700,6 +783,26 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
   };
 
   const confirmSecondFactorEnrollment = async (pin: string) => {
+    if (hostModeRef.current) {
+      if (!/^\d{6}$/.test(pin)) {
+        setSecondFactorError("Enter the current six-digit PIN from your authenticator app.");
+        return;
+      }
+      setSecondFactorBusy(true);
+      setSecondFactorError(null);
+      try {
+        const response = await fetch("/api/auth/totp/confirm", { method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: pin }) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "That authenticator code is not valid");
+        setSecondFactorEnrollment(null);
+        setSecondFactorState("verified");
+      } catch (error) {
+        setSecondFactorError(error instanceof Error ? error.message : "That authenticator code is not valid");
+      } finally {
+        setSecondFactorBusy(false);
+      }
+      return;
+    }
     if (!user || !secondFactorSecret || !/^\d{6}$/.test(pin)) {
       setSecondFactorError("Enter the current six-digit PIN from your authenticator app.");
       return;
@@ -722,6 +825,25 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
   };
 
   const verifySecondFactorPin = async (pin: string) => {
+    if (hostModeRef.current) {
+      if (!/^\d{6}$/.test(pin)) {
+        setSecondFactorError("Enter the current six-digit PIN from your authenticator app.");
+        return;
+      }
+      setSecondFactorBusy(true);
+      setSecondFactorError(null);
+      try {
+        const response = await fetch("/api/auth/totp/verify", { method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: pin }) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "That authenticator code is not valid");
+        setSecondFactorState(user && getDevicePinEnvelope(user.uid) ? "verified" : "setup-device-pin");
+      } catch (error) {
+        setSecondFactorError(error instanceof Error ? error.message : "That authenticator code is not valid");
+      } finally {
+        setSecondFactorBusy(false);
+      }
+      return;
+    }
     if (!secondFactorResolver || !/^\d{6}$/.test(pin)) {
       setSecondFactorError("Enter the current six-digit PIN from your authenticator app.");
       return;
@@ -966,6 +1088,13 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
   };
 
   const handleSignOut = async () => {
+    if (hostModeRef.current) {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+      setUser(null);
+      setAccessProfile(null);
+      setSecondFactorState("idle");
+      return;
+    }
     if (!isFirebaseConfigured) return;
     
     // Clear session credentials and persisted non-secret preferences.

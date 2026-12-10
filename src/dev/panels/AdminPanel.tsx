@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { addDoc, collection, doc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc } from "firebase/firestore";
+import { addDoc, collection, doc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc } from "../../lib/hostFirestore";
 import { AppWindow, Check, Clock3, History, KeyRound, MailPlus, Plus, RefreshCw, Search, ShieldCheck, UserCheck, UserCog, UserX, Users } from "lucide-react";
 import { db } from "../../lib/firebase";
 import { AdminGate, useDevAuth } from "../DevAuth";

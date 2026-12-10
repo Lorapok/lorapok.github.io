@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useApiList } from '../lib/contentApi';
 import { motion } from 'framer-motion';
 import {
   BadgeCheck,
@@ -31,7 +32,6 @@ const typeConfig = {
 };
 
 const registryOrder: PackageRegistry[] = ['npm', 'Packagist'];
-const uniqueProducts = new Set(packageReleases.map((release) => release.product)).size;
 
 const releaseJsonLd = {
   '@context': 'https://schema.org',
@@ -125,7 +125,10 @@ function PackageReleaseCard({ release, copied, onCopy }: {
 
 export default function ChangelogPage() {
   const [copiedPackage, setCopiedPackage] = useState('');
-  const sortedChangelog = [...changelog].sort((a, b) =>
+  const changelogEntries = useApiList<typeof changelog[number]>('/api/changelog', changelog);
+  const releases = useApiList<PackageRelease>('/api/packages', packageReleases);
+  const uniqueProducts = new Set(releases.map((release) => release.product)).size;
+  const sortedChangelog = [...changelogEntries].sort((a, b) =>
     new Date(b.date).getTime() - new Date(a.date).getTime()
   );
 
@@ -201,14 +204,14 @@ export default function ChangelogPage() {
             <span className="registry-checked">Last verified {formatDate(registrySnapshotDate)}</span>
           </div>
           <div className="registry-stats" aria-label="Package registry totals">
-            <div><strong>{packageReleases.filter((item) => item.registry === 'npm').length}</strong><span>npm packages</span></div>
-            <div><strong>{packageReleases.filter((item) => item.registry === 'Packagist').length}</strong><span>Packagist packages</span></div>
+            <div><strong>{releases.filter((item) => item.registry === 'npm').length}</strong><span>npm packages</span></div>
+            <div><strong>{releases.filter((item) => item.registry === 'Packagist').length}</strong><span>Packagist packages</span></div>
             <div><strong>{uniqueProducts}</strong><span>Product families</span></div>
           </div>
         </section>
 
         {registryOrder.map((registry) => {
-          const releases = packageReleases.filter((release) => release.registry === registry);
+          const registryReleases = releases.filter((release) => release.registry === registry);
           return (
             <section className="registry-group" key={registry} aria-labelledby={`${registry.toLowerCase()}-packages`}>
               <div className="registry-group__heading">
@@ -216,10 +219,10 @@ export default function ChangelogPage() {
                   <span>{registry === 'npm' ? 'JAVASCRIPT / NODE.JS' : 'PHP / COMPOSER'}</span>
                   <h2 id={`${registry.toLowerCase()}-packages`}>{registry}</h2>
                 </div>
-                <p>{releases.length} active {releases.length === 1 ? 'package' : 'packages'} · canonical registry links · verified public destinations</p>
+                <p>{registryReleases.length} active {registryReleases.length === 1 ? 'package' : 'packages'} · canonical registry links · verified public destinations</p>
               </div>
               <div className="registry-package-grid">
-                {releases.map((release) => {
+                {registryReleases.map((release) => {
                   const releaseKey = `${release.registry}:${release.name}`;
                   return (
                     <PackageReleaseCard

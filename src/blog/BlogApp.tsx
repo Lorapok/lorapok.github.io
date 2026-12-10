@@ -590,16 +590,23 @@ function BlogContent() {
   useEffect(() => {
     const loadPosts = async () => {
       try {
-        const staticRes = await fetch(slug ? `/blog/data/${encodeURIComponent(slug)}.json` : '/blog/catalog.json');
+        const apiCatalog = await fetch("/api/posts");
+        const staticRes = apiCatalog.ok ? apiCatalog : await fetch(slug ? `/blog/data/${encodeURIComponent(slug)}.json` : "/blog/catalog.json");
         if (staticRes.ok) {
-          const staticPosts: BlogPost[] = await staticRes.json();
+          let staticPosts: BlogPost[] = await staticRes.json();
+          if (slug && apiCatalog.ok) {
+            const full = await fetch(`/api/posts/${encodeURIComponent(slug)}`);
+            if (full.ok) {
+              const article = await full.json() as BlogPost;
+              staticPosts = staticPosts.map((post) => post.slug === slug ? { ...post, ...article } : post);
+            }
+          }
           const formatted = normalizePublishedImages(staticPosts.filter(isPublicNote).map((p) => ({
             ...p,
             publishedAt: toDateValue(p.publishedAt),
           })));
           setPosts(formatted);
           setLoading(false);
-          // Visible covers use responsive lazy loading; never preload unrelated articles.
         }
 
       } catch {

@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useApiList } from "../lib/contentApi";
 import { motion, AnimatePresence } from "framer-motion";
 import { SearchX, Users, Sparkles } from "lucide-react";
 import {
@@ -20,9 +21,10 @@ export default function TeamPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeDepartment, setActiveDepartment] = useState<TeamDepartment>("All");
   const [selectedMember, setSelectedMember] = useState<TeammateProfile | null>(null);
+  const roster = useApiList<TeammateProfile>("/api/team", teamMembers);
 
   const filteredMembers = useMemo(() => {
-    return teamMembers.filter((member) => {
+    return roster.filter((member) => {
       const q = searchQuery.toLowerCase();
       const matchesSearch =
         member.name.toLowerCase().includes(q) ||
@@ -36,17 +38,17 @@ export default function TeamPage() {
 
       return matchesSearch && matchesDept;
     });
-  }, [searchQuery, activeDepartment]);
+  }, [searchQuery, activeDepartment, roster]);
 
   const departmentCounts = useMemo(() => {
     const counts: Record<string, number> = {
-      All: teamMembers.length,
+      All: roster.length,
     };
-    for (const m of teamMembers) {
+    for (const m of roster) {
       counts[m.department] = (counts[m.department] || 0) + 1;
     }
     return counts;
-  }, []);
+  }, [roster]);
 
   return (
     <>
@@ -90,7 +92,7 @@ export default function TeamPage() {
         {/* Result Counter */}
         <div className="max-w-7xl mx-auto flex items-center justify-between text-xs font-mono text-gray-500 mb-6 px-1">
           <span>
-            SHOWING {filteredMembers.length} OF {teamMembers.length} COLLECTIVE MEMBERS
+            SHOWING {filteredMembers.length} OF {roster.length} COLLECTIVE MEMBERS
           </span>
           {activeDepartment !== "All" && (
             <button

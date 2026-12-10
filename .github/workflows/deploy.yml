@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   build:
+    if: vars.HOSTING != 'chemicloud'
     runs-on: ubuntu-latest
 
     steps:
@@ -75,6 +76,7 @@ jobs:
           include-hidden-files: true
 
   deploy:
+    if: vars.HOSTING != 'chemicloud'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

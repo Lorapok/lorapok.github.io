@@ -1,6 +1,6 @@
 import { detectFileKind } from "../../lib/filePreview";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
-import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
+import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc } from "../../lib/hostFirestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import {
   BookOpen, Download, Edit3, Eye, FileText, Pin, Plus, Printer, Search, Trash2, UploadCloud,
