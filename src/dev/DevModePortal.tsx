@@ -55,6 +55,7 @@ import {
   BookOpen,
   Network
 } from "lucide-react";
+import "../styles/fonts.css";
 import "./DevMode.css";
 
 

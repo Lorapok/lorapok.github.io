@@ -28,12 +28,21 @@ jobs:
       - name: Install, verify, and build
         env:
           CONTENT_API_URL: ${{ vars.CONTENT_API_URL }}
+          VITE_MAIL_PROXY_URL: ${{ secrets.VITE_MAIL_PROXY_URL }}
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_MEASUREMENT_ID: ${{ secrets.VITE_FIREBASE_MEASUREMENT_ID }}
+          VITE_ASSISTANT_ENDPOINT: ${{ vars.VITE_ASSISTANT_ENDPOINT }}
+          VITE_OFFICE_OBSERVABILITY_URL: ${{ vars.VITE_OFFICE_OBSERVABILITY_URL }}
         run: |
           npm ci
-          npm run lint
-          npm test
+          npm ci --prefix agent
+          OFFICE_SMOKE=0 npm run validate
           if [[ -n "$CONTENT_API_URL" ]]; then node scripts/snapshot-from-api.mjs; fi
-          npm run build
 
       - name: Upload to ChemiCloud (WHM API + FTP dist)
         env:
