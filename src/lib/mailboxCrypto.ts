@@ -204,15 +204,50 @@ export async function decryptMailPayload(
   return JSON.parse(new TextDecoder().decode(plaintext)) as DecryptedMailPayload;
 }
 
+const DANGEROUS_TAG_PAIR_RE =
+  /<\s*(script|iframe|object|embed|form|meta|base|link)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi;
+const DANGEROUS_TAG_SINGLE_RE =
+  /<\s*\/?\s*(script|iframe|object|embed|form|meta|base|link)\b[^>]*\/?>/gi;
+const EVENT_HANDLER_RE =
+  /([\s/]+)on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
+const URI_ATTR_RE =
+  /\b(href|src|action|formaction)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi;
+
+function safeCodePoint(num: number): string {
+  return Number.isInteger(num) && num >= 0 && num <= 0x10ffff ? String.fromCodePoint(num) : "";
+}
+
+function isDangerousUri(rawValue: string): boolean {
+  const decoded = rawValue
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => safeCodePoint(parseInt(hex, 16)))
+    .replace(/&#([0-9]+);?/g, (_, dec) => safeCodePoint(parseInt(dec, 10)))
+    .replace(/[\u0000-\u0020]+/g, "")
+    .toLowerCase();
+  return (
+    decoded.startsWith("javascript:") ||
+    decoded.startsWith("vbscript:") ||
+    decoded.startsWith("data:text/html")
+  );
+}
+
 /**
  * Strip dangerous tags, event handlers, and javascript:/data: script URIs
  * before rendering untrusted HTML emails inside a sandboxed iframe.
  */
 export function sanitizeEmailHtml(rawHtml: string): string {
   if (!rawHtml) return "";
-  return rawHtml
-    .replace(/<\s*(script|iframe|object|embed|form|meta|base|link)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
-    .replace(/<\s*(script|iframe|object|embed|form|meta|base|link)\b[^>]*\/?>/gi, "")
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/(href|src|action)\s*=\s*(["'])\s*(?:javascript:|vbscript:|data:text\/html)[^"']*\2/gi, '$1="#"');
+  let sanitized = rawHtml;
+  for (let i = 0; i < 10; i += 1) {
+    const next = sanitized
+      .replace(DANGEROUS_TAG_PAIR_RE, "")
+      .replace(DANGEROUS_TAG_SINGLE_RE, "")
+      .replace(EVENT_HANDLER_RE, " ")
+      .replace(URI_ATTR_RE, (match, attr, dq, sq, uq) => {
+        const value = dq ?? sq ?? uq ?? "";
+        return isDangerousUri(value) ? `${attr}="#"` : match;
+      });
+    if (next === sanitized) break;
+    sanitized = next;
+  }
+  return sanitized;
 }

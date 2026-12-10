@@ -72,3 +72,22 @@ test("sanitizeEmailHtml strips scripts, event handlers, and javascript URIs", ()
   assert.ok(!clean.includes("javascript:"));
   assert.ok(clean.includes("<p>Safe</p>"));
 });
+
+test("sanitizeEmailHtml blocks unquoted, obfuscated URIs, slash event handlers, and nested tags", () => {
+  const dirty = [
+    `<a href=javascript:alert(1)>Unquoted</a>`,
+    `<a href="java&#x09;script:alert(2)">TabEntity</a>`,
+    `<a href="&#106;avascript:alert(3)">DecEntity</a>`,
+    `<img/onerror=alert(4) src="https://lorapok.tech/logo.png">`,
+    `<scr<script>ipt>alert(5)</scr</script>ipt>`,
+    `<a href="&#999999999;https://lorapok.tech">OutOfRange</a>`,
+    `<a href="https://lorapok.tech/docs">Safe Link</a>`,
+  ].join("");
+
+  const clean = sanitizeEmailHtml(dirty);
+  assert.ok(!/javascript:/i.test(clean));
+  assert.ok(!/onerror/i.test(clean));
+  assert.ok(!/<script/i.test(clean));
+  assert.ok(clean.includes(`href="https://lorapok.tech/docs"`));
+  assert.ok(clean.includes(`src="https://lorapok.tech/logo.png"`));
+});
