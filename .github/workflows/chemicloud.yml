@@ -26,7 +26,7 @@ jobs:
           cache: npm
 
       - name: Setup Python
-        uses: actions/setup-python@83679ecc9857fd09047ba147b33dac7dea526e33 # v6
+        uses: actions/setup-python@8f7b5843e783ec07267043d54cb208eeffaac0f1 # v6
         with:
           python-version: "3.12"
 
