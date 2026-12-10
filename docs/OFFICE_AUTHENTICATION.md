@@ -6,6 +6,21 @@ The private `/dev` Office uses Firebase Google authentication, Firebase TOTP mul
 
 The Firebase project currently permits the production Lorapok domains, GitHub Pages origins, `localhost`, and `127.0.0.1`. Both local hostnames are required because Firebase evaluates the browser hostname exactly; authorizing `localhost` does not authorize `127.0.0.1`.
 
+### ChemiCloud host (`lorapok.tech`)
+
+When `/api/auth/session` reports `mode: "chemicloud"`, the Office uses a **PHP session** for identity and TOTP, but still starts Google sign-in through **Firebase Auth** (popup, with redirect fallback). The browser build must include the usual `VITE_FIREBASE_*` variables.
+
+In Google Cloud (**lorapok-labs**), the **Web client (auto created by Google Service)** must list:
+
+- **Authorized JavaScript origins:** `https://lorapok.tech`, `https://lorapok-labs.firebaseapp.com`, and local dev hosts
+- **Authorized redirect URIs:** `https://lorapok-labs.firebaseapp.com/__/auth/handler`, `https://lorapok.tech/__/auth/handler`
+
+Firebase Authentication → Settings → **Authorized domains** must include `lorapok.tech` and `www.lorapok.tech`.
+
+The API verifies Firebase ID tokens with `firebase_web_api_key` and `firebase_project_id` in gitignored `api/config.php` (see `api/config.example.php`).
+
+Release smoke check: `bash scripts/office-host-smoke.sh`.
+
 When local development uses a different hostname, add only that exact hostname through Firebase Authentication → Settings → Authorized domains. Do not add ports, URL schemes, paths, wildcard domains, or unrelated preview hosts.
 
 ## Configuration boundary
