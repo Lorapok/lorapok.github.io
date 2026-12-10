@@ -19,6 +19,11 @@
     return MARKETING_HOSTS.has(String(window.location.hostname || "").toLowerCase());
   }
 
+  function isOfficePerimeter() {
+    const path = String(window.location.pathname || "");
+    return path === "/office" || path.startsWith("/office/");
+  }
+
   function readStored() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -221,6 +226,10 @@
   };
 
   function boot() {
+    if (isOfficePerimeter()) {
+      window.__LP_PROCESS_CONSENT__ = readStored();
+      return;
+    }
     const stored = readStored();
     window.__LP_PROCESS_CONSENT__ = stored;
     if (stored?.marketing === true) {
