@@ -24,7 +24,7 @@ import {
   doc,
   setDoc,
   getDoc,
-} from "firebase/firestore";
+} from "../../lib/hostFirestore";
 
 interface StoredData {
   id: string;

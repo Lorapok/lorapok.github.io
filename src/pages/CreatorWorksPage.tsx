@@ -1,8 +1,9 @@
 import { useMemo } from "react";
+import { useApiList } from "../lib/contentApi";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, ExternalLink, Frame, Palette } from "lucide-react";
-import { getCreatorWorks, type Project } from "../data/lorapok";
+import { CREATOR_WORKS_CATEGORY, getCreatorWorks, type Project } from "../data/lorapok";
 import { getTeammateById, type TeammateProfile } from "../data/team";
 import { SEOHead } from "../components/SEOHead";
 import { Card } from "../components/ui/Card";
@@ -42,7 +43,8 @@ function getWorkCreator(work: Project) {
 }
 
 export default function CreatorWorksPage() {
-  const works = useMemo(() => getCreatorWorks(), []);
+  const catalog = useApiList<Project>("/api/projects", getCreatorWorks());
+  const works = useMemo(() => catalog.filter((project) => project.category === CREATOR_WORKS_CATEGORY || project.ownerAvatar === "/assets/team/ashraf-joy.jpg"), [catalog]);
 
   const jsonLd = useMemo(
     () => ({

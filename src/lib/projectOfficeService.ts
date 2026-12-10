@@ -6,9 +6,10 @@ import {
   onSnapshot,
   serverTimestamp,
   setDoc,
-  type Unsubscribe,
-} from "firebase/firestore";
+} from "./hostFirestore";
 import { db, isFirebaseConfigured } from "./firebase";
+
+type Unsubscribe = () => void;
 import type { GitHubProjectInventory, OfficeProject } from "../types/officeProjects";
 
 const COLLECTION = "office_projects";

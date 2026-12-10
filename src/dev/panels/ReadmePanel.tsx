@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useDevAuth } from "../DevAuth";
 import { AI_PROVIDERS } from "../constants/providers";
 import { db, auth } from "../../lib/firebase";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp } from "../../lib/hostFirestore";
 
 export default function ReadmePanel() {
   const [description, setDescription] = useState("");

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs } from "../../lib/hostFirestore";
 import {
   Activity, AlertTriangle, CheckCircle2, Cloud, Database, Globe2,
   HardDrive, Network, RefreshCw, Server, ShieldCheck,

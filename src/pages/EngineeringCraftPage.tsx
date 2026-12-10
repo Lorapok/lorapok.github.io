@@ -4,11 +4,10 @@ import { ArrowUpRight, Database, GitMerge, Layers3, PackageCheck } from 'lucide-
 import { SEOHead } from '../components/SEOHead';
 import PageIntro from '../components/layout/PageIntro';
 import { Card } from '../components/ui/Card';
-import { getEngineeringCraft } from '../data/lorapok';
+import { getEngineeringCraft, type Project } from '../data/lorapok';
+import { useApiList } from '../lib/contentApi';
 
-const craft = getEngineeringCraft();
-const flagship = craft.find((project) => project.name === 'ReportKit') ?? craft[0];
-const suite = craft.filter((project) => project !== flagship);
+const bundledCraft = getEngineeringCraft();
 
 const reportKitJsonLd = {
   '@context': 'https://schema.org',
@@ -36,6 +35,10 @@ const signals = [
 ];
 
 export default function EngineeringCraftPage() {
+  const craft = useApiList<Project>('/api/projects', bundledCraft).filter((project) => project.category === 'Engineering Craft');
+  const visibleCraft = craft.length ? craft : bundledCraft;
+  const flagship = visibleCraft.find((project) => project.name === 'ReportKit') ?? visibleCraft[0];
+  const suite = visibleCraft.filter((project) => project !== flagship);
   return (
     <motion.div
       initial={false}

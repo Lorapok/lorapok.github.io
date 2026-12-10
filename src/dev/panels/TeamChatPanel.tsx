@@ -35,7 +35,7 @@ import {
   setDoc,
   updateDoc,
   where,
-} from "firebase/firestore";
+} from "../../lib/hostFirestore";
 import { db } from "../../lib/firebase";
 import { useDevAuth } from "../DevAuth";
 

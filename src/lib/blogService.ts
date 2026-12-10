@@ -12,7 +12,7 @@ import {
   limit, 
   Timestamp,
   setDoc
-} from "firebase/firestore";
+} from "./hostFirestore";
 import { db } from "./firebase";
 import type { BlogPost } from "../blog/blogModel";
 

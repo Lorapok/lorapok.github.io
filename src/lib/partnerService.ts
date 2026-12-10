@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc, type Unsubscribe } from "firebase/firestore";
+import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc } from "./hostFirestore";
 import { defaultPartnerRecords, defaultPublishedPartners, toPublicPartner } from "../data/partners";
 import type { PartnerRecord, PublicPartnerRecord } from "../types/partners";
 import { db, isFirebaseConfigured } from "./firebase";
@@ -36,7 +36,7 @@ function mergePublishedPartners(base: PublicPartnerRecord[], overrides: PublicPa
   return sortPartners(Array.from(records.values()));
 }
 
-export function subscribeOfficePartners(onPartners: (partners: PartnerRecord[]) => void, onError?: (error: Error) => void): Unsubscribe {
+export function subscribeOfficePartners(onPartners: (partners: PartnerRecord[]) => void, onError?: (error: Error) => void) {
   onPartners(sortPartners(defaultPartnerRecords));
   if (!isFirebaseConfigured) return () => undefined;
   return onSnapshot(collection(db, OFFICE_COLLECTION), (snapshot) => {
@@ -45,13 +45,31 @@ export function subscribeOfficePartners(onPartners: (partners: PartnerRecord[]) 
   }, (error) => onError?.(error));
 }
 
-export function subscribePublishedPartners(onPartners: (partners: PublicPartnerRecord[]) => void, onError?: (error: Error) => void): Unsubscribe {
+export function subscribePublishedPartners(onPartners: (partners: PublicPartnerRecord[]) => void, onError?: (error: Error) => void) {
   onPartners(sortPartners(defaultPublishedPartners));
-  if (!isFirebaseConfigured) return () => undefined;
-  return onSnapshot(collection(db, PUBLIC_COLLECTION), (snapshot) => {
-    const records = snapshot.docs.map((entry) => ({ ...entry.data(), id: entry.id } as PublicPartnerRecord));
-    onPartners(mergePublishedPartners(defaultPublishedPartners, records));
-  }, (error) => onError?.(error));
+  let stopped = false;
+  let unsubscribe = () => undefined;
+  void (async () => {
+    try {
+      const response = await fetch("/api/partners");
+      if (response.ok) {
+        const rows = await response.json() as PublicPartnerRecord[];
+        if (!stopped && Array.isArray(rows) && rows.length) onPartners(sortPartners(rows));
+        return;
+      }
+    } catch {
+      // The published catalog remains available when the host API is absent.
+    }
+    if (stopped || !isFirebaseConfigured) return;
+    unsubscribe = onSnapshot(collection(db, PUBLIC_COLLECTION), (snapshot) => {
+      const records = snapshot.docs.map((entry) => ({ ...entry.data(), id: entry.id } as PublicPartnerRecord));
+      onPartners(mergePublishedPartners(defaultPublishedPartners, records));
+    }, (error) => onError?.(error));
+  })();
+  return () => {
+    stopped = true;
+    unsubscribe();
+  };
 }
 
 export async function saveOfficePartner(partner: PartnerRecord, updatedBy: string) {

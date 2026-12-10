@@ -22,6 +22,14 @@ export default function CommerceShowcase() {
     let disposed = false;
     const refresh = async () => {
       try {
+        const api = await fetch("/api/commerce");
+        if (api.ok) {
+          const items = await api.json();
+          if (!disposed && Array.isArray(items) && items.length) {
+            setProducts(cloneCatalog(items as CommerceProduct[]));
+            return;
+          }
+        }
         const [{ doc, getDoc }, { db, isFirebaseConfigured }] = await Promise.all([import("firebase/firestore"), import("../../lib/firebase")]);
         if (disposed || !isFirebaseConfigured) return;
         const snapshot = await getDoc(doc(db, "published_catalog", "products"));

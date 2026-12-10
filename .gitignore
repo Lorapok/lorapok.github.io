@@ -13,6 +13,9 @@ dist-ssr
 *.local
 .env
 .env.*
+api/config.php
+api/var/
+api/seed/*.json
 .eslintcache
 *.tsbuildinfo
 

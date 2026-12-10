@@ -22,7 +22,7 @@ import {
 import { blogService } from "../../lib/blogService";
 import type { BlogPost as LivePost } from "../../blog/blogModel";
 import { toDateValue } from "../../lib/dateValue";
-import { Timestamp } from "firebase/firestore";
+import { Timestamp } from "../../lib/hostFirestore";
 
 const AUDIENCE_OPTIONS = ["Developers", "Open-source contributors", "Tech community", "General public"];
 const TONE_OPTIONS = ["Technical & precise", "Conversational", "Inspirational", "Tutorial-style"];

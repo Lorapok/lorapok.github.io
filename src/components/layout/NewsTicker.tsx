@@ -44,10 +44,14 @@ export default function NewsTicker() {
 
   useEffect(() => {
     let active = true;
-    fetch("/blog/feed.json")
-      .then((res) => (res.ok ? res.json() : null))
+    fetch("/api/news")
+      .then((res) => (res.ok ? res.json() : fetch("/blog/feed.json").then((feed) => (feed.ok ? feed.json() : null))))
       .then((posts) => {
         if (!active || !Array.isArray(posts) || posts.length === 0) return;
+        if (posts[0]?.tag && posts[0]?.text) {
+          setItems(posts as NewsItem[]);
+          return;
+        }
         const latest: NewsItem[] = posts.slice(0, 3).map((post: { title?: string; slug?: string }) => ({
           tag: "LOLABO",
           text: post.title || "New LoLaBo research dispatch",

@@ -13,6 +13,7 @@ import PageIntro from '../components/layout/PageIntro';
 import PageMascotFeature from '../components/layout/PageMascotFeature';
 import { ProjectModal } from '../components/projects/ProjectModal';
 import { projectSlug } from '../lib/projectSlug';
+import { useApiList } from '../lib/contentApi';
 
 const discoveredProjectPresentation: Record<string, Pick<Project, 'tagline' | 'description' | 'image' | 'imageType' | 'badge'>> = {
   'https://github.com/lorapok/lorapok.github.io': {
@@ -64,6 +65,7 @@ export default function ProjectsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
   const [officeProjects, setOfficeProjects] = useState<OfficeProject[]>([]);
+  const catalogProjects = useApiList<Project>('/api/projects', projects);
 
   useEffect(() => subscribePublishedOfficeProjects(setOfficeProjects), []);
 
@@ -76,7 +78,7 @@ export default function ProjectsPage() {
     );
     const matched = new Set<string>();
 
-    const curated = projects.map((project) => {
+    const curated = catalogProjects.map((project) => {
       const githubLink = project.links.find((link) => link.icon === 'github' && /github\.com/i.test(link.url));
       const office = githubLink ? byRepository.get(normalize(githubLink.url)) : undefined;
       if (!office) return project;
@@ -116,7 +118,7 @@ export default function ProjectsPage() {
       });
 
     return [...curated, ...discovered];
-  }, [officeProjects]);
+  }, [officeProjects, catalogProjects]);
 
   useEffect(() => {
     const catSlug = searchParams.get('category');
