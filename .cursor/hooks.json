@@ -6,6 +6,12 @@
         "command": ".cursor/hooks/check-public-claims.mjs",
         "matcher": "Write|TabWrite"
       }
+    ],
+    "stop": [
+      {
+        "command": ".cursor/hooks/office-host-release-stop.mjs",
+        "loop_limit": 8
+      }
     ]
   }
 }

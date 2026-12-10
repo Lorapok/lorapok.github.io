@@ -13,6 +13,8 @@ return [
     'google_client_id' => '',
     'google_client_secret' => '',
     'google_redirect_uri' => 'https://lorapok.tech/api/auth/google/callback',
+    'firebase_project_id' => 'lorapok-labs',
+    'firebase_web_api_key' => '',
     'app_origin' => 'https://lorapok.tech',
     'session_name' => 'lorapok_office',
     'cron_token' => '',

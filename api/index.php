@@ -81,6 +81,14 @@ if ($method === 'GET' && $path === '/pages') {
 if ($path === '/auth/session' && $method === 'GET') {
     json_out(session_payload());
 }
+if ($path === '/auth/google/config' && $method === 'GET') {
+    auth_google_config();
+}
+if ($path === '/auth/google/token' && $method === 'POST') {
+    $body = read_json_body();
+    $credential = (string) ($body['credential'] ?? $body['idToken'] ?? '');
+    auth_google_token($credential);
+}
 if ($path === '/auth/google/start' && $method === 'GET') {
     auth_google_start();
 }
