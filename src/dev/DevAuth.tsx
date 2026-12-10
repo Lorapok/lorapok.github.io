@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 // src/dev/DevAuth.tsx
 // Global Context for Lorapok Labs Developer Mode: Auth, API Keys, and Workspace State
-import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   browserLocalPersistence,
   getMultiFactorResolver,
@@ -311,6 +311,13 @@ function authError(error: unknown) {
   return { code: record.code || "auth/unknown", message: record.message || "Authentication could not be completed." };
 }
 
+function describeSignInFailure(error: unknown) {
+  if (error instanceof Error && error.message && !error.message.startsWith("auth/")) {
+    return error.message;
+  }
+  return authErrorMessage(error);
+}
+
 function authErrorMessage(error: unknown) {
   const { code } = authError(error);
   const host = typeof window === "undefined" ? "this host" : window.location.hostname;
@@ -388,7 +395,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     return saved;
   });
 
-  const applyHostSessionRow = (row: Record<string, string | boolean> | null | undefined) => {
+  const applyHostSessionRow = useCallback((row: Record<string, string | boolean> | null | undefined) => {
     if (!row) {
       setUser(null);
       setAccessProfile(null);
@@ -422,15 +429,15 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     setAccessLoading(false);
     setSecondFactorState(hostSecondFactorState(row, status));
     setLoading(false);
-  };
+  }, []);
 
-  const refreshHostSession = async () => {
+  const refreshHostSession = useCallback(async () => {
     const response = await fetch("/api/auth/session", { credentials: "include" });
     if (!response.ok) return;
     const data = (await response.json()) as { mode?: string; user?: Record<string, string | boolean> | null };
     if (data.mode !== "chemicloud") return;
     applyHostSessionRow(data.user ?? null);
-  };
+  }, [applyHostSessionRow]);
 
   useEffect(() => {
     let cancelled = false;
@@ -465,7 +472,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
       void refreshHostSession();
     }, 12000);
     return () => window.clearInterval(timer);
-  }, [hostModeEnabled, accessProfile?.status, user?.uid]);
+  }, [hostModeEnabled, accessProfile?.status, user, refreshHostSession]);
 
   // Provision the signed-in identity, then subscribe to its server-controlled access record.
   useEffect(() => {
@@ -720,7 +727,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ credential: idToken }),
     });
-    const body = await session.json();
+    const body = (await session.json()) as { error?: string; user?: Record<string, string | boolean> };
     if (!session.ok) {
       throw new Error(typeof body.error === "string" ? body.error : "Sign-in failed");
     }
@@ -729,7 +736,29 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignore
     }
-    window.location.reload();
+    if (body.user) {
+      applyHostSessionRow(body.user);
+    } else {
+      await refreshHostSession();
+    }
+    setLoginError(null);
+  };
+
+  const handleFirebaseMfaRequired = (error: unknown) => {
+    const err = authError(error);
+    if (err.code !== "auth/multi-factor-auth-required") {
+      return false;
+    }
+    const resolver = getMultiFactorResolver(auth, error as MultiFactorError);
+    const totpHint = resolver.hints.find((hint) => hint.factorId === TotpMultiFactorGenerator.FACTOR_ID);
+    if (!totpHint) {
+      setLoginError("This Google account uses an unsupported second factor. Use a standard TOTP factor or another account.");
+      return true;
+    }
+    setSecondFactorResolver(resolver);
+    setSecondFactorState("challenge");
+    setSigningIn(false);
+    return true;
   };
 
   const runHostGoogleSignIn = async () => {
@@ -745,17 +774,22 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
       await completeHostGoogleSignIn(idToken);
     } catch (error: unknown) {
       const err = authError(error);
+      if (handleFirebaseMfaRequired(error)) {
+        return;
+      }
       if (err.code === "auth/popup-blocked") {
         try {
           await signInWithRedirect(auth, googleProvider);
           return;
         } catch (redirectError: unknown) {
-          setLoginError(authErrorMessage(redirectError));
+          if (!handleFirebaseMfaRequired(redirectError)) {
+            setLoginError(describeSignInFailure(redirectError));
+          }
         }
       } else if (err.code === "auth/popup-closed-by-user") {
         setLoginError(null);
       } else {
-        setLoginError(authErrorMessage(error));
+        setLoginError(describeSignInFailure(error));
       }
     } finally {
       setSigningIn(false);
@@ -817,18 +851,12 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
         }
       })
       .catch((error: unknown) => {
-        const err = authError(error);
-        if (err.code === "auth/multi-factor-auth-required") {
-          const resolver = getMultiFactorResolver(auth, error as MultiFactorError);
-          const totpHint = resolver.hints.find((hint) => hint.factorId === TotpMultiFactorGenerator.FACTOR_ID);
-          if (totpHint) {
-            setSecondFactorResolver(resolver);
-            setSecondFactorState("challenge");
-            return;
-          }
+        if (handleFirebaseMfaRequired(error)) {
+          return;
         }
+        const err = authError(error);
         if (err.code !== "auth/web-storage-unsupported" && err.code !== "auth/no-current-user") {
-          setLoginError(authErrorMessage(error));
+          setLoginError(describeSignInFailure(error));
         }
       });
   }, [sessionChecked]);
@@ -885,6 +913,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "That authenticator code is not valid");
         setSecondFactorEnrollment(null);
+        await refreshHostSession();
         setSecondFactorState("verified");
       } catch (error) {
         setSecondFactorError(error instanceof Error ? error.message : "That authenticator code is not valid");
@@ -915,18 +944,52 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
   };
 
   const verifySecondFactorPin = async (pin: string) => {
-    if (hostModeRef.current) {
-      if (!/^\d{6}$/.test(pin)) {
-        setSecondFactorError("Enter the current six-digit PIN from your authenticator app.");
+    if (!/^\d{6}$/.test(pin)) {
+      setSecondFactorError("Enter the current six-digit PIN from your authenticator app.");
+      return;
+    }
+    if (secondFactorResolver) {
+      const hint = secondFactorResolver.hints.find((item) => item.factorId === TotpMultiFactorGenerator.FACTOR_ID);
+      if (!hint) {
+        setSecondFactorError("No compatible authenticator is enrolled for this account.");
         return;
       }
+      setSecondFactorBusy(true);
+      setSecondFactorError(null);
+      try {
+        const assertion = TotpMultiFactorGenerator.assertionForSignIn(hint.uid, pin);
+        const credential = await secondFactorResolver.resolveSignIn(assertion);
+        setSecondFactorResolver(null);
+        if (hostModeRef.current) {
+          const idToken = await credential.user.getIdToken();
+          await completeHostGoogleSignIn(idToken);
+          return;
+        }
+        sessionStorage.setItem("lpk_mfa_verified_uid", credential.user.uid);
+        writeUnlockLease(credential.user.uid, rememberBrowserDays);
+        if (getDevicePinEnvelope(credential.user.uid)) {
+          sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, credential.user.uid);
+          setSecondFactorState("verified");
+        } else {
+          setSecondFactorState("setup-device-pin");
+        }
+        setIsCurrentDeviceTrusted(Boolean(getLocalTrustedDevice(credential.user.uid)));
+      } catch (error) {
+        setSecondFactorError(authErrorMessage(error));
+      } finally {
+        setSecondFactorBusy(false);
+      }
+      return;
+    }
+    if (hostModeRef.current) {
       setSecondFactorBusy(true);
       setSecondFactorError(null);
       try {
         const response = await fetch("/api/auth/totp/verify", { method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: pin }) });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "That authenticator code is not valid");
-        setSecondFactorState(user && getDevicePinEnvelope(user.uid) ? "verified" : "setup-device-pin");
+        await refreshHostSession();
+        setSecondFactorState("verified");
       } catch (error) {
         setSecondFactorError(error instanceof Error ? error.message : "That authenticator code is not valid");
       } finally {
@@ -934,34 +997,8 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
       }
       return;
     }
-    if (!secondFactorResolver || !/^\d{6}$/.test(pin)) {
-      setSecondFactorError("Enter the current six-digit PIN from your authenticator app.");
-      return;
-    }
-    const hint = secondFactorResolver.hints.find((item) => item.factorId === TotpMultiFactorGenerator.FACTOR_ID);
-    if (!hint) {
-      setSecondFactorError("No compatible authenticator is enrolled for this account.");
-      return;
-    }
-    setSecondFactorBusy(true);
-    setSecondFactorError(null);
-    try {
-      const assertion = TotpMultiFactorGenerator.assertionForSignIn(hint.uid, pin);
-      const credential = await secondFactorResolver.resolveSignIn(assertion);
-      sessionStorage.setItem("lpk_mfa_verified_uid", credential.user.uid);
-      writeUnlockLease(credential.user.uid, rememberBrowserDays);
-      setSecondFactorResolver(null);
-      if (getDevicePinEnvelope(credential.user.uid)) {
-        sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, credential.user.uid);
-        setSecondFactorState("verified");
-      } else {
-        setSecondFactorState("setup-device-pin");
-      }
-      setIsCurrentDeviceTrusted(Boolean(getLocalTrustedDevice(credential.user.uid)));
-    } catch (error) {
-      setSecondFactorError(authErrorMessage(error));
-    } finally {
-      setSecondFactorBusy(false);
+    if (!secondFactorResolver) {
+      setSecondFactorError("Start Google sign-in again before entering an authenticator code.");
     }
   };
 
@@ -1041,6 +1078,18 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     setSecondFactorBusy(true);
     setSecondFactorError(null);
     try {
+      if (hostModeRef.current) {
+        const envelope = await createDevicePinEnvelope(user.uid, pin);
+        localStorage.setItem(`${DEVICE_PIN_PREFIX}${user.uid}`, JSON.stringify(envelope));
+        localStorage.removeItem(`${DEVICE_PIN_ATTEMPTS_PREFIX}${user.uid}`);
+        sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, user.uid);
+        writeUnlockLease(user.uid, rememberBrowserDays);
+        if (trustDevice) {
+          await trustCurrentDevice();
+        }
+        setSecondFactorState("verified");
+        return;
+      }
       if (!await hasSecondFactorClaim(user)) {
         setSecondFactorState("reauthenticate");
         return;
@@ -1088,6 +1137,15 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     setSecondFactorBusy(true);
     setSecondFactorError(null);
     try {
+      if (hostModeRef.current) {
+        const valid = await openDevicePinEnvelope(user.uid, pin, envelope);
+        if (!valid) throw new Error("invalid-pin");
+        localStorage.removeItem(attemptKey);
+        sessionStorage.setItem(DEVICE_PIN_UNLOCKED_KEY, user.uid);
+        writeUnlockLease(user.uid, rememberBrowserDays);
+        setSecondFactorState("verified");
+        return;
+      }
       if (!await hasSecondFactorClaim(user)) {
         setSecondFactorState("reauthenticate");
         return;
@@ -1551,15 +1609,22 @@ export function OfficeGate({ children }: { children: ReactNode }) {
   }
 
   if (secondFactorState === "challenge") {
+    const googleMfaStep = !user;
     return (
-      <div className="dev-auth-gate dev-auth-gate--secure">
-        <div className="dev-auth-gate-inner">
-          <LarvaeAuthTransition message="Google identity verified" compact />
-          <div className="dev-auth-badge">Second factor · authenticator</div>
-          <h2 className="dev-auth-title"><span>Authenticator</span> code required</h2>
-          <p className="dev-auth-sub">Enter the rotating six-digit code from the authenticator app enrolled for this Office identity.</p>
-          <AuthenticatorCodeForm busy={secondFactorBusy} error={secondFactorError} label="Six-digit authenticator code" onSubmit={verifySecondFactorPin} />
-          <button className="dev-auth-text-button" type="button" onClick={cancelSecondFactor}>Use another Google account</button>
+      <div className="dev-auth-gate dev-auth-gate--secure dev-auth-gate--signin">
+        <div className="dev-auth-signin-shell dev-auth-signin-shell--single">
+          <div className="dev-auth-gate-inner dev-auth-gate-inner--signin dev-auth-signin-card">
+            <LarvaeAuthTransition message={googleMfaStep ? "Google account protected" : "Session protected"} compact />
+            <div className="dev-auth-badge">{googleMfaStep ? "Google · two-step verification" : "Office · authenticator"}</div>
+            <h2 className="dev-auth-title"><span>{googleMfaStep ? "Confirm" : "Enter"}</span> your authenticator</h2>
+            <p className="dev-auth-sub">
+              {googleMfaStep
+                ? "Your Google identity uses two-step verification. Enter the current TOTP code to finish linking this browser to your ChemiCloud Office session."
+                : "Enter the rotating six-digit code from the authenticator enrolled for this Office identity."}
+            </p>
+            <AuthenticatorCodeForm busy={secondFactorBusy} error={secondFactorError} label="Six-digit authenticator code" onSubmit={verifySecondFactorPin} />
+            <button className="dev-auth-text-button" type="button" onClick={cancelSecondFactor}>Use another Google account</button>
+          </div>
         </div>
       </div>
     );
@@ -1653,29 +1718,39 @@ export function OfficeGate({ children }: { children: ReactNode }) {
     return (
       <div className={`dev-auth-gate dev-auth-gate--signin${signingIn ? " is-signing-in" : ""}`}>
         <div className="dev-auth-signin-shell">
-          <aside className="dev-auth-signin-aside" aria-hidden="true">
+          <aside className="dev-auth-signin-aside">
             <div className="dev-auth-signin-aside__glow" />
             <img className="dev-auth-signin-aside__mark" src="/favicon.svg" alt="" width={72} height={72} />
-            <p className="dev-auth-signin-aside__eyebrow">Lorapok Labs</p>
-            <h2 className="dev-auth-signin-aside__title">Native workspace</h2>
+            <p className="dev-auth-signin-aside__eyebrow">Lorapok Labs Office</p>
+            <h2 className="dev-auth-signin-aside__title">Operations control plane</h2>
+            <p className="dev-auth-signin-aside__lede">A single perimeter for catalog, editorial, analytics, LoLaBo, mailboxes, and teammate access — hosted on ChemiCloud with server-side sessions.</p>
             <ul className="dev-auth-signin-aside__signals">
-              <li>Identity verified through Google</li>
-              <li>Role assigned by administrators</li>
-              <li>Authenticator + device PIN recovery</li>
+              <li>Google identity verified by Firebase, then bound to a PHP session</li>
+              <li>Least-privilege roles enforced before any module loads</li>
+              <li>Office authenticator (TOTP) required for active roles</li>
+              <li>Optional six-digit device PIN encrypted in this browser only</li>
             </ul>
+            <div className="dev-auth-trust-strip" aria-label="Security guarantees">
+              <div><strong>Session</strong><span>HttpOnly cookie · ChemiCloud</span></div>
+              <div><strong>Content API</strong><span>MySQL-backed public data</span></div>
+              <div><strong>Super Admin</strong><span>Protected primary operator</span></div>
+            </div>
           </aside>
-          <div className="dev-auth-gate-inner dev-auth-gate-inner--signin">
+          <div className="dev-auth-gate-inner dev-auth-gate-inner--signin dev-auth-signin-card">
             <LarvaeAuthTransition message="Office perimeter ready" compact />
-            <div className="dev-auth-badge">Secure sign-in</div>
-            <h2 className="dev-auth-title"><span>Enter</span> the Office</h2>
+            <div className="dev-auth-badge">Secure perimeter · lorapok.tech</div>
+            <h2 className="dev-auth-title"><span>Sign in</span> to Office</h2>
             <p className="dev-auth-sub">
-              Continue with Google to request access. New identities stay locked until an administrator approves a role.
+              Use your Google account to authenticate. Invited teammates activate immediately; other identities remain pending until an administrator assigns a role. The protected Super Admin account is always provisioned as active.
             </p>
-            <div className="dev-auth-origin">Hosted on lorapok.tech · ChemiCloud session</div>
+            <div className="dev-auth-origin">{hostModeEnabled ? "ChemiCloud host mode" : "Firebase mode"} · Google + server session</div>
             <div className="dev-auth-steps dev-auth-steps--compact" aria-label="Office login instructions">
-              <div><b>1</b><span><strong>Google identity</strong><small>Choose the account you want tied to this Office profile.</small></span></div>
-              <div><b>2</b><span><strong>Administrator approval</strong><small>Owners assign the least-privilege role for your work.</small></span></div>
-              <div><b>3</b><span><strong>Authenticator enroll</strong><small>One-time TOTP, then optional PIN for this browser.</small></span></div>
+              <div><b>1</b><span><strong>Google identity</strong><small>Select the account that should own this Office profile.</small></span></div>
+              <div><b>2</b><span><strong>Role activation</strong><small>Super Admin and invited roles become active; others wait for approval.</small></span></div>
+              <div><b>3</b><span><strong>Office authenticator</strong><small>Enroll TOTP once per identity, then unlock modules.</small></span></div>
+            </div>
+            <div className="dev-auth-module-grid" aria-label="Modules gated behind Office access">
+              <span>Projects</span><span>Editorial</span><span>RBAC</span><span>LoLaBo</span><span>Mailbox</span><span>Analytics</span>
             </div>
             {loginError && <p className="dev-auth-error" role="alert">{loginError}</p>}
             <button
@@ -1683,7 +1758,7 @@ export function OfficeGate({ children }: { children: ReactNode }) {
               className="dev-auth-google-btn"
               disabled={signingIn || (hostModeEnabled && !isFirebaseConfigured)}
               onClick={() => void signIn()}
-              aria-label="Request access with Google"
+              aria-label="Continue with Google"
             >
               <span className="dev-auth-google-btn__icon" aria-hidden="true">
                 <svg viewBox="0 0 48 48" width="22" height="22" focusable="false">
@@ -1697,10 +1772,10 @@ export function OfficeGate({ children }: { children: ReactNode }) {
                 {signingIn ? "Opening secure Google sign-in…" : "Continue with Google"}
               </span>
             </button>
-            <p className="dev-auth-approval-note">Signing in does not grant catalog, blog, or admin tools until your role is active.</p>
+            <p className="dev-auth-approval-note">Catalog, blog, admin tools, and mailboxes stay hidden until your role is active and your Office authenticator is verified.</p>
             <p className="dev-auth-signin-footer">
               <a href="/">← Return to Lorapok Labs</a>
-              <span>Google sign-in is secured by Firebase Identity · server session on ChemiCloud</span>
+              <span>Firebase Identity for Google · ChemiCloud PHP session · no passwords stored in the browser bundle</span>
             </p>
           </div>
         </div>

@@ -1,6 +1,39 @@
 <?php
 declare(strict_types=1);
 
+function office_super_admin_email(): string
+{
+    $configured = app_config()['office_super_admin_email'] ?? 'mdshuvo40@gmail.com';
+    return strtolower(trim((string) $configured));
+}
+
+function enforce_office_identity_policy(array $user): array
+{
+    $email = strtolower((string) ($user['email'] ?? ''));
+    if ($email !== '' && $email === office_super_admin_email()) {
+        $user['role'] = 'super-admin';
+        $user['status'] = 'active';
+    }
+    return $user;
+}
+
+function sync_user_identity_policy(array $user): array
+{
+    $user = enforce_office_identity_policy($user);
+    $id = (string) ($user['id'] ?? '');
+    if ($id === '') {
+        return $user;
+    }
+    $stored = get_record('users', $id) ?? [];
+    if (
+        ($stored['role'] ?? '') !== ($user['role'] ?? '')
+        || ($stored['status'] ?? '') !== ($user['status'] ?? '')
+    ) {
+        save_record('users', $id, array_merge($stored, $user), true);
+    }
+    return $user;
+}
+
 function current_user(): ?array
 {
     $id = $_SESSION['uid'] ?? null;
@@ -11,6 +44,7 @@ function current_user(): ?array
     if (!$user) {
         return null;
     }
+    $user = sync_user_identity_policy($user);
     $user['totpVerified'] = !empty($_SESSION['totp_verified']) && $_SESSION['totp_verified'] === $id;
     $user['totpEnrolled'] = !empty($user['totpSecret']);
     unset($user['totpSecret']);
@@ -178,6 +212,7 @@ function provision_google_user(array $profile): array
     $user['displayName'] = $user['displayName'] ?? (string) ($profile['name'] ?? '');
     $user['photoURL'] = (string) ($profile['picture'] ?? ($user['photoURL'] ?? ''));
     $user['lastLogin'] = gmdate('c');
+    $user = enforce_office_identity_policy($user);
     save_record('users', $user['id'], $user, true);
     if ($invite) {
         $invite['status'] = 'accepted';
