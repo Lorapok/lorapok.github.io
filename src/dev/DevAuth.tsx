@@ -341,6 +341,13 @@ function hasSecondFactorClaim(user: User) {
   }).catch(() => false);
 }
 
+function hostSecondFactorState(row: Record<string, string | boolean>, status: OfficeAccessStatus): SecondFactorState {
+  if (status === "active" && row.totpEnrolled && row.totpVerified) return "verified";
+  if (status === "active" && row.totpEnrolled) return "challenge";
+  if (status === "active") return "enroll";
+  return "idle";
+}
+
 export function DevAuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -381,6 +388,50 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     return saved;
   });
 
+  const applyHostSessionRow = (row: Record<string, string | boolean> | null | undefined) => {
+    if (!row) {
+      setUser(null);
+      setAccessProfile(null);
+      setAccessLoading(false);
+      setSecondFactorState("idle");
+      setLoading(false);
+      return;
+    }
+    const uid = String(row.id);
+    setUser({
+      uid,
+      email: String(row.email || ""),
+      displayName: String(row.displayName || ""),
+      photoURL: String(row.photoURL || ""),
+      getIdToken: async () => "session",
+    } as User);
+    const status = (["pending", "active", "suspended"] as const).includes(row.status as "pending")
+      ? (row.status as OfficeAccessStatus)
+      : "pending";
+    setAccessProfile({
+      uid,
+      email: String(row.email || ""),
+      displayName: String(row.displayName || ""),
+      photoURL: String(row.photoURL || ""),
+      role: normalizeOfficeRole(row.role),
+      status,
+      department: typeof row.department === "string" ? row.department : undefined,
+      title: typeof row.title === "string" ? row.title : undefined,
+      lastLogin: row.lastLogin,
+    });
+    setAccessLoading(false);
+    setSecondFactorState(hostSecondFactorState(row, status));
+    setLoading(false);
+  };
+
+  const refreshHostSession = async () => {
+    const response = await fetch("/api/auth/session", { credentials: "include" });
+    if (!response.ok) return;
+    const data = (await response.json()) as { mode?: string; user?: Record<string, string | boolean> | null };
+    if (data.mode !== "chemicloud") return;
+    applyHostSessionRow(data.user ?? null);
+  };
+
   useEffect(() => {
     let cancelled = false;
     fetch("/api/auth/session", { credentials: "include" })
@@ -394,41 +445,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
         }
         hostModeRef.current = true;
         setHostModeEnabled(true);
-        const row = data.user;
-        if (!row) {
-          setUser(null);
-          setAccessProfile(null);
-          setAccessLoading(false);
-          setSecondFactorState("idle");
-          setLoading(false);
-          setSessionChecked(true);
-          return;
-        }
-        setUser({
-          uid: String(row.id),
-          email: String(row.email || ""),
-          displayName: String(row.displayName || ""),
-          photoURL: String(row.photoURL || ""),
-          getIdToken: async () => "session",
-        } as User);
-        const status = (["pending", "active", "suspended"] as const).includes(row.status as "pending") ? row.status as OfficeAccessStatus : "pending";
-        setAccessProfile({
-          uid: String(row.id),
-          email: String(row.email || ""),
-          displayName: String(row.displayName || ""),
-          photoURL: String(row.photoURL || ""),
-          role: normalizeOfficeRole(row.role),
-          status,
-          department: typeof row.department === "string" ? row.department : undefined,
-          title: typeof row.title === "string" ? row.title : undefined,
-          lastLogin: row.lastLogin,
-        });
-        setAccessLoading(false);
-        if (status === "active" && row.totpEnrolled && row.totpVerified) setSecondFactorState("verified");
-        else if (status === "active" && row.totpEnrolled) setSecondFactorState("challenge");
-        else if (status === "active") setSecondFactorState("enroll");
-        else setSecondFactorState("idle");
-        setLoading(false);
+        applyHostSessionRow(data.user ?? null);
         setSessionChecked(true);
       })
       .catch(() => {
@@ -441,6 +458,14 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!hostModeEnabled || accessProfile?.status !== "pending" || !user) return;
+    const timer = window.setInterval(() => {
+      void refreshHostSession();
+    }, 12000);
+    return () => window.clearInterval(timer);
+  }, [hostModeEnabled, accessProfile?.status, user?.uid]);
 
   // Provision the signed-in identity, then subscribe to its server-controlled access record.
   useEffect(() => {
@@ -707,28 +732,39 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
     window.location.reload();
   };
 
+  const runHostGoogleSignIn = async () => {
+    if (!isFirebaseConfigured) {
+      setLoginError("Firebase web config is required for Google sign-in on lorapok.tech.");
+      return;
+    }
+    setLoginError(null);
+    setSigningIn(true);
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const idToken = await result.user.getIdToken();
+      await completeHostGoogleSignIn(idToken);
+    } catch (error: unknown) {
+      const err = authError(error);
+      if (err.code === "auth/popup-blocked") {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectError: unknown) {
+          setLoginError(authErrorMessage(redirectError));
+        }
+      } else if (err.code === "auth/popup-closed-by-user") {
+        setLoginError(null);
+      } else {
+        setLoginError(authErrorMessage(error));
+      }
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
   const handleSignIn = async () => {
     if (hostModeRef.current) {
-      if (!isFirebaseConfigured) {
-        setLoginError("Firebase web config is required for Google sign-in on lorapok.tech.");
-        return;
-      }
-      setLoginError(null);
-      setSigningIn(true);
-      try {
-        const result = await signInWithPopup(auth, googleProvider);
-        const idToken = await result.user.getIdToken();
-        await completeHostGoogleSignIn(idToken);
-      } catch (error: unknown) {
-        const err = authError(error);
-        if (err.code === "auth/popup-blocked") {
-          setLoginError("Allow pop-ups for lorapok.tech, then try again.");
-        } else {
-          setLoginError(authErrorMessage(error));
-        }
-      } finally {
-        setSigningIn(false);
-      }
+      await runHostGoogleSignIn();
       return;
     }
     if (!isFirebaseConfigured) {
@@ -770,21 +806,32 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
 
   // Handle Redirect Result (Fallback)
   useEffect(() => {
-    if (!isFirebaseConfigured) return;
-    getRedirectResult(auth).catch((error: unknown) => {
-      const err = authError(error);
-      if (err.code === "auth/multi-factor-auth-required") {
-        const resolver = getMultiFactorResolver(auth, error as MultiFactorError);
-        const totpHint = resolver.hints.find((hint) => hint.factorId === TotpMultiFactorGenerator.FACTOR_ID);
-        if (totpHint) {
-          setSecondFactorResolver(resolver);
-          setSecondFactorState("challenge");
+    if (!isFirebaseConfigured || !sessionChecked) return;
+    void getRedirectResult(auth)
+      .then(async (result) => {
+        if (!result?.user) return;
+        if (hostModeRef.current) {
+          const idToken = await result.user.getIdToken();
+          await completeHostGoogleSignIn(idToken);
           return;
         }
-      }
-      if (err.code !== "auth/web-storage-unsupported") setLoginError(authErrorMessage(error));
-    });
-  }, []);
+      })
+      .catch((error: unknown) => {
+        const err = authError(error);
+        if (err.code === "auth/multi-factor-auth-required") {
+          const resolver = getMultiFactorResolver(auth, error as MultiFactorError);
+          const totpHint = resolver.hints.find((hint) => hint.factorId === TotpMultiFactorGenerator.FACTOR_ID);
+          if (totpHint) {
+            setSecondFactorResolver(resolver);
+            setSecondFactorState("challenge");
+            return;
+          }
+        }
+        if (err.code !== "auth/web-storage-unsupported" && err.code !== "auth/no-current-user") {
+          setLoginError(authErrorMessage(error));
+        }
+      });
+  }, [sessionChecked]);
 
   const beginSecondFactorEnrollment = async () => {
     if (!user) return;
@@ -1113,6 +1160,11 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
   const restartSecureSignIn = async () => {
     setSecondFactorBusy(true);
     setSecondFactorError(null);
+    if (hostModeRef.current) {
+      setSecondFactorState("challenge");
+      setSecondFactorBusy(false);
+      return;
+    }
     try {
       sessionStorage.removeItem("lpk_mfa_verified_uid");
       if (auth.currentUser) await signOut(auth);
@@ -1268,7 +1320,7 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
-      {loginError && (
+      {loginError && !(hostModeEnabled && !user) && (
         <div style={{
           position: "fixed", bottom: "2rem", right: "2rem", zIndex: 9999,
           background: "rgba(220, 38, 38, 0.95)", color: "#fff", padding: "1.25rem",
@@ -1288,7 +1340,8 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
                 setLoginError(null);
                 setSigningIn(true);
                 try {
-                  await signInWithRedirect(auth, googleProvider);
+                  if (hostModeRef.current) await runHostGoogleSignIn();
+                  else await signInWithRedirect(auth, googleProvider);
                 } catch (error: unknown) { setLoginError(authErrorMessage(error)); setSigningIn(false); }
               }}
               style={{ background: "#fff", border: "none", color: "#000", padding: "6px 12px", borderRadius: "8px", fontSize: "0.75rem", fontWeight: 700, cursor: "pointer" }}
@@ -1517,26 +1570,26 @@ export function OfficeGate({ children }: { children: ReactNode }) {
       ? "This Office account is suspended. Contact an owner if access should be restored."
       : "Your Google identity is recorded as pending. An Office owner must approve it or send an invitation before workspace access is granted.";
     return (
-      <div className="dev-auth-gate">
-        <div className="dev-auth-gate-inner">
-          <div className="dev-auth-badge">Lorapok Labs Office</div>
-          <h2 className="dev-auth-title"><span>Office</span> Sign-in</h2>
-          <p className="dev-auth-sub">Sign in with an invited Google account to enter the role-controlled studio, project control plane, and LoLaBo operations center.</p>
-          <div className="dev-auth-origin">Secure origin · {window.location.hostname}</div>
-          
-          <div className="dev-access-state">
-            <strong>{accessStatus === "suspended" ? "Access suspended" : "Request recorded · approval pending"}</strong>
-            <p>{statusMessage}</p>
-            <small>{user.email}</small>
-            {accessStatus === "pending" && (
-              <div className="dev-access-progress" aria-label="Office access request progress">
-                <span className="is-complete"><i>1</i> Google identity received</span>
-                <span className="is-current"><i>2</i> Administrator assigns role</span>
-                <span><i>3</i> Authenticator enrollment unlocks</span>
-              </div>
-            )}
-            <p className="dev-access-live-note">This screen updates automatically when Access &amp; Admin approves the request.</p>
-            <button className="dev-btn dev-btn-ghost dev-btn-sm" onClick={leaveOffice}>Use another account</button>
+      <div className="dev-auth-gate dev-auth-gate--signin dev-auth-gate--pending">
+        <div className="dev-auth-signin-shell dev-auth-signin-shell--single">
+          <div className="dev-auth-gate-inner dev-auth-gate-inner--signin">
+            <LarvaeAuthTransition message="Identity received" compact />
+            <div className="dev-auth-badge">Lorapok Labs Office</div>
+            <h2 className="dev-auth-title"><span>{accessStatus === "suspended" ? "Access" : "Approval"}</span> pending</h2>
+            <p className="dev-auth-sub">{statusMessage}</p>
+            <div className="dev-auth-origin">Signed in as {user.email}</div>
+            <div className="dev-access-state">
+              <strong>{accessStatus === "suspended" ? "Access suspended" : "Request recorded · waiting for role"}</strong>
+              {accessStatus === "pending" && (
+                <div className="dev-access-progress" aria-label="Office access request progress">
+                  <span className="is-complete"><i>1</i> Google identity received</span>
+                  <span className="is-current"><i>2</i> Administrator assigns role</span>
+                  <span><i>3</i> Authenticator enrollment unlocks</span>
+                </div>
+              )}
+              <p className="dev-access-live-note">This page checks for approval every few seconds — no refresh needed.</p>
+              <button className="dev-btn dev-btn-ghost dev-btn-sm" type="button" onClick={() => void leaveOffice()}>Use another account</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1579,7 +1632,7 @@ export function OfficeGate({ children }: { children: ReactNode }) {
     );
   }
 
-  if (user && hasOfficeRoleAccess && secondFactorState === "reauthenticate") {
+  if (!hostModeEnabled && user && hasOfficeRoleAccess && secondFactorState === "reauthenticate") {
     return (
       <div className="dev-auth-gate dev-auth-gate--secure">
         <div className="dev-auth-gate-inner">
@@ -1598,7 +1651,7 @@ export function OfficeGate({ children }: { children: ReactNode }) {
 
   if (!user) {
     return (
-      <div className="dev-auth-gate dev-auth-gate--signin">
+      <div className={`dev-auth-gate dev-auth-gate--signin${signingIn ? " is-signing-in" : ""}`}>
         <div className="dev-auth-signin-shell">
           <aside className="dev-auth-signin-aside" aria-hidden="true">
             <div className="dev-auth-signin-aside__glow" />
@@ -1645,13 +1698,23 @@ export function OfficeGate({ children }: { children: ReactNode }) {
               </span>
             </button>
             <p className="dev-auth-approval-note">Signing in does not grant catalog, blog, or admin tools until your role is active.</p>
+            <p className="dev-auth-signin-footer">
+              <a href="/">← Return to Lorapok Labs</a>
+              <span>Google sign-in is secured by Firebase Identity · server session on ChemiCloud</span>
+            </p>
           </div>
         </div>
+        {signingIn && (
+          <div className="dev-auth-signin-busy" role="status" aria-live="polite">
+            <span className="dev-auth-spinner" aria-hidden="true" />
+            Completing Google sign-in…
+          </div>
+        )}
       </div>
     );
   }
 
-  if (user && hasOfficeRoleAccess && secondFactorState === "idle") {
+  if (!hostModeEnabled && user && hasOfficeRoleAccess && secondFactorState === "idle") {
     return (
       <div className="dev-auth-gate dev-auth-gate--secure">
         <div className="dev-auth-gate-inner">
