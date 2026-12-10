@@ -3690,6 +3690,12 @@
         "bytes": 16912
       },
       {
+        "src": "/assets/responsive/ribo-curious-512-6ec3496142d2.webp",
+        "width": 512,
+        "height": 342,
+        "bytes": 25284
+      },
+      {
         "src": "/assets/responsive/ribo-curious-768-1845b0ad5434.webp",
         "width": 768,
         "height": 512,
@@ -3703,7 +3709,7 @@
       }
     ],
     "sourceHash": "50b7fad99c382022292b2785f7c52b35dbd9a8e30257846e04e6e99a14608f5e",
-    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8"
+    "generator": "webp78e5-1281923847681280-0.35.6-8.18.8-hero512"
   },
   "/assets/ribo/ribo-exploring.webp": {
     "width": 1024,

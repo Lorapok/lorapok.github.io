@@ -14,5 +14,5 @@ export default function RiboHero() {
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-ribo-mood'] });
     return () => observer.disconnect();
   }, []);
-  return <OptimizedImage className={`ribo-pose ribo-pose-${mood}`} src={`/assets/ribo/ribo-${mood}.webp`} alt="" sizes="(max-width: 768px) 80vw, 600px" loading="eager" fetchPriority="high" />;
+  return <OptimizedImage className={`ribo-pose ribo-pose-${mood}`} src={`/assets/ribo/ribo-${mood}.webp`} alt="" sizes="(max-width: 700px) 230px, (max-width: 1050px) 39vw, 560px" loading="eager" fetchPriority="high" />;
 }

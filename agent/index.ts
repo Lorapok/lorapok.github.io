@@ -11,6 +11,8 @@ import { collectNews } from './collector';
 import { writeBlogPost } from './writer';
 import { generateCoverImage } from './imageGen';
 import { validateDuplicatePost } from './validator';
+import { evaluateGate } from './qualityGate';
+import { evidenceFlags } from './evidenceFlags';
 import { loadAllForDedup, loadPublicPosts, persistDraft } from './catalogPolicy';
 
 // ─── Environment Auto-loading ───
@@ -171,6 +173,11 @@ function updateFeedsLocally(posts: AgentPost[], baseDir: string) {
 }
 
 async function runAgent() {
+  const privateDraftOnly = process.env.LOLABO_PRIVATE_DRAFT === 'true';
+  if (privateDraftOnly && (!serviceAccount || !db)) {
+    throw new Error('Private draft runs require an explicit Firestore service account.');
+  }
+
   console.log("🚀 Starting LoLaBo Agent...");
 
   let config: AgentConfig = {
@@ -197,17 +204,19 @@ async function runAgent() {
       const configDoc = await db.collection('agent_config').doc('lolabo_settings').get();
       if (configDoc.exists) {
         config = { ...config, ...configDoc.data() };
-      } else {
+      } else if (!privateDraftOnly) {
         await db.collection('agent_config').doc('lolabo_settings').set(config);
         console.log("✅ Default LoLaBo research configuration initialized in Firestore (hourly cadence).");
       }
     } catch (err) {
+      if (privateDraftOnly) throw new Error("Could not verify the LoLaBo operator settings.");
       console.warn("⚠️ Could not read remote Firestore config:", err);
     }
   }
 
   const isOnceFlag = process.argv.includes('--once') || process.argv.includes('--force');
-  if (!config.isEnabled && !process.env.FORCE_RUN && !isOnceFlag) {
+  const forceRun = process.env.FORCE_RUN === 'true';
+  if (!config.isEnabled && (privateDraftOnly || (!forceRun && !isOnceFlag))) {
     console.log("⏸️ Agent is currently disabled. Skipping run.");
     return;
   }
@@ -226,9 +235,9 @@ async function runAgent() {
     : parseFloat(process.env.INTERVAL_HOURS || '1');
   const targetMinutes = targetIntervalHours * 60;
   const jitterThresholdMinutes = Math.max(12, targetMinutes * 0.8);
-  const isManualTrigger = config.triggerRequested === true || process.env.FORCE_RUN === 'true' || isOnceFlag;
+  const isManualTrigger = config.triggerRequested === true || forceRun || isOnceFlag;
 
-  if (minutesSinceLastRun < jitterThresholdMinutes && !process.env.FORCE_RUN && !isManualTrigger) {
+  if (minutesSinceLastRun < jitterThresholdMinutes && !isManualTrigger) {
     console.log(`⏳ Only ${minutesSinceLastRun.toFixed(1)}m since last run. Interval target is ${targetMinutes.toFixed(1)}m (jitter threshold: ${jitterThresholdMinutes.toFixed(1)}m). Skipping.`);
     return;
   }
@@ -243,6 +252,11 @@ async function runAgent() {
     // 0. Load active catalog for anti-duplication baseline
     const postsJsonPath = process.env.POSTS_JSON_PATH || path.resolve(__dirname, '../public/blog/posts.json');
     const currentPosts = loadAllForDedup();
+    if (privateDraftOnly && db) {
+      // Include staged drafts across container restarts; the image catalog is a snapshot.
+      const recent = await db.collection('blog_posts').orderBy('publishedAt', 'desc').limit(100).get();
+      currentPosts.push(...recent.docs.map(doc => doc.data()));
+    }
 
     // 3. News Collection (with catalog duplicate exclusion)
     const news = await collectNews(currentPosts, {
@@ -265,7 +279,7 @@ async function runAgent() {
       isResearch: isResearchMode,
       researchFocus: config.researchFocus,
       categoryFocus: config.categoryFocus,
-      maxRefinementPasses: config.maxRefinementPasses,
+      maxRefinementPasses: privateDraftOnly ? Math.min(1, Math.max(0, Number(config.maxRefinementPasses) || 0)) : config.maxRefinementPasses,
     }, currentPosts);
 
     if (blogPost.peerReview) {
@@ -287,7 +301,7 @@ async function runAgent() {
     if (validation.isDuplicate) {
       console.warn(`🛑 [LoLaBo Duplicate Rejection] Candidate article rejected: ${validation.reason}`);
       const isForced = process.argv.includes('--force') || process.env.FORCE_RUN === 'true';
-      if (!isForced) {
+      if (privateDraftOnly || !isForced) {
         console.log("⏸️ Skipping publication to preserve catalog uniqueness. Run with --force to override.");
         return;
       }
@@ -316,6 +330,21 @@ async function runAgent() {
       status: 'draft',
       publishedAt: new Date().toISOString()
     };
+
+    if (privateDraftOnly && db) {
+      const verdict = evaluateGate(newPost, currentPosts);
+      const evidence = evidenceFlags(newPost.content);
+      const reasons = [...verdict.reasons, ...evidence];
+      // Create-only prevents an accidental state change to an existing published article.
+      await db.collection('blog_posts').doc(docId).create({
+        ...newPost,
+        gate: reasons.length === 0 ? 'approved' : 'held',
+        gateReasons: reasons,
+        status: 'draft'
+      });
+      console.log('LoLaBo candidate saved for editorial review; no public outputs changed.');
+      return;
+    }
 
     if (db) {
       console.log(`📝 [Cloud Firestore] Publishing post idempotently to Firestore: ${blogPost.title} (doc: ${docId})`);

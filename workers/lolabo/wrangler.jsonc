@@ -1,0 +1,16 @@
+{
+  "name": "lorapok-lolabo",
+  "main": "index.mjs",
+  "compatibility_date": "2026-12-06",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "triggers": { "crons": [] },
+  "containers": [{
+    "class_name": "LoLaBoRunner",
+    "scheduling_policy": "durable_object",
+    "images": { "base": { "dockerfile": "./Dockerfile", "build_context": "../.." } }
+  }],
+  "durable_objects": { "bindings": [{ "name": "LOLABO", "class_name": "LoLaBoRunner" }] },
+  "exports": { "LoLaBoRunner": { "type": "durable-object", "storage": "sqlite" } }
+}

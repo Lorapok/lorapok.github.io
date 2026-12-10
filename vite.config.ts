@@ -47,6 +47,8 @@ export default defineConfig({
     chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
+        // Keep route-only dependencies (including Motion) out of the public entry.
+        onlyExplicitManualChunks: true,
         manualChunks(id) {
           if (id.includes("node_modules/framer-motion")) {
             return "vendor-motion";

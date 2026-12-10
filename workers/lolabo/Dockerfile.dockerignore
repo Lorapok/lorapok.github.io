@@ -1,0 +1,12 @@
+**
+!agent/
+!agent/*.ts
+!agent/package.json
+!agent/package-lock.json
+!agent/tsconfig.json
+!public/
+!public/blog/
+!public/blog/posts.json
+!workers/
+!workers/lolabo/
+!workers/lolabo/runner.mjs
