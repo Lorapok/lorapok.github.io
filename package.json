@@ -23,7 +23,12 @@
     "test:chat": "node scripts/test-chat-rules.mjs",
     "test:sso": "node --test workers/lorapok-sso/test/*.test.js",
     "test:social": "node --test workers/social-publisher/test/*.test.js",
-    "validate": "node scripts/validate-all.js"
+    "validate": "node scripts/validate-all.js",
+    "release:trek:check": "bash scripts/release-trek.sh check",
+    "release:trek:plan": "bash scripts/release-trek.sh plan",
+    "release:trek:apply": "bash scripts/release-trek.sh apply",
+    "release:trek": "bash scripts/release-trek.sh full",
+    "release:env:check": "bash scripts/check-release-env.sh"
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.5",

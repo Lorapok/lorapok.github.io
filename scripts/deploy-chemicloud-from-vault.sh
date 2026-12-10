@@ -87,7 +87,16 @@ SERVER_IP="${server_ip:-${SERVER_IP:-}}"
 } > "$DEPLOY_ENV_FILE"
 chmod 600 "$DEPLOY_ENV_FILE"
 
+MARKER="$ROOT/.cursor/.office-host-release-pending"
+mkdir -p "$(dirname "$MARKER")"
+printf '%s\n' "$SOURCE_SHA" >"$MARKER"
+
 echo "Applying release through WHM/cPanel..."
-DEPLOY_ENV="$DEPLOY_ENV_FILE" bash "$ROOT/scripts/deploy-chemicloud-whm.sh"
+if DEPLOY_ENV="$DEPLOY_ENV_FILE" bash "$ROOT/scripts/deploy-chemicloud-whm.sh"; then
+  rm -f "$MARKER"
+else
+  echo "Deploy failed; Cursor stop hook will keep smoke checks active until release passes." >&2
+  exit 1
+fi
 
 echo "Release complete: ${SOURCE_SHA}"

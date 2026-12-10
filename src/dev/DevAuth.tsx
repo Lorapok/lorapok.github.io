@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 // src/dev/DevAuth.tsx
 // Global Context for Lorapok Labs Developer Mode: Auth, API Keys, and Workspace State
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   browserLocalPersistence,
   getMultiFactorResolver,
@@ -1572,6 +1572,46 @@ export function OfficeGate({ children }: { children: ReactNode }) {
     loginError, signingIn, hostModeEnabled,
   } = useDevAuth();
 
+  useLayoutEffect(() => {
+    if (loading || user) return;
+    const tick = () => {
+      const shell = document.querySelector(".dev-auth-signin-shell");
+      if (!shell) return;
+      const shellStyle = getComputedStyle(shell);
+      const aside = document.querySelector(".dev-auth-signin-aside");
+      const googleBtn = document.querySelector(".dev-auth-google-btn");
+      const consent = document.querySelector(".lp-consent-banner");
+      const consentStyle = consent ? getComputedStyle(consent) : null;
+      const payload = {
+        hypothesisId: "H5",
+        location: "DevAuth.tsx:OfficeGate-layout",
+        message: "Office sign-in layout probe",
+        data: {
+          viewportW: window.innerWidth,
+          shellW: shell.clientWidth,
+          gridColumns: shellStyle.gridTemplateColumns,
+          asideDisplay: aside ? getComputedStyle(aside).display : null,
+          googleBtnH: googleBtn?.clientHeight ?? null,
+          fontFamily: shellStyle.fontFamily.slice(0, 80),
+          consentDisplay: consentStyle?.display ?? "missing",
+          hostModeEnabled,
+        },
+        timestamp: Date.now(),
+        sessionId: "6e5cc2",
+        runId: "office-ui",
+      };
+      // #region agent log
+      fetch("http://127.0.0.1:7313/ingest/b9f2d574-a007-4f7d-a28f-7d069797fa21", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "6e5cc2" },
+        body: JSON.stringify(payload),
+      }).catch(() => {});
+      // #endregion
+    };
+    const id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [loading, user, hostModeEnabled]);
+
   if (loading || (user && secondFactorState === "checking")) {
     return <LarvaeAuthTransition message="Waking the secure Office" />;
   }
@@ -1737,7 +1777,6 @@ export function OfficeGate({ children }: { children: ReactNode }) {
             </div>
           </aside>
           <div className="dev-auth-gate-inner dev-auth-gate-inner--signin dev-auth-signin-card">
-            <LarvaeAuthTransition message="Office perimeter ready" compact />
             <div className="dev-auth-badge">Secure perimeter · lorapok.tech</div>
             <h2 className="dev-auth-title"><span>Sign in</span> to Office</h2>
             <p className="dev-auth-sub">

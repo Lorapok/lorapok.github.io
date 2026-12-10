@@ -5,6 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
+import { debugSessionLog } from './lib/debug-session-log.mjs';
 
 const rootDir = process.cwd();
 let totalErrors = 0;
@@ -323,6 +324,75 @@ try {
   logPass('Repository lint passed');
 } catch (err) {
   logFail('Repository lint failed. Run npm run lint for the complete findings; this gate must pass before release.');
+}
+
+const runOfficeSmoke = process.env.OFFICE_SMOKE === '1' || process.env.OFFICE_SMOKE === 'true';
+if (runOfficeSmoke) {
+  logSection('8. Office host smoke (ChemiCloud / lorapok.tech)');
+  const distCss = path.join(rootDir, 'dist', 'assets');
+  let devCssBytes = 0;
+  try {
+    const cssFiles = fs.readdirSync(distCss).filter((name) => name.endsWith('.css'));
+    const devBundle = cssFiles.find((name) => {
+      const body = fs.readFileSync(path.join(distCss, name), 'utf8');
+      return body.includes('dev-auth-signin-shell');
+    });
+    if (devBundle) {
+      devCssBytes = fs.statSync(path.join(distCss, devBundle)).size;
+    }
+    // #region agent log
+    debugSessionLog({
+      hypothesisId: 'H1',
+      location: 'validate-all.js:office-css',
+      message: 'Office sign-in CSS in production dist',
+      data: { devBundle: devBundle || null, devCssBytes, cssFileCount: cssFiles.length },
+      runId: process.env.RUN_ID || 'validate',
+    });
+    // #endregion
+    if (!devBundle) {
+      logFail('Production dist is missing Office sign-in styles (dev-auth-signin-shell). Run npm run build before deploy.');
+    } else {
+      logPass(`Office sign-in stylesheet present in dist (${devBundle}, ${devCssBytes} bytes)`);
+    }
+  } catch (err) {
+    logWarn(`Could not scan dist for Office CSS: ${err.message}`);
+  }
+
+  try {
+    const smokeOut = execSync('bash scripts/office-host-smoke.sh', { stdio: 'pipe', cwd: rootDir, encoding: 'utf8' });
+    // #region agent log
+    debugSessionLog({
+      hypothesisId: 'H4',
+      location: 'validate-all.js:office-smoke',
+      message: 'office-host-smoke passed',
+      data: { lines: smokeOut.trim().split('\n').length },
+      runId: process.env.RUN_ID || 'validate',
+    });
+    // #endregion
+    logPass('Live office-host-smoke.sh passed (api health, Google config, /office/)');
+  } catch (err) {
+    const detail = err.stdout?.toString() || err.stderr?.toString() || err.message;
+    // #region agent log
+    debugSessionLog({
+      hypothesisId: 'H4',
+      location: 'validate-all.js:office-smoke',
+      message: 'office-host-smoke failed',
+      data: { detail: String(detail).slice(0, 500) },
+      runId: process.env.RUN_ID || 'validate',
+    });
+    // #endregion
+    logFail(`Office host smoke failed:\n${detail}`);
+  }
+} else {
+  // #region agent log
+  debugSessionLog({
+    hypothesisId: 'H3',
+    location: 'validate-all.js:office-smoke',
+    message: 'office smoke skipped (set OFFICE_SMOKE=1)',
+    data: {},
+    runId: process.env.RUN_ID || 'validate',
+  });
+  // #endregion
 }
 
 // ─── Summary ───
