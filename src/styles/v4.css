@@ -170,6 +170,8 @@ html[data-ribo-mood]:not([data-ribo-mood="curious"]) .ribo-signal-mood{font-size
 @media(max-width:1050px){.v4 .bio-specimen{opacity:.45;right:-8%;top:38%}}
 @media(max-width:700px){.v4 .bio-specimen{width:230px;top:56%;right:-75px;opacity:.43}.v4 .hero h1{position:relative;z-index:4}.v4 .cursor-glow{display:none}.v4 .nav{backdrop-filter:blur(14px)}.v4 .pagehero{min-height:480px}.v4 .product-card:hover,.v4 .research-card:hover,.v4 .feature-card:hover,.v4 .person:hover{transform:none}}
 @media(max-width:700px){.v4 .bio-specimen,.v4 .hero h1{filter:none}.v4 .bio-specimen .signal{backdrop-filter:none}}
+/* Keep the largest heading readable at first paint on small screens. */
+@media(max-width:700px){.v4 .hero .split-word{animation:none;opacity:1;transform:none}.v4 .hero .reveal{opacity:1;transform:none;transition:none}}
 @media(prefers-reduced-motion:reduce){html:not(.lp-motion-force) .v4 .bio-specimen,html:not(.lp-motion-force) .v4 .bio-specimen *,html:not(.lp-motion-force) .v4 .cursor-glow{animation:none!important;transition:none!important}html:not(.lp-motion-force) .v4 .reveal{filter:none}html:not(.lp-motion-force) .v4 .split-word{animation:none}html:not(.lp-motion-force) .v4 .product-card,html:not(.lp-motion-force) .v4 .feature-card,html:not(.lp-motion-force) .v4 .research-card,html:not(.lp-motion-force) .v4 .person{will-change:auto}}
 .v4 .v4-new{background:#061c17}
 .v4 .v4-heading{display:flex;align-items:end;justify-content:space-between;gap:45px;margin-bottom:55px}
