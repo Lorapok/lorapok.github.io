@@ -21,6 +21,10 @@ The API verifies Firebase ID tokens with `firebase_web_api_key` and `firebase_pr
 
 Release smoke check: `bash scripts/office-host-smoke.sh`.
 
+The protected Super Admin email is configured as `office_super_admin_email` in `api/config.php` (default `mdshuvo40@gmail.com`). On ChemiCloud, that identity is always stored as `super-admin` with `active` status when signing in or loading a session — not merely implied by email in the browser.
+
+Local deploy: `bash scripts/deploy-chemicloud-local.sh`. Sync GitHub Actions deploy secrets from the vault: `bash scripts/sync-chemicloud-github-secrets.sh` (requires `ssh_private_key` or `deploy_ssh_key` in the `chemicloud` vault category for automated rsync deploys).
+
 When local development uses a different hostname, add only that exact hostname through Firebase Authentication → Settings → Authorized domains. Do not add ports, URL schemes, paths, wildcard domains, or unrelated preview hosts.
 
 ## Configuration boundary
