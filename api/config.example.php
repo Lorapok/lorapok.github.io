@@ -16,6 +16,7 @@ return [
     'firebase_project_id' => 'lorapok-labs',
     'firebase_web_api_key' => '',
     'app_origin' => 'https://lorapok.tech',
+    'office_super_admin_email' => 'mdshuvo40@gmail.com',
     'session_name' => 'lorapok_office',
     'cron_token' => '',
 ];
