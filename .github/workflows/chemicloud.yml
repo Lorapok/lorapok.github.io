@@ -25,11 +25,6 @@ jobs:
           node-version: 24
           cache: npm
 
-      - name: Setup Python
-        uses: actions/setup-python@8f7b5843e783ec07267043d54cb208eeffaac0f1 # v6
-        with:
-          python-version: "3.12"
-
       - name: Install, verify, and build
         env:
           CONTENT_API_URL: ${{ vars.CONTENT_API_URL }}
