@@ -637,10 +637,27 @@ if (!guide.includes('href="https://lorapok.tech/guides/"')
 console.log('✓ Postbuild: verified AdSense publisher declaration and product guide discovery.');
 
 function decodeSnippet(value) {
-  return value.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#039;/g, "'");
+  // One pass so "&amp;lt;" stays "&lt;" instead of becoming "<".
+  return value.replace(/&(?:amp|lt|gt|quot|#039);/g, (entity) => ({
+    '&amp;': '&',
+    '&lt;': '<',
+    '&gt;': '>',
+    '&quot;': '"',
+    '&#039;': "'",
+  })[entity] || entity);
 }
 function visibleWords(html) {
-  return html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).length;
+  const mainStart = html.indexOf('<main');
+  const mainEnd = html.indexOf('</main>');
+  const main = mainStart >= 0 && mainEnd > mainStart ? html.slice(mainStart, mainEnd) : html;
+  return main
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(Boolean).length;
 }
 function assertHeadingOrder(html, file) {
   const levels = [...html.matchAll(/<h([1-6])\b/gi)].map((match) => Number(match[1]));
