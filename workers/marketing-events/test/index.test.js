@@ -8,6 +8,7 @@ const NOW = 1797018000;
 const SIGNING_KEY = 'test-only-signing-key-with-at-least-32-characters';
 const EVENT_ID = 'a'.repeat(64);
 const VISITOR_ID = 'b'.repeat(64);
+const FBP = 'fb.1.1797018000000.123456789012';
 const AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36';
 
 function database() {
@@ -81,7 +82,7 @@ function validEvent() {
   return {
     product: 'lorahost', visitor_id: VISITOR_ID, event_name: 'PageView', event_id: EVENT_ID,
     event_time: NOW, event_source_url: 'https://lorahost.tech/hosting',
-    client_user_agent: AGENT,
+    client_user_agent: AGENT, fbp: FBP,
     consent: { purpose: 'marketing', source: 'first-party-server', granted_at: NOW - 60, expires_at: NOW + 3600 },
   };
 }
@@ -150,6 +151,7 @@ test('rejects identity fields, private URLs, expired consent and non-opaque iden
     (event) => { event.event_id = 'invoice-123'; },
     (event) => { event.event_name = 'Purchase'; },
     (event) => { event.client_user_agent = 'email@example.com'; },
+    (event) => { event.fbp = 'customer@example.com'; },
   ]) {
     const event = validEvent(); change(event);
     const response = await handleRequest(signedRequest(event), env, options);
@@ -177,7 +179,7 @@ test('forwards only reviewed PageView fields to the existing per-product dataset
   assert.deepEqual(JSON.parse(sent[0].init.body), { data: [{
     event_name: 'PageView', event_time: NOW, event_id: EVENT_ID,
     action_source: 'website', event_source_url: 'https://lorahost.tech/hosting',
-    user_data: { client_user_agent: AGENT },
+    user_data: { client_user_agent: AGENT, fbp: FBP },
   }] });
   assert.equal(env.DELIVERIES.rows.get(`lorahost:${EVENT_ID}`).status, 'sent');
 });
