@@ -49,11 +49,12 @@ function constantTimeEqual(expected, supplied) {
 }
 
 function validateEvent(input, product, now) {
-  if (!exactKeys(input, ['product', 'visitor_id', 'event_name', 'event_id', 'event_time', 'event_source_url', 'client_user_agent', 'consent'])) return false;
+  if (!exactKeys(input, ['product', 'visitor_id', 'event_name', 'event_id', 'event_time', 'event_source_url', 'client_user_agent', 'fbp', 'consent'])) return false;
   if (!/^[a-f0-9]{64}$/.test(input.visitor_id)) return false;
   if (input.event_name !== 'PageView' || !/^[a-f0-9]{64}$/.test(input.event_id)) return false;
   if (!Number.isInteger(input.event_time) || Math.abs(now - input.event_time) > MAX_CLOCK_SKEW_SECONDS) return false;
   if (typeof input.client_user_agent !== 'string' || input.client_user_agent.length < 12 || input.client_user_agent.length > 512 || /[\r\n@?&=]/.test(input.client_user_agent)) return false;
+  if (typeof input.fbp !== 'string' || !/^fb\.1\.\d{13}\.[A-Za-z0-9]{4,128}$/.test(input.fbp)) return false;
   if (!exactKeys(input.consent, ['purpose', 'source', 'granted_at', 'expires_at'])) return false;
   const consent = input.consent;
   if (consent.purpose !== 'marketing' || consent.source !== 'first-party-server') return false;
@@ -157,7 +158,7 @@ export async function handleRequest(request, env, { fetchImpl = fetch, now = Mat
         event_id: event.event_id,
         action_source: 'website',
         event_source_url: event.event_source_url,
-        user_data: { client_user_agent: event.client_user_agent },
+        user_data: { client_user_agent: event.client_user_agent, fbp: event.fbp },
       }] }),
       signal: controller.signal,
     });
