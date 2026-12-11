@@ -14,12 +14,33 @@ const AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36';
 function database() {
   const rows = new Map();
   const consents = new Map();
+  const quotas = new Map();
   return {
-    rows, consents,
+    rows, consents, quotas,
     prepare(sql) {
       return { bind(...args) {
         return {
           async run() {
+            if (sql.startsWith('INSERT OR IGNORE INTO event_quota')) {
+              const [product, id, window_start] = args;
+              const key = `${product}:${id}`;
+              if (quotas.has(key)) return { meta: { changes: 0 } };
+              quotas.set(key, { window_start, event_count: 0 });
+              return { meta: { changes: 1 } };
+            }
+            if (sql.startsWith('UPDATE event_quota')) {
+              const [cutoff, , now, product, id] = args;
+              const row = quotas.get(`${product}:${id}`);
+              if (!row || (row.window_start > cutoff && row.event_count >= 20)) return { meta: { changes: 0 } };
+              if (row.window_start <= cutoff) { row.window_start = now; row.event_count = 1; }
+              else row.event_count += 1;
+              return { meta: { changes: 1 } };
+            }
+            if (sql.startsWith('DELETE FROM event_quota')) {
+              let changes = 0;
+              for (const [key, row] of quotas) if (row.window_start < args[0] && changes < 500) { quotas.delete(key); changes++; }
+              return { meta: { changes } };
+            }
             if (sql.startsWith('INSERT INTO consents')) {
               const [product, id, granted_at, expires_at] = args;
               consents.set(`${product}:${id}`, { granted_at, expires_at });
@@ -232,4 +253,17 @@ test('consent is server recorded, revocable, expired and required before deliver
   env.DELIVERIES.consents.set('lorahost:expired', { granted_at: NOW - 1000, expires_at: NOW - 1 });
   await purgeExpiredDeliveries(env, NOW);
   assert.equal(env.DELIVERIES.consents.has('lorahost:expired'), false);
+});
+
+test('server caps one visitor at twenty events per minute', async () => {
+  const env = environment();
+  const consent = await grant(env);
+  let metaCalls = 0;
+  for (let index = 0; index < 21; index++) {
+    const event = { ...validEvent(), consent, event_id: index.toString(16).padStart(64, '0') };
+    const response = await handleRequest(signedRequest(event), env, { now: NOW, fetchImpl: async () => { metaCalls++; return Response.json({ events_received: 1 }); } });
+    assert.equal(response.status, index < 20 ? 202 : 429, `event ${index}`);
+  }
+  assert.equal(metaCalls, 20);
+  assert.equal(env.DELIVERIES.rows.size, 20);
 });

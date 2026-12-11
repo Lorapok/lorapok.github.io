@@ -75,6 +75,15 @@ async function consentRecord(db, product, visitorId, now) {
   return row && row.granted_at <= now && row.expires_at > now ? row : null;
 }
 
+async function consumeEventQuota(db, product, visitorId, now) {
+  await db.prepare('INSERT OR IGNORE INTO event_quota (product, visitor_id, window_start, event_count) VALUES (?, ?, ?, 0)')
+    .bind(product, visitorId, now).run();
+  const cutoff = now - 60;
+  const result = await db.prepare('UPDATE event_quota SET event_count = CASE WHEN window_start <= ? THEN 1 ELSE event_count + 1 END, window_start = CASE WHEN window_start <= ? THEN ? ELSE window_start END WHERE product = ? AND visitor_id = ? AND (window_start <= ? OR event_count < 20)')
+    .bind(cutoff, cutoff, now, product, visitorId, cutoff).run();
+  return result.meta?.changes === 1;
+}
+
 async function handleConsent(db, input, productId, now) {
   if (!exactKeys(input, ['product', 'visitor_id', 'action']) || input.product !== productId
     || !/^[a-f0-9]{64}$/.test(input.visitor_id)
@@ -139,6 +148,7 @@ export async function handleRequest(request, env, { fetchImpl = fetch, now = Mat
   try {
     const stored = await consentRecord(env.DELIVERIES, productId, event.visitor_id, now);
     if (!stored || stored.granted_at !== event.consent.granted_at || stored.expires_at !== event.consent.expires_at) return respond(403, 'consent_required');
+    if (!await consumeEventQuota(env.DELIVERIES, productId, event.visitor_id, now)) return respond(429, 'rate_limited');
   } catch { return respond(503, 'storage_unavailable'); }
   let claim;
   try { claim = await claimEvent(env.DELIVERIES, productId, event, now); }
@@ -180,6 +190,8 @@ export async function purgeExpiredDeliveries(env, now = Math.floor(Date.now() / 
     .bind(now - 7 * 24 * 60 * 60).run();
   await env.DELIVERIES.prepare('DELETE FROM consents WHERE rowid IN (SELECT rowid FROM consents WHERE expires_at < ? ORDER BY expires_at LIMIT 500)')
     .bind(now).run();
+  await env.DELIVERIES.prepare('DELETE FROM event_quota WHERE rowid IN (SELECT rowid FROM event_quota WHERE window_start < ? ORDER BY window_start LIMIT 500)')
+    .bind(now - 7 * 24 * 60 * 60).run();
   return result.meta?.changes || 0;
 }
 
