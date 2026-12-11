@@ -49,7 +49,8 @@ function constantTimeEqual(expected, supplied) {
 }
 
 function validateEvent(input, product, now) {
-  if (!exactKeys(input, ['product', 'event_name', 'event_id', 'event_time', 'event_source_url', 'client_user_agent', 'consent'])) return false;
+  if (!exactKeys(input, ['product', 'visitor_id', 'event_name', 'event_id', 'event_time', 'event_source_url', 'client_user_agent', 'consent'])) return false;
+  if (!/^[a-f0-9]{64}$/.test(input.visitor_id)) return false;
   if (input.event_name !== 'PageView' || !/^[a-f0-9]{64}$/.test(input.event_id)) return false;
   if (!Number.isInteger(input.event_time) || Math.abs(now - input.event_time) > MAX_CLOCK_SKEW_SECONDS) return false;
   if (typeof input.client_user_agent !== 'string' || input.client_user_agent.length < 12 || input.client_user_agent.length > 512 || /[\r\n@?&=]/.test(input.client_user_agent)) return false;
@@ -65,6 +66,32 @@ function validateEvent(input, product, now) {
       || !product.paths.includes(url.pathname) || url.href !== `${product.origin}${url.pathname}`) return false;
   } catch { return false; }
   return true;
+}
+
+async function consentRecord(db, product, visitorId, now) {
+  const row = await db.prepare('SELECT granted_at, expires_at FROM consents WHERE product = ? AND visitor_id = ?')
+    .bind(product, visitorId).first();
+  return row && row.granted_at <= now && row.expires_at > now ? row : null;
+}
+
+async function handleConsent(db, input, productId, now) {
+  if (!exactKeys(input, ['product', 'visitor_id', 'action']) || input.product !== productId
+    || !/^[a-f0-9]{64}$/.test(input.visitor_id)
+    || !['grant', 'revoke', 'status'].includes(input.action)) return respond(400, 'invalid_consent');
+  try {
+    if (input.action === 'revoke') {
+      await db.prepare('DELETE FROM consents WHERE product = ? AND visitor_id = ?').bind(productId, input.visitor_id).run();
+      return respond(200, 'revoked');
+    }
+    if (input.action === 'grant') {
+      const expires = now + MAX_CONSENT_SECONDS;
+      await db.prepare('INSERT INTO consents (product, visitor_id, granted_at, expires_at) VALUES (?, ?, ?, ?) ON CONFLICT(product, visitor_id) DO UPDATE SET granted_at = excluded.granted_at, expires_at = excluded.expires_at')
+        .bind(productId, input.visitor_id, now, expires).run();
+      return respond(200, 'granted', { consent: { purpose: 'marketing', source: 'first-party-server', granted_at: now, expires_at: expires } });
+    }
+    const row = await consentRecord(db, productId, input.visitor_id, now);
+    return row ? respond(200, 'granted', { consent: { purpose: 'marketing', source: 'first-party-server', granted_at: row.granted_at, expires_at: row.expires_at } }) : respond(200, 'not_granted');
+  } catch { return respond(503, 'storage_unavailable'); }
 }
 
 async function claimEvent(db, product, event, now) {
@@ -89,13 +116,14 @@ async function markEvent(db, product, id, status, now) {
 export async function handleRequest(request, env, { fetchImpl = fetch, now = Math.floor(Date.now() / 1000) } = {}) {
   const url = new URL(request.url);
   if (url.pathname === '/health' && request.method === 'GET' && !url.search) return respond(200, 'healthy');
-  if (url.pathname !== '/v1/events' || request.method !== 'POST' || url.search) return respond(404, 'not_found');
+  if (!['/v1/events', '/v1/consents'].includes(url.pathname) || request.method !== 'POST' || url.search) return respond(404, 'not_found');
   if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers.get('content-type') || '')) return respond(415, 'json_required');
   const productId = request.headers.get('x-lorapok-product');
   const product = Object.hasOwn(PRODUCTS, productId) ? PRODUCTS[productId] : null;
   if (!product) return respond(401, 'unauthorized');
   const signingKey = env[product.signingKeyBinding];
-  if (typeof signingKey !== 'string' || signingKey.length < 32 || typeof env[product.metaTokenBinding] !== 'string' || !env.DELIVERIES) return respond(503, 'not_configured');
+  if (typeof signingKey !== 'string' || signingKey.length < 32 || !env.DELIVERIES
+    || (url.pathname === '/v1/events' && typeof env[product.metaTokenBinding] !== 'string')) return respond(503, 'not_configured');
   const timestamp = request.headers.get('x-lorapok-timestamp');
   const signature = request.headers.get('x-lorapok-signature');
   if (!/^\d{10}$/.test(timestamp || '') || Math.abs(now - Number(timestamp)) > MAX_CLOCK_SKEW_SECONDS || !/^sha256=[a-f0-9]{64}$/.test(signature || '')) return respond(401, 'unauthorized');
@@ -105,7 +133,12 @@ export async function handleRequest(request, env, { fetchImpl = fetch, now = Mat
   if (!constantTimeEqual(expected, signature.slice(7))) return respond(401, 'unauthorized');
   let event;
   try { event = JSON.parse(raw); } catch { return respond(400, 'invalid_event'); }
+  if (url.pathname === '/v1/consents') return handleConsent(env.DELIVERIES, event, productId, now);
   if (event.product !== productId || !validateEvent(event, product, now)) return respond(400, 'invalid_event');
+  try {
+    const stored = await consentRecord(env.DELIVERIES, productId, event.visitor_id, now);
+    if (!stored || stored.granted_at !== event.consent.granted_at || stored.expires_at !== event.consent.expires_at) return respond(403, 'consent_required');
+  } catch { return respond(503, 'storage_unavailable'); }
   let claim;
   try { claim = await claimEvent(env.DELIVERIES, productId, event, now); }
   catch { return respond(503, 'storage_unavailable'); }
@@ -144,6 +177,8 @@ export async function purgeExpiredDeliveries(env, now = Math.floor(Date.now() / 
   if (!env.DELIVERIES) return 0;
   const result = await env.DELIVERIES.prepare('DELETE FROM deliveries WHERE rowid IN (SELECT rowid FROM deliveries WHERE created_at < ? ORDER BY created_at LIMIT 500)')
     .bind(now - 7 * 24 * 60 * 60).run();
+  await env.DELIVERIES.prepare('DELETE FROM consents WHERE rowid IN (SELECT rowid FROM consents WHERE expires_at < ? ORDER BY expires_at LIMIT 500)')
+    .bind(now).run();
   return result.meta?.changes || 0;
 }
 

@@ -2,20 +2,37 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { handleRequest, purgeExpiredDeliveries } from '../src/index.js';
+import { PRODUCTS } from '../src/products.js';
 
 const NOW = 1797018000;
 const SIGNING_KEY = 'test-only-signing-key-with-at-least-32-characters';
 const EVENT_ID = 'a'.repeat(64);
+const VISITOR_ID = 'b'.repeat(64);
 const AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36';
 
 function database() {
   const rows = new Map();
+  const consents = new Map();
   return {
-    rows,
+    rows, consents,
     prepare(sql) {
       return { bind(...args) {
         return {
           async run() {
+            if (sql.startsWith('INSERT INTO consents')) {
+              const [product, id, granted_at, expires_at] = args;
+              consents.set(`${product}:${id}`, { granted_at, expires_at });
+              return { meta: { changes: 1 } };
+            }
+            if (sql.startsWith('DELETE FROM consents WHERE product')) {
+              const existed = consents.delete(`${args[0]}:${args[1]}`);
+              return { meta: { changes: Number(existed) } };
+            }
+            if (sql.startsWith('DELETE FROM consents WHERE rowid')) {
+              let changes = 0;
+              for (const [key, row] of consents) if (row.expires_at < args[0] && changes < 500) { consents.delete(key); changes++; }
+              return { meta: { changes } };
+            }
             if (sql.startsWith('INSERT')) {
               const [product, id, name, status, locked, created] = args;
               const key = `${product}:${id}`;
@@ -47,6 +64,7 @@ function database() {
           },
           async first() {
             if (!sql.startsWith('SELECT')) throw new Error(`Unexpected SQL: ${sql}`);
+            if (sql.includes('FROM consents')) return consents.get(`${args[0]}:${args[1]}`) || null;
             return rows.get(`${args[0]}:${args[1]}`) || null;
           },
         };
@@ -61,16 +79,16 @@ function environment() {
 
 function validEvent() {
   return {
-    product: 'lorahost', event_name: 'PageView', event_id: EVENT_ID,
+    product: 'lorahost', visitor_id: VISITOR_ID, event_name: 'PageView', event_id: EVENT_ID,
     event_time: NOW, event_source_url: 'https://lorahost.tech/hosting',
     client_user_agent: AGENT,
     consent: { purpose: 'marketing', source: 'first-party-server', granted_at: NOW - 60, expires_at: NOW + 3600 },
   };
 }
 
-function signedRequest(event = validEvent(), { timestamp = NOW, signature = true, body = JSON.stringify(event) } = {}) {
+function signedRequest(event = validEvent(), { timestamp = NOW, signature = true, body = JSON.stringify(event), path = '/v1/events' } = {}) {
   const digest = createHmac('sha256', SIGNING_KEY).update(`${timestamp}.${body}`).digest('hex');
-  return new Request('https://marketing.lorapok.tech/v1/events', {
+  return new Request(`https://marketing.lorapok.tech${path}`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
@@ -83,6 +101,20 @@ function signedRequest(event = validEvent(), { timestamp = NOW, signature = true
 }
 
 async function code(response) { return (await response.json()).code; }
+
+test('LoraHost product paths cover reviewed public pages and exclude private routes', () => {
+  assert.equal(PRODUCTS.lorahost.paths.length, 36);
+  assert.ok(PRODUCTS.lorahost.paths.includes('/bn/guides/wordpress-launch'));
+  assert.ok(PRODUCTS.lorahost.paths.includes('/legal/privacy'));
+  assert.ok(!PRODUCTS.lorahost.paths.includes('/account'));
+});
+
+async function grant(env, now = NOW) {
+  const request = signedRequest({ product: 'lorahost', visitor_id: VISITOR_ID, action: 'grant' }, { timestamp: now, path: '/v1/consents' });
+  const response = await handleRequest(request, env, { now });
+  assert.equal(response.status, 200);
+  return (await response.json()).consent;
+}
 
 test('health is public, event ingestion has no browser CORS and fails closed when unconfigured', async () => {
   assert.equal((await handleRequest(new Request('https://marketing.lorapok.tech/health'), {})).status, 200);
@@ -106,6 +138,7 @@ test('requires product HMAC, current timestamp and bounded JSON before any Meta 
 
 test('rejects identity fields, private URLs, expired consent and non-opaque identifiers', async () => {
   const env = environment();
+  await grant(env);
   const options = { now: NOW, fetchImpl: async () => { throw new Error('must not call Meta'); } };
   for (const change of [
     (event) => { event.email = 'customer@example.com'; },
@@ -128,15 +161,16 @@ test('rejects identity fields, private URLs, expired consent and non-opaque iden
 
 test('forwards only reviewed PageView fields to the existing per-product dataset and deduplicates', async () => {
   const env = environment();
+  const consent = await grant(env);
   const sent = [];
   const options = { now: NOW, fetchImpl: async (url, init) => {
     sent.push({ url, init });
     return Response.json({ events_received: 1 });
   } };
-  const first = await handleRequest(signedRequest(), env, options);
+  const first = await handleRequest(signedRequest({ ...validEvent(), consent }), env, options);
   assert.equal(first.status, 202);
   assert.equal(await code(first), 'accepted');
-  assert.equal((await handleRequest(signedRequest(), env, options)).status, 202);
+  assert.equal((await handleRequest(signedRequest({ ...validEvent(), consent }), env, options)).status, 202);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].url, 'https://graph.facebook.com/v27.0/1192690359953127/events');
   assert.equal(sent[0].init.headers.authorization, 'Bearer test-only-meta-token');
@@ -150,11 +184,12 @@ test('forwards only reviewed PageView fields to the existing per-product dataset
 
 test('Meta failures return a generic error and allow a signed retry with the same deduplication ID', async () => {
   const env = environment();
-  const failed = await handleRequest(signedRequest(), env, { now: NOW, fetchImpl: async () => Response.json({ error: { message: 'private Meta diagnostic' } }, { status: 400 }) });
+  const consent = await grant(env);
+  const failed = await handleRequest(signedRequest({ ...validEvent(), consent }), env, { now: NOW, fetchImpl: async () => Response.json({ error: { message: 'private Meta diagnostic' } }, { status: 400 }) });
   assert.equal(failed.status, 502);
   assert.equal(await code(failed), 'delivery_failed');
   assert.equal(env.DELIVERIES.rows.get(`lorahost:${EVENT_ID}`).status, 'failed');
-  const recovered = await handleRequest(signedRequest(), env, { now: NOW + 1, fetchImpl: async () => Response.json({ events_received: 1 }) });
+  const recovered = await handleRequest(signedRequest({ ...validEvent(), consent }), env, { now: NOW + 1, fetchImpl: async () => Response.json({ events_received: 1 }) });
   assert.equal(recovered.status, 202);
   assert.equal(env.DELIVERIES.rows.get(`lorahost:${EVENT_ID}`).status, 'sent');
 });
@@ -172,4 +207,27 @@ test('D1 failures are generic and expired ledger rows are purged in bounded batc
   assert.equal(db.rows.size, 11);
   assert.equal(await purgeExpiredDeliveries({ DELIVERIES: db }, NOW), 10);
   assert.equal(db.rows.size, 1);
+});
+
+test('consent is server recorded, revocable, expired and required before delivery', async () => {
+  const env = environment();
+  const send = async (event = validEvent()) => handleRequest(signedRequest(event), env, { now: NOW, fetchImpl: async () => { throw new Error('must not call Meta'); } });
+  assert.equal((await send()).status, 403);
+  const consent = await grant(env);
+  assert.equal((await send()).status, 403, 'a matching client assertion alone is insufficient');
+  assert.equal((await send({ ...validEvent(), consent, event_source_url: 'https://lorahost.tech/account' })).status, 400);
+  const statusRequest = () => signedRequest({ product: 'lorahost', visitor_id: VISITOR_ID, action: 'status' }, { path: '/v1/consents' });
+  assert.deepEqual((await (await handleRequest(statusRequest(), env, { now: NOW })).json()).consent, consent);
+  const expiredStatus = signedRequest({ product: 'lorahost', visitor_id: VISITOR_ID, action: 'status' }, { timestamp: consent.expires_at, path: '/v1/consents' });
+  assert.equal(await code(await handleRequest(expiredStatus, env, { now: consent.expires_at })), 'not_granted');
+  const revoke = signedRequest({ product: 'lorahost', visitor_id: VISITOR_ID, action: 'revoke' }, { path: '/v1/consents' });
+  assert.equal((await handleRequest(revoke, env, { now: NOW })).status, 200);
+  assert.equal((await send({ ...validEvent(), consent })).status, 403);
+  assert.equal(await code(await handleRequest(statusRequest(), env, { now: NOW })), 'not_granted');
+  assert.equal(env.DELIVERIES.rows.size, 0);
+  assert.equal((await handleRequest(signedRequest({ product: 'lorahost', visitor_id: 'x', action: 'grant' }, { path: '/v1/consents' }), env, { now: NOW })).status, 400);
+  assert.equal((await handleRequest(signedRequest({ product: 'lorahost', visitor_id: VISITOR_ID, action: 'grant', email: 'a@example.com' }, { path: '/v1/consents' }), env, { now: NOW })).status, 400);
+  env.DELIVERIES.consents.set('lorahost:expired', { granted_at: NOW - 1000, expires_at: NOW - 1 });
+  await purgeExpiredDeliveries(env, NOW);
+  assert.equal(env.DELIVERIES.consents.has('lorahost:expired'), false);
 });
