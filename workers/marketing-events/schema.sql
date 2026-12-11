@@ -9,3 +9,12 @@ CREATE TABLE IF NOT EXISTS deliveries (
   PRIMARY KEY (product, event_id)
 );
 CREATE INDEX IF NOT EXISTS deliveries_created_at ON deliveries (created_at);
+
+CREATE TABLE IF NOT EXISTS consents (
+  product TEXT NOT NULL,
+  visitor_id TEXT NOT NULL,
+  granted_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  PRIMARY KEY (product, visitor_id)
+);
+CREATE INDEX IF NOT EXISTS consents_expires_at ON consents (expires_at);

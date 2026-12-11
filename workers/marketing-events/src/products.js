@@ -7,8 +7,16 @@ export const PRODUCTS = Object.freeze({
     signingKeyBinding: 'PRODUCT_HMAC_LORAHOST',
     metaTokenBinding: 'META_CAPI_TOKEN_LORAHOST',
     paths: Object.freeze([
-      '/', '/hosting', '/domains', '/support', '/about', '/docs',
-      '/bn', '/bn/hosting', '/bn/domains', '/bn/support', '/bn/about', '/bn/docs',
+      '/', '/about', '/bn', '/bn/domains', '/bn/email', '/bn/guides',
+      '/bn/guides/billing-support', '/bn/guides/choosing-hosting',
+      '/bn/guides/domain-registration-renewal', '/bn/guides/wordpress-launch',
+      '/bn/helping-hand', '/bn/hosting', '/bn/onboard', '/bn/security',
+      '/bn/support', '/bn/workspace', '/docs', '/domains', '/email',
+      '/guides', '/guides/billing-support', '/guides/choosing-hosting',
+      '/guides/domain-registration-renewal', '/guides/wordpress-launch',
+      '/helping-hand', '/hosting', '/legal/aup', '/legal/delivery',
+      '/legal/domains', '/legal/privacy', '/legal/refund', '/legal/terms',
+      '/onboard', '/security', '/support', '/workspace',
     ]),
   }),
 });
