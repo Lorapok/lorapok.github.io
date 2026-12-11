@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lorapok-marketing-events",
+  "account_id": "f049faaf2f67549f5c58837479596a4a",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-12",
+  "workers_dev": true,
+  "triggers": { "crons": ["23 2 * * *"] },
+  "d1_databases": [
+    { "binding": "DELIVERIES", "database_name": "lorapok-marketing-events", "database_id": "6195831f-c71c-4c62-8d6c-203c82e096c5" }
+  ]
+}

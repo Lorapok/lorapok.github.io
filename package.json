@@ -8,7 +8,7 @@
     "build": "node scripts/optimize-public-images.mjs && tsc -b && vite build && node scripts/postbuild.js && node --test scripts/test-public-build.mjs",
     "typecheck": "tsc -b",
     "images:optimize": "node scripts/optimize-public-images.mjs",
-    "test": "node --test workers/lorapok-sso/test/*.test.js workers/social-publisher/test/*.test.js workers/lorapok-mailbox/test/*.test.js agent/security.test.js scripts/test-consent.mjs scripts/test-mailbox-crypto.mjs scripts/test-seo.mjs scripts/test-system-stability.mjs scripts/test-responsive-images.mjs",
+    "test": "node --test workers/lorapok-sso/test/*.test.js workers/social-publisher/test/*.test.js workers/marketing-events/test/*.test.js workers/lorapok-mailbox/test/*.test.js agent/security.test.js scripts/test-consent.mjs scripts/test-mailbox-crypto.mjs scripts/test-seo.mjs scripts/test-system-stability.mjs scripts/test-responsive-images.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "service:lolabo": "node agent/server.js",
