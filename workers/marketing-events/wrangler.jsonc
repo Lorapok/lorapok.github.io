@@ -5,6 +5,7 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-11",
   "workers_dev": true,
+  "routes": [{ "pattern": "events.lorapok.tech", "custom_domain": true }],
   "triggers": { "crons": ["23 2 * * *"] },
   "d1_databases": [
     { "binding": "DELIVERIES", "database_name": "lorapok-marketing-events", "database_id": "6195831f-c71c-4c62-8d6c-203c82e096c5" }
